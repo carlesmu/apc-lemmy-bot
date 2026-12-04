@@ -15,7 +15,8 @@
 """
 apc_lemmy_bot resilient_uid module.
 
-versionadded: 0.7.0
+.. versionchanged:: 0.7.0
+   Added.
 
 @author: Carles Muñoz Gorriz <carlesmu@internautas.org>
 """
@@ -30,7 +31,7 @@ class UUID(uuid.UUID):
     A extended class of uuid.UUID.
 
     This is a proxy class for uuid.UUID that let us process malformed
-    uuids with length greath than 32.
+    uuids with length great than 32.
 
     """
 

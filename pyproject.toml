@@ -34,7 +34,7 @@ apc_lemmy_bot = "apc_lemmy_bot.__main__:main"
 
 
 [tool.codespell]
-skip = "*.po,poetry.lock"
+skip = "*.po,poetry.lock,build,htmlcov,docs/_build"
 count = false
 quiet = 3
 
@@ -54,11 +54,14 @@ version_files = [
 ]
 
 
-[tool.coverage.run]
-branch = true
+[tool.coverage.html]
+directory = "build/htmlcov"
 
 [tool.coverage.report]
 show_missing = true
+
+[tool.coverage.run]
+branch = true
 
 
 [tool.cxfreeze]
@@ -192,12 +195,13 @@ spelling-ignore-words = "bool, datetime"
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
-addopts = "--cov=apc_lemmy_bot --cov-report=term-missing"
+addopts = "--cov=apc_lemmy_bot --cov-report=term-missing --cov-report=html"
 
 
 [tool.ruff]
 line-length = 79
 indent-width = 4
+extend-exclude = ["build", "htmlcov", "docs/_build"]
 
 [tool.ruff.lint]
 # On top of the default `select` (`E4`, E7`, `E9`, and `F`)
@@ -315,7 +319,8 @@ docs-man = { cmd = '''
   echo "- cd docs && make man:" && cd docs && make man
   ''', help = "creates manpage" }
 lint = { cmd = '''
-  task lint-mypy && task lint-src && task lint-doc && task lint-cesp
+  task lint-mypy && task lint-src && task lint-doc && task lint-cesp &&
+  task lint-ruff
   ''', help = "runs all lint-* tests" }
 lint-src = { cmd = '''
   echo "- pylint --enable-all-extensions {t_src}:" &&
@@ -331,6 +336,10 @@ lint-mypy = { cmd = '''
 lint-cesp = { cmd ='''
   echo "- codespell --summary --count:" && codespell --summary --count
   ''', help = "runs codespell" }
+lint-ruff = { cmd = '''
+  echo "- ruff check:" && ruff check &&
+  echo "- ruff format --check:" ruff format --check
+  ''', help = "runs Ruff lint and format checks" }
 lintf-src = {cmd = "pylint --enable-all-extensions", help = "runs pylint in a file (argument)"}
 lintf-doc = {cmd = "pydocstyle --convention=numpy", help = "runs pydocstyle in a file (argument)"}
 lintf-mypy = {cmd = "mypy", help = "runs mypy in a file (argument)"}
