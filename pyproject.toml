@@ -320,7 +320,7 @@ docs-man = { cmd = '''
   ''', help = "creates manpage" }
 lint = { cmd = '''
   task lint-mypy && task lint-src && task lint-doc && task lint-cesp &&
-  task lint ruff
+  task lint-ruff
   ''', help = "runs all lint-* tests" }
 lint-src = { cmd = '''
   echo "- pylint --enable-all-extensions {t_src}:" &&
@@ -337,8 +337,8 @@ lint-cesp = { cmd ='''
   echo "- codespell --summary --count:" && codespell --summary --count
   ''', help = "runs codespell" }
 lint-ruff = { cmd = '''
-  ruff check scripts apc_lemmy_bot tests &&
-  ruff format --check scripts apc_lemmy_bot tests
+  echo "- ruff check:" && ruff check &&
+  echo "- ruff format --check:" ruff format --check
   ''', help = "runs Ruff lint and format checks" }
 lintf-src = {cmd = "pylint --enable-all-extensions", help = "runs pylint in a file (argument)"}
 lintf-doc = {cmd = "pydocstyle --convention=numpy", help = "runs pydocstyle in a file (argument)"}
