@@ -99,3 +99,30 @@ def test_handles_none_title_or_otd() -> None:
     """Test none title not breaks logic."""
     event = _make_event(None, "only otd")
     assert event.nice_title(max_length=200) == "only otd"
+
+
+def test_get_content_encodes_spaces_in_links() -> None:
+    """Build an event with a link containing a space."""
+    event = Event(
+        {
+            "id": None,
+            "title": "Test event",
+            "slugTitle": "test-event",
+            "otd": "",
+            "description": "",
+            "imgAltText": None,
+            "NSFW": False,
+            "imgSrc": None,
+            "date": "1714-11-09",
+            "links": ["https://example.com/a page"],
+            "tags": [],
+            "day": "11",
+            "month": "09",
+            "langcode": "",
+            "base_event_url": "https://example.com/",
+            "base_event_img_url": "https://example.com/",
+        }
+    )
+
+    # Spaces in URLs must be percent-encoded in Markdown links.
+    assert "[example.com](https://example.com/a%20page)" in event.get_content()
