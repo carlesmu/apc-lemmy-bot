@@ -1,0 +1,101 @@
+#    Copyright (C) 2026 Carles Muñoz Gorriz <carlesmu@internautas.org>
+#
+#    AI-Assisted-by: DeepSeek (2026-12) (https://deepseek.com)
+#
+#    This program is free software: you can redistribute it and/or modify
+#    it under the terms of the GNU Affero General Public License as
+#    published by the Free Software Foundation, either version 3 of the
+#    License, or (at your option) any later version.
+#
+#    This program is distributed in the hope that it will be useful,
+#    but WITHOUT ANY WARRANTY; without even the implied warranty of
+#    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#    GNU Affero General Public License for more details.
+#
+#    You should have received a copy of the GNU Affero General Public License
+#    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+"""
+apc_lemmy_bot event tests.
+
+@author: Carles Muñoz Gorriz <carlesmu@internautas.org>
+
+AI-Assisted-by: DeepSeek (2026-12) (https://deepseek.com)
+"""
+
+from apc_lemmy_bot.event import Event
+
+
+def _make_event(title: str | None, otd: str | None) -> Event:
+    """
+    Create a minimal Event with the given title and otd.
+
+    All the other fields are filled with ``None`` or empty lists so that
+    ``Event.__init__`` does not emit warnings about missing keys.
+    """
+    return Event(
+        {
+            "id": None,
+            "title": title,
+            "slugTitle": "test",
+            "otd": otd,
+            "description": None,
+            "imgAltText": None,
+            "NSFW": None,
+            "imgSrc": None,
+            "date": "1714-11-09",
+            "links": [],
+            "tags": [],
+            "day": "11",
+            "month": "0",
+        }
+    )
+
+
+def test_short_title_is_returned_as_is() -> None:
+    """Test that a short file is returned."""
+    event = _make_event("Short", "description.")
+    assert event.nice_title(max_length=200) == "Short description."
+
+
+def test_truncates_at_word_boundary() -> None:
+    """Test truncates when needed."""
+    event = _make_event("A very long title", "that goes on and on")
+    result = event.nice_title(max_length=20)
+    assert len(result) <= 20  # noqa: PLR2004
+    assert result.endswith("...")
+
+
+def test_truncates_at_sentence_boundary() -> None:
+    """Test truncated at sentence boundary."""
+    event = _make_event(
+        "Dr. Smith went to Washington.",
+        "He met the president there.",
+    )
+    result = event.nice_title(max_length=40)
+    # Should end at "Washington..." (sentence end), not mid-sentence.
+    assert "Washington..." in result
+
+
+def test_does_not_split_after_abbreviation() -> None:
+    """Test abbreviation don't truncates."""
+    event = _make_event("Eugene V. Debs", "was a socialist leader.")
+    result = event.nice_title(max_length=20)
+    # Should not end at "V...".
+    assert "V..." not in result
+    assert result.endswith("Debs...")
+
+
+def test_does_not_split_after_initial() -> None:
+    """Do not treat a single uppercase letter + dot as a sentence end."""
+    event = _make_event("John F. Kennedy", "was a president.")
+    result = event.nice_title(max_length=15)
+    assert "...." not in result
+    assert result.endswith("John F...")
+    # With max_length=15, the useful text is "John F.", so the result
+    # is "John F..." (the initial's dot is collapsed into the ellipsis).
+
+
+def test_handles_none_title_or_otd() -> None:
+    """Test none title not breaks logic."""
+    event = _make_event(None, "only otd")
+    assert event.nice_title(max_length=200) == "only otd"
