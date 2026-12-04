@@ -513,7 +513,13 @@ def get_dated_events(
     # Assert we pulled real data.
     assert len(response.data) > 0
 
-    return [
-        Event(ev, base_event_url, base_event_img_url, force_langcode)
-        for ev in response.data
-    ]
+    events: list[Event] = []
+    for ev in response.data:
+        if not isinstance(ev, dict):
+            msg = "Expected each Supabase event to be a dictionary"
+            raise TypeError(msg)
+        events.append(
+            Event(ev, base_event_url, base_event_img_url, force_langcode)
+        )
+
+    return events
