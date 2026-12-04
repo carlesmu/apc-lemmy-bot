@@ -1,4 +1,6 @@
-#    Copyright (C) 2023-2025 Carles Muñoz Gorriz <carlesmu@internautas.org>
+#    Copyright (C) 2023-2026 Carles Muñoz Gorriz <carlesmu@internautas.org>
+#
+#    AI-Assisted-by: DeepSeek (2026-12) (https://deepseek.com)
 #
 #    This program is free software: you can redistribute it and/or modify
 #    it under the terms of the GNU Affero General Public License as
@@ -10,7 +12,7 @@
 #    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 #    GNU General Public License for more details.
 #
-#    You should have received a copy of the GNU General Public License
+#    You should have received a copy of the GNU Affero General Public License
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 """
 apc_lemmy_bot event module.
@@ -20,7 +22,7 @@ apc_lemmy_bot event module.
 
 import datetime
 import json
-import textwrap
+import re
 import warnings
 from typing import Any
 from urllib.parse import urlsplit
@@ -121,16 +123,19 @@ class Event:
         for e_key, e_value in event.items():
             match e_key:
                 case "date":
-                    dstr = e_value.split("-")
-                    setattr(
-                        self,
-                        e_key,
-                        datetime.date(
-                            int(dstr[0]),
-                            int(dstr[1]),
-                            int(dstr[2]),
-                        ),
-                    )
+                    if isinstance(e_value, datetime.date):
+                        setattr(self, e_key, e_value)
+                    else:
+                        dstr = e_value.split("-")
+                        setattr(
+                            self,
+                            e_key,
+                            datetime.date(
+                                int(dstr[0]),
+                                int(dstr[1]),
+                                int(dstr[2]),
+                            ),
+                        )
                 case "month" | "day":
                     setattr(self, e_key, int(e_value))
                 case _:
@@ -174,9 +179,90 @@ class Event:
             return f"{self.base_event_img_url}{self.imgSrc}"
         return None
 
+    # Sentence boundary: . ! ? followed by whitespace or end of string.
+    _SENTENCE_END_RE = re.compile(r"[.!?](?=\s|$)")
+
+    # A "word" at the end of a string (used to inspect the last token).
+    _LAST_WORD_RE = re.compile(r"(\S+)$")
+
+    # Single uppercase letter followed by a dot: "V.", "J.", "K."
+    _INITIAL_RE = re.compile(r"[A-Z]\.")
+
+    # Common abbreviations that should NOT be treated as sentence ends.
+    _ABBREVIATIONS = frozenset(
+        {
+            "dr",
+            "mr",
+            "mrs",
+            "ms",
+            "sr",
+            "jr",
+            "st",
+            "mt",
+            "vs",
+            "etc",
+            "u.s",
+            "u.s.a",
+            "u.k",
+        }
+    )
+
+    @staticmethod
+    def _truncate_at_word(
+        text: str, max_length: int, placeholder: str = "..."
+    ) -> str:
+        """Truncate `text` to at most `max_length` chars, at a word boundary."""
+        if len(text) <= max_length:
+            return text
+        cut = text.rfind(" ", 0, max_length + 1)
+        if cut == -1:
+            return text[:max_length] + placeholder
+        return text[:cut].rstrip() + placeholder
+
+    @classmethod
+    def _ends_with_abbreviation(cls, text: str) -> bool:
+        """Return True if `text` ends with a known abbreviation or initial."""
+        if not text:
+            return False
+        m = cls._LAST_WORD_RE.search(text)
+        if not m:
+            return False
+        word = m.group(1)
+        if cls._INITIAL_RE.fullmatch(word):
+            return True
+        return word.lower().rstrip(".") in cls._ABBREVIATIONS
+
+    @classmethod
+    def _last_sentence_end_that_is_not_abbreviation(
+        cls, text: str
+    ) -> int | None:
+        """Return the index of the last real sentence end in `text`."""
+        result = None
+        for m in cls._SENTENCE_END_RE.finditer(text):
+            before = text[: m.start()]
+            token = text[before.rfind(" ") + 1 : m.end()]
+            if cls._ends_with_abbreviation(token):
+                continue
+            result = m.end()
+        return result
+
+    @staticmethod
+    def _clean_ellipsis(text: str) -> str:
+        """Ensure `text` ends with at most three dots."""
+        if text.endswith("..."):
+            base = text[:-3].rstrip(".!?")
+            return base + "..."
+        return text
+
     def nice_title(self, max_length: int | None = None) -> str:
         """
         Return a title with part of the short description `self.otd`.
+
+        .. versionchanged:: 0.8.0
+           Truncate at a word boundary, then at a sentence boundary.
+           The ``max_length`` now includes the placeholder (``"..."``).
+           Common abbreviations (``Dr.``, ``Mr.``, ``U.S.``, initials
+           like ``V.``) are not treated as sentence ends.
 
         .. versionchanged:: 0.7.0
            It returns the text before the latest dot+space.
@@ -184,45 +270,48 @@ class Event:
         Parameters
         ----------
         max_length : Optional[int], optional
-            The max length of the string to return. When not informed, it
-            return the `self.title` + `self.otd`. The default is None.
+            The max length of the **returned string, including the
+            placeholder**. When not informed, it returns ``self.title``
+            + ``self.otd``. The default is None.
 
         Returns
         -------
         str
-            A nice title.
+            A nice title, with at most ``max_length`` characters.
 
         """
-        if max_length:
-            nice_title = textwrap.shorten(
-                f"{self.title} {self.otd}",
-                width=max_length,
-                placeholder="...",
-            )
-        else:
-            nice_title = f"{self.title} {self.otd}"
+        title = self.title or ""
+        otd = self.otd or ""
+        full = f"{title} {otd}".strip()
+        full = re.sub(r"\s+", " ", full)
 
-        if not nice_title.endswith("..."):
-            return nice_title  # Shorten that max_length
+        if not max_length or len(full) <= max_length:
+            return full
 
-        aux_title = nice_title
-        while True:
-            new_title = aux_title.rsplit(". ", 1)[0]
-            if not new_title.endswith(
-                (
-                    " Dr",
-                    " Mr",
-                    " Ms",
-                    " Sr",
-                    " U.S",
-                    " U.S.A",
-                    " V",  # for Eugene V. Debs
-                )
-            ):
-                return new_title  # We have found a full sentence
-            if new_title == aux_title:  # Cannot be split
-                return nice_title  # Return the original title
-            aux_title = new_title  # We try to split it another time
+        placeholder = "..."
+        truncate_at = max_length - len(placeholder)
+        if truncate_at <= 0:
+            return placeholder[:max_length]
+
+        truncated = self._truncate_at_word(full, truncate_at, placeholder)
+        truncated = self._clean_ellipsis(truncated)
+        if not truncated.endswith(placeholder):
+            return truncated
+
+        body = truncated[: -len(placeholder)].rstrip()
+        end = self._last_sentence_end_that_is_not_abbreviation(body)
+        if end is None:
+            return truncated
+
+        candidate = body[:end].rstrip()
+        # Remove trailing punctuation so we don't end up with "....".
+        candidate_clean = candidate.rstrip(".!?")
+        candidate_with_ellipsis = candidate_clean + placeholder
+
+        if len(candidate) < max_length // 3:
+            return truncated
+
+        return candidate_with_ellipsis
 
     def nice_description(self) -> str:
         """
