@@ -1,3 +1,9 @@
+## Unreleased
+
+### Feat
+
+- **event.py**: improve event date handling and title generation
+
 ## v0.7.0 (2025-11-08)
 
 ## v0.6.5 (2025-11-08)
