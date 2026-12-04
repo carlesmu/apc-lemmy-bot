@@ -54,6 +54,13 @@ version_files = [
 ]
 
 
+[tool.coverage.run]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+
+
 [tool.cxfreeze]
 executables = [
     {script="apc_lemmy_bot/__main__.py", base="console", target_name="apc-lemmy-bot"}
@@ -120,6 +127,8 @@ sqlalchemy = {extras = ["mypy"], version = ">=2.0.41,<2.1.0"}  # same version th
 taskipy = ">=1.14.1,<2.0.0"
 trove-classifiers = "^2025.3.19.19"  # for classifiers in this file
 types-sqlalchemy-utils = "^1.1.0"
+pytest = "^9.2.0"
+pytest-cov = "^7.1.0"
 
 [tool.poetry.group."dev.docs".dependencies]
 make = "^0.1.6.post2"
@@ -178,6 +187,12 @@ spelling-ignore-words = "bool, datetime"
 [tool.pylint.typecheck]
 
 [tool.pylint.variables]
+
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "--cov=apc_lemmy_bot --cov-report=term-missing"
 
 
 [tool.ruff]
@@ -266,6 +281,9 @@ ignore = [
     "ANN001",  # flake8-annotations: missing-type-function-argument
     "ANN401",  # flake8-annotations: any-type
     ]
+"tests/*.py" = [
+    "INP001",  # flake8-no-pep420: implicit-namespace-package
+]
 
 [tool.ruff.lint.pycodestyle]
 # convention = "numpy" # TODO: enable this future feature
@@ -316,6 +334,7 @@ lint-cesp = { cmd ='''
 lintf-src = {cmd = "pylint --enable-all-extensions", help = "runs pylint in a file (argument)"}
 lintf-doc = {cmd = "pydocstyle --convention=numpy", help = "runs pydocstyle in a file (argument)"}
 lintf-mypy = {cmd = "mypy", help = "runs mypy in a file (argument)"}
+test = {cmd = "pytest", help = "make the tests and show coverage"}
 release = { cmd = '''
   echo "scripts/rel.sh:" && scripts/rel.sh
   ''', help = "release a new version (see README.md)" }
