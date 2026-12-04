@@ -18,11 +18,15 @@
 apc_lemmy_bot event tests.
 
 @author: Carles Muñoz Gorriz <carlesmu@internautas.org>
-
-AI-Assisted-by: DeepSeek (2026-12) (https://deepseek.com)
 """
 
-from apc_lemmy_bot.event import Event
+import datetime
+from types import SimpleNamespace
+from unittest.mock import MagicMock
+
+import pytest
+
+from apc_lemmy_bot.event import Event, get_dated_events
 
 
 def _make_event(title: str | None, otd: str | None) -> Event:
@@ -126,3 +130,33 @@ def test_get_content_encodes_spaces_in_links() -> None:
 
     # Spaces in URLs must be percent-encoded in Markdown links.
     assert "[example.com](https://example.com/a%20page)" in event.get_content()
+
+
+def _fake_create_client(_url: str, _key: str) -> MagicMock:
+    """Return a mocked Supabase client with a non-dictionary event row."""
+    client = MagicMock()
+    query = client.table.return_value.select.return_value
+    query.eq.return_value.eq.return_value.execute.return_value = (
+        SimpleNamespace(data=[True])
+    )
+    return client
+
+
+def test_get_dated_events_rejects_non_dictionary_row(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Raise a TypeError when Supabase returns a non-dictionary event row."""
+    monkeypatch.setattr(
+        "apc_lemmy_bot.event.create_client",
+        _fake_create_client,
+    )
+
+    # Non-dictionary rows must be rejected before creating Event objects.
+    with pytest.raises(TypeError, match="Expected each Supabase event"):
+        get_dated_events(
+            date=datetime.date(2026, 12, 4),
+            url="https://example.com",
+            key="test-key",
+            base_event_url="https://example.com/events/",
+            base_event_img_url="https://example.com/images/",
+        )
