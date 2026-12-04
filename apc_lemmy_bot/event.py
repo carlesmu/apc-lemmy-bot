@@ -25,7 +25,7 @@ import json
 import re
 import warnings
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 # https://github.com/supabase-community/supabase-py
 from supabase import Client, create_client
@@ -384,7 +384,14 @@ class Event:
         if len(self.links) > 0:
             ret += "- Learn More: "
             for i, link in enumerate(self.links):
-                ret += f"[{urlsplit(link).netloc!s}]({link})"
+                if link is None:
+                    warnings.warn(
+                        (f"Link '{i}' missed, it's None."),
+                        stacklevel=2,
+                    )
+                    continue
+                encoded_link = quote(link, safe=":/?&=#%")
+                ret += f"[{urlsplit(link).netloc!s}]({encoded_link})"
                 if i < len(self.links) - 1:
                     ret += ", "
                 else:
