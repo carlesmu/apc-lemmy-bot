@@ -23,6 +23,7 @@ def make_clean(setup_kwargs: dict[Any, Any]) -> dict[Any, Any]:
         "build",
         "dist",
         "docs/build",
+        "tests/__pycache__",
     ):
         print(f"  - deleting '{directory}'", end=" ... ")
         if Path(directory).exists():
