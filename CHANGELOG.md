@@ -1,3 +1,14 @@
+## Unreleased
+
+### Fix
+
+- **event**: validate Supabase event rows
+- quote links to be url parseable
+
+### Refactor
+
+- Use assignment expressions, a helper to remove a long try statement and correct typo
+
 ## v0.8.0 (2026-12-04)
 
 ### Feat
