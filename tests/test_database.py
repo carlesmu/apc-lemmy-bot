@@ -16,9 +16,16 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Tests for the apc_lemmy_bot.database module."""
 
-import pytest
+import time
+from collections.abc import Callable
 
-from apc_lemmy_bot.database import large_binary_to_bytes
+import pytest
+import sqlalchemy as sa
+import sqlalchemy.orm as saorm
+
+from apc_lemmy_bot.database import Database, Info, large_binary_to_bytes
+from apc_lemmy_bot.event import Event
+from apc_lemmy_bot.resilient_uuid import UUID as R_UUID
 
 
 def test_large_binary_to_bytes_returns_bytes() -> None:
@@ -35,3 +42,123 @@ def test_large_binary_to_bytes_rejects_non_bytes() -> None:
     """
     with pytest.raises(TypeError, match="Expected bytes"):
         large_binary_to_bytes("not bytes")  # type: ignore[arg-type]
+
+
+def test_add_event_updates_changed_event(
+    database: Database,
+    event_factory: Callable[..., Event],
+) -> None:
+    """Updating an existing event must persist the new content.
+
+    The current implementation of ``_update_event_view`` never calls
+    ``session.merge(view)`` or ``session.add(view)``, so the new row is
+    never attached to the session and the commit is a no-op. As a
+    result, the new title is silently lost.
+    """
+    original = event_factory(title="Original title")
+    database.add_event(original, silence=True)
+
+    updated = event_factory(title="Updated title")
+    database.add_event(updated, silence=True)
+
+    view = database.get_view_by_id(R_UUID(original.id))
+    assert view is not None
+    assert view.title == "Updated title"
+
+
+def test_add_event_preserves_first_stored_timestamp(
+    database: Database,
+    event_factory: Callable[..., Event],
+) -> None:
+    """Updating an event must not change ``first_stored_timestamp``."""
+    original = event_factory(title="Original title")
+    database.add_event(original, silence=True)
+
+    first_view = database.get_view_by_id(R_UUID(original.id))
+    assert first_view is not None
+    first_stored = first_view.extended.first_stored_timestamp
+
+    updated = event_factory(title="Updated title")
+    database.add_event(updated, silence=True)
+
+    updated_view = database.get_view_by_id(R_UUID(original.id))
+    assert updated_view is not None
+    assert updated_view.extended.first_stored_timestamp == first_stored
+
+
+def test_add_event_updates_stored_timestamp(
+    database: Database,
+    event_factory: Callable[..., Event],
+) -> None:
+    """Updating an event must refresh ``stored_timestamp``."""
+    original = event_factory(title="Original title")
+    database.add_event(original, silence=True)
+
+    first_view = database.get_view_by_id(R_UUID(original.id))
+    assert first_view is not None
+    first_stored = first_view.extended.stored_timestamp
+
+    # Make sure the two timestamps differ even on fast machines.
+    time.sleep(0.01)
+
+    updated = event_factory(title="Updated title")
+    database.add_event(updated, silence=True)
+
+    updated_view = database.get_view_by_id(R_UUID(original.id))
+    assert updated_view is not None
+    assert updated_view.extended.stored_timestamp > first_stored
+
+
+def test_add_event_ignores_identical_event(
+    database: Database,
+    event_factory: Callable[..., Event],
+) -> None:
+    """Adding an identical event must not change the stored timestamp."""
+    original = event_factory(title="Same title")
+    database.add_event(original, silence=True)
+
+    first_view = database.get_view_by_id(R_UUID(original.id))
+    assert first_view is not None
+    first_stored = first_view.extended.stored_timestamp
+
+    time.sleep(0.01)
+
+    database.add_event(event_factory(title="Same title"), silence=True)
+
+    updated_view = database.get_view_by_id(R_UUID(original.id))
+    assert updated_view is not None
+    assert updated_view.extended.stored_timestamp == first_stored
+
+
+def test_update_event_view_updates_last_change(
+    database: Database,
+    event_factory: Callable[..., Event],
+) -> None:
+    """Updating an event must refresh the ``last_change`` info row."""
+    original = event_factory(title="Original title")
+    database.add_event(original, silence=True)
+
+    with saorm.sessionmaker(database.engine)() as session:
+        last_change_before = (
+            session.execute(
+                sa.select(Info).filter_by(key="last_change"),
+            )
+            .scalar_one()
+            .value
+        )
+
+    time.sleep(0.01)
+
+    updated = event_factory(title="Updated title")
+    database.add_event(updated, silence=True)
+
+    with saorm.sessionmaker(database.engine)() as session:
+        last_change_after = (
+            session.execute(
+                sa.select(Info).filter_by(key="last_change"),
+            )
+            .scalar_one()
+            .value
+        )
+
+    assert last_change_after > last_change_before
