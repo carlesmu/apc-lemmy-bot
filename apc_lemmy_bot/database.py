@@ -750,6 +750,12 @@ def large_binary_to_bytes(val: sa.LargeBinary) -> bytes:
     bytes
         The binary value.
 
+    Raises
+    ------
+    TypeError
+        If ``val`` is not ``bytes``.
     """
-    assert isinstance(val, bytes)
-    return bytes(val)
+    if not isinstance(val, bytes):
+        msg = f"Expected bytes, got {type(val).__name__}"
+        raise TypeError(msg)
+    return val
