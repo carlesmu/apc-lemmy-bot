@@ -173,7 +173,7 @@ def create_event_post(
                 creating post '{event}'.",
                 stacklevel=2,
             )
-            if try_num == retries:
+            if try_num == retries - 1:
                 raise
     msg = "This code cannot be executed. Contacts devs."
     raise LemmyError(msg)

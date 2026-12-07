@@ -18,7 +18,10 @@
 
 import inspect
 
+import pytest
+
 from apc_lemmy_bot import lemmy
+from apc_lemmy_bot.event import Event
 
 
 def test_login_default_instance_is_not_user() -> None:
@@ -36,3 +39,61 @@ def test_login_default_instance_is_not_user() -> None:
         "The default value of `instance` is the same as the default value "
         "of `user`. It should be `apc_lb_conf.lemmy.instance`."
     )
+
+
+def _make_event() -> Event:
+    """Build a minimal Event for tests."""
+    return Event(
+        {
+            "id": "00000000-0000-0000-0000-000000000000",
+            "title": "Test title",
+            "slugTitle": "test-title",
+            "otd": "Test description.",
+            "description": "Test body.",
+            "imgAltText": None,
+            "NSFW": False,
+            "imgSrc": None,
+            "date": "2026-12-07",
+            "links": [],
+            "tags": [],
+            "day": "7",
+            "month": "12",
+            "langcode": "en",
+            "base_event_url": "https://example.com/events/",
+            "base_event_img_url": "https://example.com/images/",
+        }
+    )
+
+
+def test_create_event_post_raises_last_error_after_retries(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """After ``retries`` failures, the original exception must propagate.
+
+    The current implementation compares ``try_num == retries`` inside
+    ``for try_num in range(retries)``, which is never true. As a result,
+    the original exception is swallowed and a generic
+    ``LemmyError("This code cannot be executed...")`` is raised instead.
+    """
+    retries = 3
+    event = _make_event()
+    calls: list[int] = []
+
+    def fake_create_post(*_args: object, **_kwargs: object) -> None:
+        calls.append(1)
+        msg = "boom"
+        raise RuntimeError(msg)
+
+    monkeypatch.setattr(lemmy, "_create_post", fake_create_post)
+
+    # We do not need a real Lemmy object: _create_post is mocked.
+    fake_lemmy = object()
+
+    with pytest.raises(RuntimeError, match="boom"):
+        lemmy.create_event_post(
+            event,
+            fake_lemmy,  # type: ignore[arg-type]
+            retries=retries,
+        )
+
+    assert len(calls) == retries
