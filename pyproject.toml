@@ -354,6 +354,3 @@ lintf-src = {cmd = "pylint --enable-all-extensions", help = "runs pylint in a fi
 lintf-doc = {cmd = "pydocstyle --convention=numpy", help = "runs pydocstyle in a file (argument)"}
 lintf-mypy = {cmd = "mypy", help = "runs mypy in a file (argument)"}
 test = {cmd = "pytest", help = "make the tests and show coverage"}
-release = { cmd = '''
-  echo "scripts/rel.sh:" && scripts/rel.sh
-  ''', help = "release a new version (see README.md)" }
