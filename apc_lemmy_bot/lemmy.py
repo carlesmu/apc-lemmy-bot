@@ -14,7 +14,7 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 """apc_lemmy_bot Lemmy module."""
 
-import warnings
+import logging
 from typing import Any
 
 from pythorhead import Lemmy
@@ -24,6 +24,8 @@ from apc_lemmy_bot import LEMMY_MAX_TITLE_LENGTH, apc_lb_conf
 from apc_lemmy_bot.event import Event
 
 __all__ = ["LemmyError", "create_event_post", "login", "upload_img"]
+
+logger = logging.getLogger(__name__)
 
 
 class LemmyError(Exception):
@@ -108,9 +110,9 @@ def _create_post(
         try:
             language_id = LanguageType[langcode].value
         except KeyError:
-            warnings.warn(
-                f"Langcode '{langcode}' not defined in pythorhead.",
-                stacklevel=2,
+            logger.warning(
+                "Langcode '%s' not defined in pythorhead.",
+                langcode,
             )
 
     if (community_id := lemmy.discover_community(community)) is None:
@@ -168,10 +170,14 @@ def create_event_post(
                 langcode=langcode,
             )
         except Exception as err:
-            warnings.warn(
-                f"[{try_num}/{retries}] Error '{err=}/{type(err)=}' \
-                creating post '{event}'.",
-                stacklevel=2,
+            logger.warning(
+                "[%d/%d] Error creating post for event %s (%s): %s",
+                try_num + 1,
+                retries,
+                event.id,
+                type(err).__name__,
+                err,
+                exc_info=True,
             )
             if try_num == retries - 1:
                 raise

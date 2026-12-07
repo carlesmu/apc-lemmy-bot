@@ -17,6 +17,7 @@
 """Tests for the apc_lemmy_bot.lemmy module."""
 
 import inspect
+import logging
 from types import SimpleNamespace
 
 import pytest
@@ -45,6 +46,7 @@ def test_login_default_instance_is_not_user() -> None:
 def test_create_event_post_raises_last_error_after_retries(
     event: Event,
     monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     """After ``retries`` failures, the original exception must propagate.
 
@@ -74,15 +76,13 @@ def test_create_event_post_raises_last_error_after_retries(
         )
 
     assert len(calls) == retries
+    assert caplog.text.count("Error creating post") == retries
 
 
-def test_create_post_warns_on_invalid_langcode() -> None:
-    """An invalid ``langcode`` must emit a clear warning.
-
-    The previous message had an unmatched quote: "Key 'Langcode 'xx'
-    not defined...". It should be "Langcode 'xx' not defined in
-    pythorhead.".
-    """
+def test_create_post_logs_on_invalid_langcode(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """An invalid ``langcode`` must log a warning."""
 
     def fake_post_create(*_args: object, **_kwargs: object) -> dict[str, str]:
         return {"ok": "yes"}
@@ -92,9 +92,7 @@ def test_create_post_warns_on_invalid_langcode() -> None:
         post=SimpleNamespace(create=fake_post_create),
     )
 
-    with pytest.warns(
-        UserWarning, match=r"^Langcode 'xx' not defined in pythorhead\.$"
-    ):
+    with caplog.at_level(logging.WARNING):
         lemmy._create_post(
             fake_lemmy,  # type: ignore[arg-type]
             title="Test",
@@ -104,3 +102,5 @@ def test_create_post_warns_on_invalid_langcode() -> None:
             community="test@example.com",
             langcode="xx",
         )
+
+    assert "Langcode 'xx' not defined in pythorhead" in caplog.text
