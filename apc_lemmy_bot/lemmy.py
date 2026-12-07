@@ -31,7 +31,7 @@ class LemmyError(Exception):
 
 
 def login(
-    instance: str = apc_lb_conf.lemmy.user,
+    instance: str = apc_lb_conf.lemmy.instance,
     user: str = apc_lb_conf.lemmy.user,
     password: str = apc_lb_conf.lemmy.password,
 ) -> Lemmy:
@@ -109,7 +109,7 @@ def _create_post(
             language_id = LanguageType[langcode].value
         except KeyError:
             warnings.warn(
-                f"Key 'Langcode '{langcode}' not defined in pythorhead.",
+                f"Langcode '{langcode}' not defined in pythorhead.",
                 stacklevel=2,
             )
 
@@ -173,7 +173,7 @@ def create_event_post(
                 creating post '{event}'.",
                 stacklevel=2,
             )
-            if try_num == retries:
+            if try_num == retries - 1:
                 raise
     msg = "This code cannot be executed. Contacts devs."
     raise LemmyError(msg)

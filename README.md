@@ -90,6 +90,9 @@ Note: depending of the OS, you should use or a `Script` or a `bin` directory.
    git add [files]
    .venv/bin/poetry run cz commit
    ```
+   Use one of these scopes: `cli`, `core`, `tests`, `docs`, `ci`,
+   `scripts`, `deps`, `config`. If the change touches several areas,
+   pick the main one or omit the scope.
 4. If the commit was produced with the help of a generative AI tool,
    add the `Assisted-by:` trailer:
    ```

@@ -294,7 +294,8 @@ ignore = [
     ]
 "tests/*.py" = [
     "INP001",  # flake8-no-pep420: implicit-namespace-package
-]
+    "SLF001",  # flake8-self: private-member-access
+    ]
 
 [tool.ruff.lint.pycodestyle]
 # E501 reports lines that exceed the length of 100.

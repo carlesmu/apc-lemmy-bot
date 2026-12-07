@@ -736,13 +736,13 @@ class Database:
             _store()
 
 
-def large_binary_to_bytes(val: sa.LargeBinary) -> bytes:
+def large_binary_to_bytes(val: bytes | sa.LargeBinary) -> bytes:
     """
     Return a binary from a large binary.
 
     Parameters
     ----------
-    val : sa.LargeBinary
+    val : bytes or sqlalchemy.LargeBinary
         The large binary.
 
     Returns
@@ -750,6 +750,12 @@ def large_binary_to_bytes(val: sa.LargeBinary) -> bytes:
     bytes
         The binary value.
 
+    Raises
+    ------
+    TypeError
+        If ``val`` is not ``bytes``.
     """
-    assert isinstance(val, bytes)
-    return bytes(val)
+    if not isinstance(val, bytes):
+        msg = f"Expected bytes, got {type(val).__name__}"
+        raise TypeError(msg)
+    return val

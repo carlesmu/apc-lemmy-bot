@@ -49,6 +49,9 @@ not in the commit. The trailer is only the machine-readable summary.
 
 - English only (code, comments, commits, docs, changelog).
 - Commit messages: Conventional Commits, created with `cz commit`.
+- Commit scopes: use one of `cli`, `core`, `tests`, `docs`, `ci`,
+  `scripts`, `deps`, `config`. If the change touches several areas,
+  pick the main one or omit the scope.
 - Type annotations are required; mypy must pass.
 - Docstrings: NumPy style (`pydocstyle --convention=numpy`).
 - Use `ruff format`; line length is defined in `[tool.ruff]`.
@@ -85,8 +88,7 @@ When in doubt, disclose.
     Assisted-by: DeepSeek (2026-12)
     - Generated the initial `_truncate_at_word` helper and its tests.
     - Suggested the refactor of `nice_title` into smaller methods.
-    - Human reviewer: Jane Doe. Simplified the abbreviation list and
-      added missing test cases for `otd=None`.
+    - Human review: the full PR has been reviewed by a human maintainer.
 
 ### Format B — in the commit (trailers only)
 
