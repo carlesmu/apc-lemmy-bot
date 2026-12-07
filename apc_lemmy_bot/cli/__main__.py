@@ -15,6 +15,7 @@
 
 """apc_lemmy_bot.cli __main__ module."""
 
+import logging
 from typing import Any
 
 import typer
@@ -43,4 +44,9 @@ def main(
 
 def run() -> None:
     """Run apc_lemmy_bot CLI."""
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+        force=True,
+    )
     app()
