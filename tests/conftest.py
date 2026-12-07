@@ -16,6 +16,7 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Shared fixtures for the test suite."""
 
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -74,6 +75,7 @@ def event() -> Event:
 
 
 @pytest.fixture
-def database() -> Database:
-    """Return a fresh in-memory Database."""
-    return Database(database_url="sqlite:///:memory:", echo=False)
+def database(tmp_path: Path) -> Database:
+    """Return a fresh Database backed by a temporary file."""
+    db_path = tmp_path / "test.db"
+    return Database(database_url=f"sqlite:///{db_path}", echo=False)

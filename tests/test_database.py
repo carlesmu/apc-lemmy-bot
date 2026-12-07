@@ -16,9 +16,13 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Tests for the apc_lemmy_bot.database module."""
 
+from collections.abc import Callable
+
 import pytest
 
-from apc_lemmy_bot.database import large_binary_to_bytes
+from apc_lemmy_bot.database import Database, large_binary_to_bytes
+from apc_lemmy_bot.event import Event
+from apc_lemmy_bot.resilient_uuid import UUID as R_UUID
 
 
 def test_large_binary_to_bytes_returns_bytes() -> None:
@@ -35,3 +39,25 @@ def test_large_binary_to_bytes_rejects_non_bytes() -> None:
     """
     with pytest.raises(TypeError, match="Expected bytes"):
         large_binary_to_bytes("not bytes")  # type: ignore[arg-type]
+
+
+def test_add_event_updates_changed_event(
+    database: Database,
+    event_factory: Callable[..., Event],
+) -> None:
+    """Updating an existing event must persist the new content.
+
+    The current implementation of ``_update_event_view`` never calls
+    ``session.merge(view)`` or ``session.add(view)``, so the new row is
+    never attached to the session and the commit is a no-op. As a
+    result, the new title is silently lost.
+    """
+    original = event_factory(title="Original title")
+    database.add_event(original, silence=True)
+
+    updated = event_factory(title="Updated title")
+    database.add_event(updated, silence=True)
+
+    view = database.get_view_by_id(R_UUID(original.id))
+    assert view is not None
+    assert view.title == "Updated title"
