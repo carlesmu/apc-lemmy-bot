@@ -154,8 +154,15 @@ docstring-min-length = 5
 recursive = true
 suggestion-mode = true
 exit-zero = true
-load-plugins = "pylint.extensions.docparams"
-disable = ["empty-comment", "docstring-first-line-empty"]
+load-plugins = [
+  "pylint.extensions.docparams",
+  "pylint.extensions.docstyle",
+  "pylint.extensions.empty_comment"
+]
+disable = [
+  "docstring-first-line-empty",
+  "empty-comment",
+]
 
 [tool.pylint.design]
 
@@ -290,9 +297,11 @@ ignore = [
 ]
 
 [tool.ruff.lint.pycodestyle]
-# convention = "numpy" # TODO: enable this future feature
 # E501 reports lines that exceed the length of 100.
 max-line-length = 100
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
 
 
 [tool.taskipy.settings]
