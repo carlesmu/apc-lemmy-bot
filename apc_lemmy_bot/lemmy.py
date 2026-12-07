@@ -31,7 +31,7 @@ class LemmyError(Exception):
 
 
 def login(
-    instance: str = apc_lb_conf.lemmy.user,
+    instance: str = apc_lb_conf.lemmy.instance,
     user: str = apc_lb_conf.lemmy.user,
     password: str = apc_lb_conf.lemmy.password,
 ) -> Lemmy:
