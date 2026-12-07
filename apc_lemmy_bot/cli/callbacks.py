@@ -273,13 +273,10 @@ def url(ctx: typer.Context, input_url: str) -> str:
         return input_url
 
     result = urlparse(input_url)
-    if all(
-        [
-            result.scheme in {"file", "http", "https"},
-            result.scheme,
-            result.netloc,
-        ],
-    ):
+    is_valid = (result.scheme == "file" and result.path) or (
+        result.scheme in {"http", "https"} and result.netloc
+    )
+    if is_valid:
         return input_url
     msg = f"Not recognized URL '{input_url}'"
     raise typer.BadParameter(msg)
