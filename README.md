@@ -22,7 +22,7 @@ GNU Affero General Public License 3.
 - pythorhead:
   [pythorhead source](https://github.com/db0/pythorhead).
 - [typing-extension](https://typing-extensions.readthedocs.io/):
-  [typing-extensionsource](https://github.com/python/typing_extensions).
+  [typing-extension source](https://github.com/python/typing_extensions).
 - [sqlalchemy](https://www.sqlalchemy.org/):
   [sqlalchemy source](https://github.com/sqlalchemy/sqlalchemy).
 - sqlalchemy-utils:
@@ -37,7 +37,7 @@ GNU Affero General Public License 3.
 - [poetry](https://python-poetry.org/):
   [poetry source](https://github.com/python-poetry/poetry)
 - [pre-commit](https://pre-commit.com/):
-  [pre-commi source](https://github.com/pre-commit/pre-commit).
+  [pre-commit source](https://github.com/pre-commit/pre-commit).
 - [pydocstyle](http://www.pydocstyle.org/):
   [pydocstyle source](https://github.com/PyCQA/pydocstyle).
 - [pylint](https://pylint.org/):
@@ -109,26 +109,50 @@ Note: depending of the OS, you should use or a `Script` or a `bin` directory.
 7. Delete the branch after the PR is merged.
 
 ### Release a new version
-It will generate the changelog and create the tag.
-1. Test this order and modify options ( remember to remove `--dry-run`
-   when it's ok):
-   ```
-   .venv/bin/poetry run cz bump -cc --dry-run
-   ```
-2. Create a pull request with the version bump and get it merged with
-   `main`. Once merged, pull the changes locally:
+
+1. Make sure `main` is up to date and clean:
+
    ```
    git switch main
-   git push
    git pull
+   git status
    ```
-3. Build the distribution:
+
+2. Bump the version. This updates the version in `pyproject.toml`,
+   `apc_lemmy_bot/__init__.py` and `docs/source/conf.py`, generates the
+   changelog, creates a commit and a tag:
+
    ```
-   .venv/bin/poetry run task build
+   poetry run cz bump
    ```
-   **Note:** Use `build-all` to build also the html pages.
-4. Create the release and tag it. The order will add the dist files and the
-   changelog to the gitlab distribution:
+
+3. Extract the release notes for the new version from `CHANGELOG.md`.
+   The `awk` command prints the first `## v...` section and stops at
+   the next one:
+
    ```
-   .venv/bin/poetry run task release
+   awk '/^## v/{if (found) exit; found=1} found' CHANGELOG.md > /tmp/release_notes.md
+   ```
+
+4. Push the commit and the tag:
+
+   ```
+   git push
+   git push --tags
+   ```
+
+5. Build the distribution:
+
+   ```
+   poetry run task build
+   ```
+
+6. Create the GitHub release with the release notes and the dist
+files:
+
+   ```
+   gh release create "v$(poetry run cz version -p)" \
+      --title "v$(poetry run cz version -p)" \
+      -F /tmp/release_notes.md \
+      dist/*
    ```
