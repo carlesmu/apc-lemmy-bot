@@ -88,8 +88,7 @@ When in doubt, disclose.
     Assisted-by: DeepSeek (2026-12)
     - Generated the initial `_truncate_at_word` helper and its tests.
     - Suggested the refactor of `nice_title` into smaller methods.
-    - Human reviewer: Jane Doe. Simplified the abbreviation list and
-      added missing test cases for `otd=None`.
+    - Human review: the full PR has been reviewed by a human maintainer.
 
 ### Format B — in the commit (trailers only)
 
