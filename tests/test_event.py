@@ -160,3 +160,42 @@ def test_get_dated_events_rejects_non_dictionary_row(
             base_event_url="https://example.com/events/",
             base_event_img_url="https://example.com/images/",
         )
+
+
+def test_get_content_no_double_comma_when_link_is_none() -> None:
+    """A ``None`` in ``links`` must not produce a double comma."""
+    event = _make_event("Title", "otd")
+    event.links = ["https://a.com", None, "https://b.com"]
+    content = event.get_content()
+    assert ", ," not in content
+    assert "[a.com]" in content
+    assert "[b.com]" in content
+
+
+def test_get_content_no_double_comma_when_tag_is_not_str() -> None:
+    """A non-``str`` in ``tags`` must not produce a double comma."""
+    event = _make_event("Title", "otd")
+    event.tags = ["one", None, "two"]  # type: ignore[list-item]
+    content = event.get_content()
+    assert ", ," not in content
+    assert "#one" in content
+    assert "#two" in content
+
+
+def test_nice_description_handles_crlf() -> None:
+    r"""``\r\n`` line endings must be treated like ``\n``."""
+    event = _make_event("Title", "otd")
+    event.description = 'First paragraph.\r\n\r\n"A quote."\r\n\r\n- Author'
+    result = event.nice_description()
+    # The quote block must be transformed into a blockquote.
+    assert "> *" in result
+    assert "> `" in result
+
+
+def test_nice_description_handles_lf() -> None:
+    r"""``\n`` line endings must keep working."""
+    event = _make_event("Title", "otd")
+    event.description = 'First paragraph.\n\n"A quote."\n\n- Author'
+    result = event.nice_description()
+    assert "> *" in result
+    assert "> `" in result

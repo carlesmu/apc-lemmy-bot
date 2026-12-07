@@ -317,12 +317,13 @@ class Event:
         -------
         str
             The description to be posted.
-
         """
         if not self.description:
             return ""
+        # Normalise line endings so the rest of the function can assume \n.
+        nice_desc = self.description.replace("\r\n", "\n").replace("\r", "\n")
         # Replace asterisks * with heavy asterisk ✱
-        nice_desc = self.description.replace("*", "✱")
+        nice_desc = nice_desc.replace("*", "✱")
         # Replace underscore _ with full-with low line: U+FF3F
         nice_desc = nice_desc.replace("_", chr(0xFF3F))
         # Replace grave accent ` with apostrophe '
