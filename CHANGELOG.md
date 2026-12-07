@@ -1,12 +1,22 @@
-## Unreleased
+## v0.8.1 (2026-12-07)
 
 ### Fix
 
+- **core**: use logging instead of warnings for runtime errors
+- **core**: actually update the event view
+- **core**: fix type annotations for tests
+- **core**: fix unbalanced quote in invalid langcode warning
+- **core**: raise TypeError instead of using assert
+- **cli**: accept file URLs without a netloc
+- **cli**: remove dead code in langcode
+- **lemmy**: raise the last error after exhausting retries
+- **lemmy**: use instance config as default for login instance
 - **event**: validate Supabase event rows
 - quote links to be url parseable
 
 ### Refactor
 
+- **tests**: add conftest.py with shared fixtures
 - Use assignment expressions, a helper to remove a long try statement and correct typo
 
 ## v0.8.0 (2026-12-04)
