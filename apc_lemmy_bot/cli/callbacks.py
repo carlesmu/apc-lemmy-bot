@@ -129,9 +129,6 @@ def langcode(value: str | None) -> str | None:
         msg = f"KeyError: Langcode '{value}' undefined in Pythorhead"
         raise typer.BadParameter(msg) from exc
 
-    msg = f"Langcode '{value}' undefined in Pythorhead"
-    raise typer.BadParameter(msg)
-
 
 def output_format(value: str) -> str:
     """
