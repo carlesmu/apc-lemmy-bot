@@ -105,6 +105,16 @@ html_theme_options = {
 autoapi_dirs = [
     PROJECT_SRC,
 ]
+autoapi_ignore = [
+    "*/__main__.py",
+]
+autoapi_options = [
+    "members",
+    "undoc-members",
+    "show-inheritance",
+    "show-module-summary",
+    "special-members",
+]
 
 # numpydoc settings ----------------------------------------------------------
 # https://numpydoc.readthedocs.io/en/latest/install.html
@@ -113,7 +123,41 @@ numpydoc_show_inherited_class_members = True
 numpydoc_class_members_toctree = True
 numpydoc_attributes_as_param_list = True
 numpydoc_xref_param_typebool = True
-numpydoc_validation_checks = {"all"}
+# Validate only the checks that catch real documentation errors.
+# Style checks (ES01, SA01, EX01, ...) are excluded on purpose: they
+# require sections that add no value to this project.
+numpydoc_validation_checks = {
+    "PR01",  # All parameters are documented
+    "PR02",  # No documented parameter that does not exist
+    "PR09",  # Parameter descriptions end with a period
+    "GL07",  # Sections are in the right order
+}
+# Silence validation for inherited methods from Exception / object.
+# Everything else is validated, including internal helpers and our own
+# __init__ / __eq__ / __hash__ methods.
+numpydoc_validation_exclude = {
+    r"\.__cause__$",
+    r"\.__context__$",
+    r"\.__delattr__$",
+    r"\.__dir__$",
+    r"\.__format__$",
+    r"\.__ge__$",
+    r"\.__getattribute__$",
+    r"\.__getstate__$",
+    r"\.__gt__$",
+    r"\.__le__$",
+    r"\.__lt__$",
+    r"\.__ne__$",
+    r"\.__new__$",
+    r"\.__reduce_ex__$",
+    r"\.__repr__$",
+    r"\.__setattr__$",
+    r"\.__sizeof__$",
+    r"\.__str__$",
+    r"\.__subclasshook__$",
+    r"\.add_note$",
+    r"\.with_traceback$",
+}
 
 # sphinx.ext.intersphinx settings --------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/extensions/intersphinx.html

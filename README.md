@@ -16,36 +16,36 @@ GNU Affero General Public License 3.
 
 ### Main dependencies
 - [python3](https://www.python.org):
-  [source code](https://github.com/python/).
+  [python source](https://github.com/python/).
 - [supabase](https://supabase.com/docs/reference/python/introduction):
-  [source code](https://github.com/supabase-community/supabase-py).
+  [supabase-py source](https://github.com/supabase-community/supabase-py).
 - pythorhead:
-  [source code](https://github.com/db0/pythorhead).
+  [pythorhead source](https://github.com/db0/pythorhead).
 - [typing-extension](https://typing-extensions.readthedocs.io/):
-  [source code](https://github.com/python/typing_extensions).
+  [typing-extensionsource](https://github.com/python/typing_extensions).
 - [sqlalchemy](https://www.sqlalchemy.org/):
-  [source code](https://github.com/sqlalchemy/sqlalchemy).
+  [sqlalchemy source](https://github.com/sqlalchemy/sqlalchemy).
 - sqlalchemy-utils:
-  [source code](https://github.com/kvesteri/sqlalchemy-utils)
+  [sqlalchemy-utils source](https://github.com/kvesteri/sqlalchemy-utils)
 
 
 ### Development dependencies
 - [commitizen](https://commitizen-tools.github.io/commitizen/):
-  [source code](https://github.com/commitizen-tools/commitizen).
+  [commitizen source](https://github.com/commitizen-tools/commitizen).
 - [mypy](https://www.mypy-lang.org/):
-  [source code](https://github.com/python/mypy).
+  [mypy source](https://github.com/python/mypy).
 - [poetry](https://python-poetry.org/):
-  [source code](https://github.com/python-poetry/poetry)
+  [poetry source](https://github.com/python-poetry/poetry)
 - [pre-commit](https://pre-commit.com/):
-  [source code](https://github.com/pre-commit/pre-commit).
+  [pre-commi source](https://github.com/pre-commit/pre-commit).
 - [pydocstyle](http://www.pydocstyle.org/):
-  [source code](https://github.com/PyCQA/pydocstyle).
+  [pydocstyle source](https://github.com/PyCQA/pydocstyle).
 - [pylint](https://pylint.org/):
-  [source code](https://github.com/pylint-dev/pylint).
+  [pylint source](https://github.com/pylint-dev/pylint).
 - [ruff](https://docs.astral.sh/ruff/)
-  [source code](https://github.com/astral-sh/ruff)
+  [ruff source](https://github.com/astral-sh/ruff)
 - taskipy:
-  [source code](https://github.com/taskipy/taskipy).
+  [taskipy source](https://github.com/taskipy/taskipy).
 
 
 ### Initial clone

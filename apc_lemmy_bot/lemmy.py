@@ -23,6 +23,8 @@ from pythorhead.types import LanguageType
 from apc_lemmy_bot import LEMMY_MAX_TITLE_LENGTH, apc_lb_conf
 from apc_lemmy_bot.event import Event
 
+__all__ = ["LemmyError", "create_event_post", "login", "upload_img"]
+
 
 class LemmyError(Exception):
     """Exception raised for errors connecting to the Lemmy instance."""
@@ -55,25 +57,24 @@ def login(
 
 def upload_img(lemmy: Lemmy, file_name: str) -> str:
     """
-    Upload a image to a Lemmy instance.
+    Upload an image to a Lemmy instance.
 
     Parameters
     ----------
-    lemmy : Lemmy
-        The Lemmy instance that we get after login to it.
+    lemmy : pythorhead.Lemmy
+        The Lemmy instance obtained after login.
     file_name : str
-        The image path to upload to the Lemmy instance.
-
-    Raises
-    ------
-    LemmyError
-        If the upload has failed.
+        The path of the image to upload.
 
     Returns
     -------
     str
-        The url of the uploaded image.
+        The URL of the uploaded image.
 
+    Raises
+    ------
+    LemmyError
+        If the upload fails.
     """
     if not (uploaded := lemmy.image.upload(file_name)):
         msg = f"Sorry, cannot upload {file_name}."

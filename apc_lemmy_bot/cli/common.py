@@ -25,6 +25,30 @@ from apc_lemmy_bot import apc_lb_conf
 
 from . import callbacks
 
+__all__ = [
+    "arg_date",
+    "opt_base_event_img_url",
+    "opt_base_event_url",
+    "opt_langcode",
+    "opt_silence",
+    "opt_supabase_key",
+    "opt_supabase_url",
+    "opt_version",
+    "val_base_event_img_url",
+    "val_base_event_url",
+    "val_date",
+    "val_langcode",
+    "val_lemmy_community",
+    "val_lemmy_instance",
+    "val_lemmy_password",
+    "val_lemmy_user",
+    "val_local_database",
+    "val_silence",
+    "val_supabase_key",
+    "val_supabase_url",
+    "val_version",
+]
+
 val_date: str = (
     datetime.datetime.now(tz=datetime.UTC)
     .astimezone(None)

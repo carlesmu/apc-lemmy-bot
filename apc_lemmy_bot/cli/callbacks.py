@@ -23,28 +23,37 @@ from pythorhead.types import LanguageType
 
 from apc_lemmy_bot import __app__, __version__
 
+__all__ = [
+    "date",
+    "from_",
+    "langcode",
+    "output_format",
+    "silence",
+    "supabase_key",
+    "to_",
+    "url",
+    "version",
+]
+
 
 def date(input_date: str) -> str:
     """
     Validate a date argument.
 
-    It should have format YYYY-MM-DD
-
     Parameters
     ----------
     input_date : str
-        The date to validate.
-
-    Raises
-    ------
-    typer.BadParameter
-        raises a BadParameter exception when it's a unexpected date format.
+        The date to validate, in ``YYYY-MM-DD`` format.
 
     Returns
     -------
     str
-        The date.
+        The date in ``YYYY-MM-DD`` format.
 
+    Raises
+    ------
+    typer.BadParameter
+        If the date is not in the expected format.
     """
     if not input_date:
         return (
@@ -75,16 +84,15 @@ def from_(value: str) -> str:
         the source of the events. Right values are: **SUPABASE** and
         **DATABASE**.
 
-    Raises
-    ------
-    typer.BadParameter
-        When we cannot validate the input.
-
     Returns
     -------
     str
         The FROM argument in upper case.
 
+    Raises
+    ------
+    typer.BadParameter
+        When we cannot validate the input.
     """
     if (val := value.upper()) in {"SUPABASE", "DATABASE"}:
         return val
@@ -103,16 +111,15 @@ def langcode(value: str | None) -> str | None:
     value : str | None
         The language code in ISO 639 format or None for no language code.
 
-    Raises
-    ------
-    typer.BadParameter
-        When we cannot validate the language code.
-
     Returns
     -------
     str | None
         The validated language code or None if that was the input.
 
+    Raises
+    ------
+    typer.BadParameter
+        When we cannot validate the language code.
     """
     if value is None:
         return None
@@ -137,16 +144,15 @@ def output_format(value: str) -> str:
     value : str
         the format option.
 
-    Raises
-    ------
-    typer.BadParameter
-        When we cannot validate the option.
-
     Returns
     -------
     str
         the output format in lower case.
 
+    Raises
+    ------
+    typer.BadParameter
+        When we cannot validate the option.
     """
     if value.lower() not in {"json", "txt", "none"}:
         msg = f"Not recognized '{value}'"
@@ -165,16 +171,15 @@ def supabase_key(ctx: typer.Context, value: str) -> str:
     value : str
         The SUPABASE key.
 
-    Raises
-    ------
-    typer.BadParameter
-        When we cannot validate the option.
-
     Returns
     -------
     str
         The SUPABASE key.
 
+    Raises
+    ------
+    typer.BadParameter
+        When we cannot validate the option.
     """
     # In the db option not originated from SUPABASE the SUPABASE parameters are
     # optional:
@@ -202,16 +207,15 @@ def to_(value: str) -> str:
         the destination of the events. Right values are: **DATABASE**,
         **LEMMY** or **SHOW**
 
-    Raises
-    ------
-    typer.BadParameter
-        When we cannot validate the option.
-
     Returns
     -------
     str
         The TO argument in upper case.
 
+    Raises
+    ------
+    typer.BadParameter
+        When we cannot validate the option.
     """
     if (val := value.upper()) in {"DATABASE", "LEMMY", "SHOW"}:
         return val
@@ -232,11 +236,6 @@ def version(value: bool) -> None:
     ------
     typer.Exit
         After the version is shown.
-
-    Returns
-    -------
-    None.
-
     """
     if value:
         print(f"{__app__}-v{__version__}")
@@ -256,16 +255,15 @@ def url(ctx: typer.Context, input_url: str) -> str:
     input_url: str
         The input url.
 
-    Raises
-    ------
-    typer.BadParameter
-        When we cannot validate the option.
-
     Returns
     -------
     value : str
         The url.
 
+    Raises
+    ------
+    typer.BadParameter
+        When we cannot validate the option.
     """
     # In the db option not originated from SUPABASE the SUPABASE parameters are
     # optional:
@@ -303,6 +301,5 @@ def silence(value: bool) -> bool:
     -------
     value : bool
         The option value.
-
     """
     return value

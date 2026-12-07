@@ -32,6 +32,8 @@ from supabase import Client, create_client
 
 from apc_lemmy_bot import apc_lb_conf
 
+__all__ = ["Event", "get_dated_events"]
+
 TODAY: datetime.date = datetime.datetime.now(tz=datetime.UTC).date()
 
 
@@ -46,24 +48,20 @@ class Event:
         force_langcode: str | None = None,
     ) -> None:
         """
-        Initialize a Event object.
+        Initialize an Event object.
 
         Parameters
         ----------
         event : dict
-            A dictionary with event data.
-        base_event_url : Optional[str], optional
-            The base/common URL shared for the events. The default is None.
-        base_event_img_url : Optional[str], optional
-            The base/common URLs shared for the images. The default is None.
-        force_langcode : Optional[str], optional
-            The ISO 639-2 language code in which the event has been written.
-            The default is None.
-
-        Returns
-        -------
-        None.
-
+            A dictionary with the event data.
+        base_event_url : str or None, optional
+            The base URL shared by all events. The default is ``None``.
+        base_event_img_url : str or None, optional
+            The base URL shared by all event images. The default is
+            ``None``.
+        force_langcode : str or None, optional
+            The ISO 639-2 language code of the event. The default is
+            ``None``.
         """
         self.id: str | None = None
         self.title: str | None = None
@@ -254,29 +252,29 @@ class Event:
 
     def nice_title(self, max_length: int | None = None) -> str:
         """
-        Return a title with part of the short description `self.otd`.
+        Return a title built from the event's title and short description.
 
         .. versionchanged:: 0.8.0
            Truncate at a word boundary, then at a sentence boundary.
            The ``max_length`` now includes the placeholder (``"..."``).
-           Common abbreviations (``Dr.``, ``Mr.``, ``U.S.``, initials
-           like ``V.``) are not treated as sentence ends.
+           Common abbreviations are not treated as sentence ends.
 
         .. versionchanged:: 0.7.0
            It returns the text before the latest dot+space.
 
         Parameters
         ----------
-        max_length : Optional[int], optional
-            The max length of the **returned string, including the
-            placeholder**. When not informed, it returns ``self.title``
-            + ``self.otd``. The default is None.
+        max_length : int or None, optional
+            The maximum length of the returned string, including the
+            ``"..."`` placeholder. When ``None``, the full title and
+            description are returned without truncation. The default
+            is ``None``.
 
         Returns
         -------
         str
-            A nice title, with at most ``max_length`` characters.
-
+            A title with at most ``max_length`` characters, or the full
+            title and description when ``max_length`` is ``None``.
         """
         title = self.title or ""
         otd = self.otd or ""
@@ -421,18 +419,19 @@ class Event:
 
     def __eq__(self, other: object) -> bool:
         """
-        Compare 2 event objects.
+        Compare two Event objects.
 
         Parameters
         ----------
-        other : Event
-            The other event to compare.
+        other : object
+            The other object to compare with.
 
         Returns
         -------
         bool
-            True if they share the same content.
-
+            ``True`` if both events share the same content, ``False``
+            otherwise. Returns ``NotImplemented`` if ``other`` is not
+            an ``Event``.
         """
         if not isinstance(other, Event):
             return NotImplemented
@@ -460,33 +459,33 @@ def get_dated_events(
     force_langcode: str | None = None,
 ) -> list[Event]:
     """
-    Get the dated events of a day looking for them in a *Supabase* database.
+    Get the dated events of a day from a Supabase database.
 
     Parameters
     ----------
     date : datetime.date, optional
-        The date to use to look for events. The default is
-        `datetime.datetime.now(tz=datetime.UTC).date()`.
-    url : Optional[str], optional
-        The URL of the database. The default is apc_lb_conf.supabase.url.
-    key : Optional[str], optional
-        The access key to the database. The default is
-        apc_lb_conf.supabase.key.
-    base_event_url : Optional[str], optional
-        The base/common URL where the event can be shown. The default is
-        apc_lb_conf.supabase.base_event_url.
-    base_event_img_url : Optional[str], optional
-        The base/common URL where the event image can be shown. The default is
-        apc_lb_conf.supabase.base_event_img_url.
-    force_langcode : Optional[str], optional
-        The ISO 639-2 `langcode` in which the event has been written. The
-        default is None.
+        The date to look for events. The default is the current UTC
+        date.
+    url : str or None, optional
+        The URL of the Supabase database. The default is
+        ``apc_lb_conf.supabase.url``.
+    key : str or None, optional
+        The access key to the Supabase database. The default is
+        ``apc_lb_conf.supabase.key``.
+    base_event_url : str or None, optional
+        The base URL where the event can be shown. The default is
+        ``apc_lb_conf.supabase.base_event_url``.
+    base_event_img_url : str or None, optional
+        The base URL where the event image can be shown. The default is
+        ``apc_lb_conf.supabase.base_event_img_url``.
+    force_langcode : str or None, optional
+        The ISO 639-2 language code of the event. The default is
+        ``None``.
 
     Returns
     -------
-    list[Event]
+    list of Event
         A list of events.
-
     """
     apc_lb_conf.supabase.url = url if url else ""
     apc_lb_conf.supabase.key = key if key else ""
