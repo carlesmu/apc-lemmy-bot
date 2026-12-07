@@ -23,6 +23,8 @@ apc_lemmy_bot resilient_uid module.
 
 import uuid
 
+__all__ = ["UUID"]
+
 UUID_MAX_LENGTH = 32
 
 

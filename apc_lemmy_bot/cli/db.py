@@ -35,6 +35,8 @@ from apc_lemmy_bot.resilient_uuid import UUID
 
 from . import app, callbacks, common
 
+__all__ = ["db"]
+
 
 def _create_event_post(
     event: Event,
@@ -46,36 +48,34 @@ def _create_event_post(
     database_obj: apc_lemmy_bot.database.Database,
 ) -> dict[Any, Any] | None:
     """
-    Create a post in a lemmy instance.
+    Create a post in a Lemmy instance.
 
     Parameters
     ----------
     event : Event
-        The event to be posted.
+        The event to post.
     silence : bool
-        Don't show information.
+        Whether to suppress output.
     lemmy_instance : str
-        The lemmy instance to connect (e.g.: `https:enterprise.lemmy.ml`).
+        The Lemmy instance URL.
     lemmy_user : str
-        The lemmy user.
+        The Lemmy user.
     lemmy_password : str
-        The lemmy user password.
+        The Lemmy user's password.
     lemmy_community : str
-        The community where it will be posted.
-    database_obj : apc_lemmy_bot.database.Database
-        The database object where the events are stored
+        The community where the post will be created.
+    database_obj : Database
+        The database object where the events are stored.
 
+    Returns
+    -------
+    dict or None
+        The post data if successful, ``None`` otherwise.
 
     Raises
     ------
     typer.Exit
-        If the Event cannot be posted.
-
-    Returns
-    -------
-    Optional[dict]
-        post data if successful.
-
+        If the event cannot be posted.
     """
     if not silence:
         print(

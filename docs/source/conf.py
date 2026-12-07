@@ -108,6 +108,13 @@ autoapi_dirs = [
 autoapi_ignore = [
     "*/__main__.py",
 ]
+autoapi_options = [
+    "members",
+    "undoc-members",
+    "show-inheritance",
+    "show-module-summary",
+    "special-members",
+]
 
 # numpydoc settings ----------------------------------------------------------
 # https://numpydoc.readthedocs.io/en/latest/install.html

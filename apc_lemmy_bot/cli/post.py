@@ -28,6 +28,8 @@ from apc_lemmy_bot.lemmy import LemmyError, create_event_post, login
 
 from . import app, callbacks, common
 
+__all__ = ["post"]
+
 
 def _create_event_post(
     event: Event,

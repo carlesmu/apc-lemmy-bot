@@ -25,6 +25,8 @@ from apc_lemmy_bot.event import get_dated_events
 
 from . import app, callbacks, common
 
+__all__ = ["show"]
+
 
 @app.command()
 def show(

@@ -34,6 +34,20 @@ from apc_lemmy_bot.event import Event
 # > 'id_uuid' attribute Mapped annotation
 from apc_lemmy_bot.resilient_uuid import UUID as R_UUID
 
+__all__ = [
+    "Base",
+    "Database",
+    "DatabaseError",
+    "Events",
+    "EventsExtended",
+    "EventsPosted",
+    "Images",
+    "Info",
+    "Links",
+    "Tags",
+    "large_binary_to_bytes",
+]
+
 
 class DatabaseError(Exception):
     """Exception raised for errors connecting to the database."""
@@ -273,15 +287,15 @@ class Database:
         echo: bool | None = True,
     ) -> None:
         """
-        Initialize a database object.
+        Initialize a Database object.
 
         Parameters
         ----------
-        database_url : Optional[str], optional
-            The database url. The default is `apc_lb_conf.database`.
-        echo : Optional[bool], optional
-            It will be passed to the engine. The default is True.
-
+        database_url : str or None, optional
+            The database URL. The default is ``apc_lb_conf.database``.
+        echo : bool or None, optional
+            Whether SQLAlchemy should log all SQL statements. The
+            default is ``True``.
         """
         if database_url:
             apc_lb_conf.database = database_url
@@ -307,17 +321,12 @@ class Database:
     @classmethod
     def _update_last_change(cls, session: saorm.Session) -> None:
         """
-        Update the *extended.last_change* row.
+        Update the ``last_change`` row in the ``info`` table.
 
         Parameters
         ----------
-        session : saorm.Session
-            A active session.
-
-        Returns
-        -------
-        None
-
+        session : sqlalchemy.orm.Session
+            An active session.
         """
         last_change = session.execute(
             sa.select(Info).filter_by(key="last_change"),
@@ -370,7 +379,8 @@ class Database:
 
     @staticmethod
     def _read_image(req: urllib.request.Request) -> bytes:
-        """Read image bytes from a URL request.
+        """
+        Read the image bytes from a URL request.
 
         Parameters
         ----------
@@ -622,20 +632,19 @@ class Database:
         self, id_uuid: R_UUID | UUID, session: saorm.Session | None = None
     ) -> Events | None:
         """
-        Get a the database Event object associated with a id.
+        Get the database Event object associated with a UUID.
 
         Parameters
         ----------
-        id_uuid : R_UUID | UUID
-            The *UUID* to look for.
-        session : saorm.Session
-            The SQLAlchemy session object.
+        id_uuid : R_UUID or uuid.UUID
+            The UUID to look for.
+        session : sqlalchemy.orm.Session or None, optional
+            The SQLAlchemy session. The default is ``None``.
 
         Returns
         -------
-        Events, None
-            The event view/row and the event object.
-
+        Events or None
+            The event view, or ``None`` if not found.
         """
 
         def _get_view() -> Events | None:
