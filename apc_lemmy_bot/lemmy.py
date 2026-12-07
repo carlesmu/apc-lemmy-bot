@@ -75,8 +75,7 @@ def upload_img(lemmy: Lemmy, file_name: str) -> str:
         The url of the uploaded image.
 
     """
-    uploaded = lemmy.image.upload(file_name)
-    if not uploaded:
+    if not (uploaded := lemmy.image.upload(file_name)):
         msg = f"Sorry, cannot upload {file_name}."
         raise LemmyError(msg)
 
@@ -113,8 +112,7 @@ def _create_post(
                 stacklevel=2,
             )
 
-    community_id = lemmy.discover_community(community)
-    if community_id is None:
+    if (community_id := lemmy.discover_community(community)) is None:
         msg = f"Sorry, cannot find community '{community}'"
         raise LemmyError(msg)
 
@@ -154,8 +152,7 @@ def create_event_post(
     apc_lb_conf.lemmy.community = community
 
     # We post the image, if it not exists, the link to the event:
-    _url = event.get_image_url()
-    if _url is None:
+    if (_url := event.get_image_url()) is None:
         _url = event.get_event_url()
     for try_num in range(retries):
         try:

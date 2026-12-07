@@ -69,11 +69,9 @@ def _create_event_post(
     if not silence:
         print("Posted.")
         if not schedule.empty():
-            minutes = float(apc_lb_conf.delay / 60)
-            hours = float(apc_lb_conf.delay / 60 / 60)
-            if hours > 1:
+            if (hours := float(apc_lb_conf.delay / 60 / 60)) > 1:
                 time_txt = f"{hours:.2f} hours"
-            elif minutes > 1:
+            elif (minutes := float(apc_lb_conf.delay / 60)) > 1:
                 time_txt = f"{minutes:.2f} minutes"
             else:
                 time_txt = f"{apc_lb_conf.delay} seconds"

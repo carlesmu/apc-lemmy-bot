@@ -179,7 +179,7 @@ class Event:
             return f"{self.base_event_img_url}{self.imgSrc}"
         return None
 
-    # Sentence boundary: . ! ? followed by whitespace or end of string.
+    # Sentence boundary: . ! ? followed by white space or end of string.
     _SENTENCE_END_RE = re.compile(r"[.!?](?=\s|$)")
 
     # A "word" at the end of a string (used to inspect the last token).
@@ -214,8 +214,7 @@ class Event:
         """Truncate `text` to at most `max_length` chars, at a word boundary."""
         if len(text) <= max_length:
             return text
-        cut = text.rfind(" ", 0, max_length + 1)
-        if cut == -1:
+        if (cut := text.rfind(" ", 0, max_length + 1)) == -1:
             return text[:max_length] + placeholder
         return text[:cut].rstrip() + placeholder
 
@@ -224,8 +223,7 @@ class Event:
         """Return True if `text` ends with a known abbreviation or initial."""
         if not text:
             return False
-        m = cls._LAST_WORD_RE.search(text)
-        if not m:
+        if not (m := cls._LAST_WORD_RE.search(text)):
             return False
         word = m.group(1)
         if cls._INITIAL_RE.fullmatch(word):
@@ -289,8 +287,7 @@ class Event:
             return full
 
         placeholder = "..."
-        truncate_at = max_length - len(placeholder)
-        if truncate_at <= 0:
+        if (truncate_at := max_length - len(placeholder)) <= 0:
             return placeholder[:max_length]
 
         truncated = self._truncate_at_word(full, truncate_at, placeholder)
@@ -299,8 +296,9 @@ class Event:
             return truncated
 
         body = truncated[: -len(placeholder)].rstrip()
-        end = self._last_sentence_end_that_is_not_abbreviation(body)
-        if end is None:
+        if (
+            end := self._last_sentence_end_that_is_not_abbreviation(body)
+        ) is None:
             return truncated
 
         candidate = body[:end].rstrip()

@@ -17,6 +17,7 @@
 import datetime
 import random
 import urllib.request
+from typing import cast
 from uuid import UUID
 
 import sqlalchemy as sa
@@ -291,14 +292,7 @@ class Database:
             self.create_database()
 
     def create_database(self) -> None:
-        """
-        Create the database.
-
-        Returns
-        -------
-        None
-
-        """
+        """Create the database."""
         self.metadata.create_all(self.engine)
         with saorm.sessionmaker(self.engine)() as session:
             for key, value in (
@@ -374,6 +368,23 @@ class Database:
             base_event_img_url=view.extended.base_event_img_url,
         )
 
+    @staticmethod
+    def _read_image(req: urllib.request.Request) -> bytes:
+        """Read image bytes from a URL request.
+
+        Parameters
+        ----------
+        req : urllib.request.Request
+            The request to open.
+
+        Returns
+        -------
+        bytes
+            The response body.
+        """
+        with urllib.request.urlopen(req) as response:
+            return cast("bytes", response.read())
+
     @classmethod
     def _create_view_from_event(cls, event: Event) -> Events:
         """
@@ -438,8 +449,7 @@ class Database:
             # [SSL:CERTIFICATE_VERIFY_FAILED]
             # certificate verify failed: unable to get local issuer certificate
             try:
-                with urllib.request.urlopen(req) as response:
-                    _img = response.read()
+                _img = Database._read_image(req)
             except urllib.error.URLError as err:
                 print(f"Warning: Error {err}. We try again ...")
                 with urllib.request.urlopen(req) as response:
@@ -532,11 +542,9 @@ class Database:
                 return None
             if not uuids:
                 return None
-            ret: list[Events] = []
-            for uuid in uuids:
-                view = self.get_view_by_id(uuid)
-                if view:
-                    ret.append(view)
+            ret: list[Events] = [
+                view for uuid in uuids if (view := self.get_view_by_id(uuid))
+            ]
             return ret
 
     def get_random_dated_event(
