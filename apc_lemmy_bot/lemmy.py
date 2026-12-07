@@ -109,7 +109,7 @@ def _create_post(
             language_id = LanguageType[langcode].value
         except KeyError:
             warnings.warn(
-                f"Key 'Langcode '{langcode}' not defined in pythorhead.",
+                f"Langcode '{langcode}' not defined in pythorhead.",
                 stacklevel=2,
             )
 

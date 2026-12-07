@@ -17,6 +17,7 @@
 """Tests for the apc_lemmy_bot.lemmy module."""
 
 import inspect
+from types import SimpleNamespace
 
 import pytest
 
@@ -97,3 +98,33 @@ def test_create_event_post_raises_last_error_after_retries(
         )
 
     assert len(calls) == retries
+
+
+def test_create_post_warns_on_invalid_langcode() -> None:
+    """An invalid ``langcode`` must emit a clear warning.
+
+    The previous message had an unmatched quote: "Key 'Langcode 'xx'
+    not defined...". It should be "Langcode 'xx' not defined in
+    pythorhead.".
+    """
+
+    def fake_post_create(*_args: object, **_kwargs: object) -> dict[str, str]:
+        return {"ok": "yes"}
+
+    fake_lemmy = SimpleNamespace(
+        discover_community=lambda _c: 1,
+        post=SimpleNamespace(create=fake_post_create),
+    )
+
+    with pytest.warns(
+        UserWarning, match=r"^Langcode 'xx' not defined in pythorhead\.$"
+    ):
+        lemmy._create_post(
+            fake_lemmy,  # type: ignore[arg-type]
+            title="Test",
+            url="https://example.com/event",
+            body="Body",
+            nsfw=False,
+            community="test@example.com",
+            langcode="xx",
+        )
