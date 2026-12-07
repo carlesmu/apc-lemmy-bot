@@ -78,23 +78,32 @@ Note: depending of the OS, you should use or a `Script` or a `bin` directory.
    ```
 
 ### Development cycle
-1. Create a new branch for the development:
+1. Create a new branch for the change:
    ```
-   git branch dev
-   git switch dev
+   git switch -c <type>/<short-slug>
    ```
+   Use a Conventional Commit type as the branch prefix (`feat`, `fix`,
+   `docs`, `refactor`, `test`, `chore`, `perf`, `build`, `ci`).
 2. Optimize/modify/test changes.
 3. Add changes and commit them
    ```
    git add [files]
    .venv/bin/poetry run cz commit
    ```
-4. If you want to add this change to the changelog, generate it:
+4. If the commit was produced with the help of a generative AI tool,
+   add the `Assisted-by:` trailer:
+   ```
+   git commit --amend --no-edit \
+       --trailer "Assisted-by: <tool> (<date>)"
+   ```
+   See `AGENTS.md` for the full AI disclosure policy.
+5. If you want to add this change to the changelog, generate it:
    ```
    .venv/bin/poetry run cz changelog --incremental
    ```
-5. Merge the branch in main and, later, delete the development branch (see
-   points 2 and 3 of the next section).
+6. Open a pull request against `main` and get it merged once the CI is
+   green and the change has been reviewed.
+7. Delete the branch after the PR is merged.
 
 ### Release a new version
 It will generate the changelog and create the tag.
@@ -103,13 +112,12 @@ It will generate the changelog and create the tag.
    ```
    .venv/bin/poetry run cz bump -cc --dry-run
    ```
-2. Create a pull request and get it merged with main.
-   You can use the *CLI* to do it, if you are working in the branch
-   `dev`, you can do:
+2. Create a pull request with the version bump and get it merged with
+   `main`. Once merged, pull the changes locally:
    ```
    git switch main
-   git merge dev
    git push
+   git pull
    ```
 3. Build the distribution:
    ```
