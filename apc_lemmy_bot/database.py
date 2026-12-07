@@ -504,35 +504,40 @@ class Database:
         """
         Update a view/row in the database.
 
+        The ``first_stored_date`` and ``first_stored_timestamp`` are
+        preserved from the existing row. Everything else is replaced by
+        the values of ``view``.
+
         Parameters
         ----------
         view : Events
             The row to update in the database.
 
-        Returns
-        -------
-        None
-
+        Raises
+        ------
+        DatabaseError
+            If the row does not exist in the database.
         """
         with saorm.sessionmaker(self.engine)() as session:
             view_from_database = self.get_view_by_id(view.id_uuid, session)
+            if view_from_database is None:
+                msg = f"View/row not found for {view.id_uuid}"
+                raise DatabaseError(msg)
 
-            assert view_from_database is not None
+            # Preserve the primary key so merge does an UPDATE, not an INSERT.
+            view.id_int = view_from_database.id_int
 
+            # Preserve the original creation timestamps.
             view.extended.first_stored_date = (
                 view_from_database.extended.first_stored_date
             )
             view.extended.first_stored_timestamp = (
                 view_from_database.extended.first_stored_timestamp
             )
-            session.expunge(view_from_database)
-            session.flush()
-            # TODO: the expunge is not working ?????
-            # `session.add(view)`
-            # `self._update_last_change(session)`
 
+            session.merge(view)
+            self._update_last_change(session)
             session.commit()
-            session.close()
 
     def get_views_by_month_day(
         self,
