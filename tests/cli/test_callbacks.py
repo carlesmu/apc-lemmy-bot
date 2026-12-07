@@ -54,24 +54,24 @@ def test_langcode_returns_none_for_none() -> None:
 def test_url_accepts_valid_https() -> None:
     """A valid HTTPS URL must be accepted."""
     ctx = _make_ctx()
-    assert callbacks.url(ctx, "https://example.com") == "https://example.com"
+    assert callbacks.url(ctx, "https://example.com") == "https://example.com"  # type: ignore[arg-type]
 
 
 def test_url_accepts_valid_file() -> None:
     """A valid ``file`` URL must be accepted."""
     ctx = _make_ctx()
-    assert callbacks.url(ctx, "file:///tmp/foo") == "file:///tmp/foo"
+    assert callbacks.url(ctx, "file:///tmp/foo") == "file:///tmp/foo"  # type: ignore[arg-type]
 
 
 def test_url_rejects_unsupported_scheme() -> None:
     """An unsupported scheme must raise ``typer.BadParameter``."""
     ctx = _make_ctx()
     with pytest.raises(typer.BadParameter, match="Not recognized URL"):
-        callbacks.url(ctx, "ftp://example.com")
+        callbacks.url(ctx, "ftp://example.com")  # type: ignore[arg-type]
 
 
 def test_url_rejects_empty_string() -> None:
     """An empty string must raise ``typer.BadParameter``."""
     ctx = _make_ctx()
     with pytest.raises(typer.BadParameter, match="Not recognized URL"):
-        callbacks.url(ctx, "")
+        callbacks.url(ctx, "")  # type: ignore[arg-type]

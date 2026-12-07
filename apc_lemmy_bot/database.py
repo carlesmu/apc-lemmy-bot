@@ -736,13 +736,13 @@ class Database:
             _store()
 
 
-def large_binary_to_bytes(val: sa.LargeBinary) -> bytes:
+def large_binary_to_bytes(val: bytes | sa.LargeBinary) -> bytes:
     """
     Return a binary from a large binary.
 
     Parameters
     ----------
-    val : sa.LargeBinary
+    val : bytes or sqlalchemy.LargeBinary
         The large binary.
 
     Returns
