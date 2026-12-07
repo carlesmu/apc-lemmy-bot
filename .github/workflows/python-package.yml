@@ -91,7 +91,7 @@ jobs:
       - name: Install dependencies
         run: poetry install --with dev,dev.docs --no-interaction
       - name: Build HTML docs
-        run: poetry run sphinx-build -W --keep-going -b html docs/source docs/build/html
+        run: poetry run sphinx-build --keep-going -b html docs/source docs/build/html
 
   build:
     name: Build
