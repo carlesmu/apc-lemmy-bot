@@ -17,6 +17,8 @@ Welcome to apc-lemmy-bot's documentation!
    :caption: Contents:
 
    readme
+   contributing
+   code_of_conduct
    license
    changelog
 
