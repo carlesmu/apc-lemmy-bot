@@ -68,10 +68,18 @@ Please read the following documents before contributing:
 - [pylint](https://pylint.org/):
   [pylint source](https://github.com/pylint-dev/pylint).
 - [ruff](https://docs.astral.sh/ruff/)
-  [ruff source](https://github.com/astral-sh/ruff)
+  [ruff source](https://github.com/astral-sh/ruff).
+- [ShellCheck](https://www.shellcheck.net/):
+  [ShellCheck source](https://github.com/koalaman/shellcheck).
 - taskipy:
   [taskipy source](https://github.com/taskipy/taskipy).
 
+`ShellCheck` must be installed separately in the system to run
+the complete lint task (`poetry run task lint`).
+On Debian/Ubuntu, install it with:
+```
+sudo apt-get install -y shellcheck
+```
 
 ### Initial clone
 Note: depending of the OS, you should use or a `Script` or a `bin` directory.
