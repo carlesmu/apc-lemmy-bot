@@ -1,0 +1,146 @@
+apc_lemmy_bot.lemmy
+===================
+
+.. py:module:: apc_lemmy_bot.lemmy
+
+.. autoapi-nested-parse::
+
+   apc_lemmy_bot Lemmy module.
+
+   ..
+       !! processed by numpydoc !!
+
+
+Exceptions
+----------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.lemmy.LemmyError
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.lemmy.login
+   apc_lemmy_bot.lemmy.upload_img
+   apc_lemmy_bot.lemmy.create_event_post
+
+
+Module Contents
+---------------
+
+.. py:exception:: LemmyError
+
+   Bases: :py:obj:`Exception`
+
+
+   
+   Exception raised for errors connecting to the Lemmy instance.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: login(instance: str = apc_lb_conf.lemmy.instance, user: str = apc_lb_conf.lemmy.user, password: str = apc_lb_conf.lemmy.password) -> pythorhead.Lemmy
+
+   
+   Login into a Lemmy instance.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: upload_img(lemmy: pythorhead.Lemmy, file_name: str) -> str
+
+   
+   Upload an image to a Lemmy instance.
+
+
+   :Parameters:
+
+       **lemmy** : pythorhead.Lemmy
+           The Lemmy instance obtained after login.
+
+       **file_name** : str
+           The path of the image to upload.
+
+
+
+   :Returns:
+
+       str
+           The URL of the uploaded image.
+
+
+
+
+   :Raises:
+
+       LemmyError
+           If the upload fails.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: create_event_post(event: apc_lemmy_bot.event.Event, lemmy: pythorhead.Lemmy, community: str = apc_lb_conf.lemmy.community, honeypot: str | None = None, langcode: str | None = None, retries: int = 3) -> dict[Any, Any] | None
+
+   
+   Create a Lemmy post using an event.
+
+   When we don't have a link to the event, we upload the image to the Lemmy
+   instance.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+

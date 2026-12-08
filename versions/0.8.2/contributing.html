@@ -1,0 +1,201 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CONTRIBUTING &mdash; apc-lemmy-bot 0.8.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=dbee5847"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="CODE OF CONDUCT" href="code_of_conduct.html" />
+    <link rel="prev" title="README" href="readme.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            apc-lemmy-bot
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">How to:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="usage.html">Command line</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="readme.html">README</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">CONTRIBUTING</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#contributing-to-the-project">Contributing to the project</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#human-responsibility">Human responsibility</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#disclosing-ai-llm-assistance">Disclosing AI/LLM assistance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#development-workflow">Development workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#code-style">Code style</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#license">License</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="code_of_conduct.html">CODE OF CONDUCT</a></li>
+<li class="toctree-l1"><a class="reference internal" href="license.html">LICENSE</a></li>
+<li class="toctree-l1"><a class="reference internal" href="changelog.html">CHANGELOG</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Generated docs:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="autoapi/index.html">API Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">apc-lemmy-bot</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">CONTRIBUTING</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/contributing.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="contributing">
+<h1>CONTRIBUTING<a class="headerlink" href="#contributing" title="Link to this heading"></a></h1>
+<section id="contributing-to-the-project">
+<h2>Contributing to the project<a class="headerlink" href="#contributing-to-the-project" title="Link to this heading"></a></h2>
+<p>Thank you for your interest in contributing! This document explains how
+to contribute and what we expect from contributions.</p>
+<p>Please also read the <a class="reference external" href="CODE_OF_CONDUCT.md">Code of Conduct</a> and the
+<a class="reference external" href="AGENTS.md">AGENTS.md</a> file, which contains the detailed policy for
+AI-assisted contributions.</p>
+<section id="human-responsibility">
+<h3>Human responsibility<a class="headerlink" href="#human-responsibility" title="Link to this heading"></a></h3>
+<p>Every contribution must be reviewed, understood, and signed off by a
+human person who takes full responsibility for the content. Automated
+systems (AI assistants, LLMs, code generators, bots) cannot sign off,
+cannot submit pull requests, and cannot be listed as the author of a
+commit.</p>
+<p>An AI system must <strong>never</strong> be listed as the author or co-author of a
+commit. If you used an AI assistant, disclose it with an <code class="docutils literal notranslate"><span class="pre">Assisted-by:</span></code>
+trailer instead (see below).</p>
+</section>
+<section id="disclosing-ai-llm-assistance">
+<h3>Disclosing AI/LLM assistance<a class="headerlink" href="#disclosing-ai-llm-assistance" title="Link to this heading"></a></h3>
+<p>If you used an AI assistant, LLM, or other automated system to help
+produce a contribution (code, tests, documentation, translation,
+review), <strong>you must disclose it</strong> with an <code class="docutils literal notranslate"><span class="pre">Assisted-by:</span></code> trailer in
+the commit message. The human contributor is responsible for reviewing
+and understanding the content before submitting it.</p>
+<p>Format:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Assisted</span><span class="o">-</span><span class="n">by</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">Tool</span> <span class="n">Name</span><span class="o">&gt;</span> <span class="p">[</span><span class="o">&lt;</span><span class="n">Model</span> <span class="n">Version</span><span class="o">&gt;</span><span class="p">]</span> <span class="p">(</span><span class="o">&lt;</span><span class="n">Date</span><span class="o">&gt;</span><span class="p">)</span> <span class="p">[</span><span class="o">&lt;</span><span class="n">URL</span><span class="o">&gt;</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>Fields:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;Tool</span> <span class="pre">Name&gt;</span></code>: required. The name of the tool.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;Model</span> <span class="pre">Version&gt;</span></code>: optional. Include it if you know the exact version.
+Omit it otherwise.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;Date&gt;</span></code>: required. Use the <code class="docutils literal notranslate"><span class="pre">YYYY-MM</span></code> format (year and month only).
+Do not include the day. This format is mandatory regardless of the
+actual day or duration of the assistance.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;URL&gt;</span></code>: optional. A canonical URL for the tool or model.</p></li>
+</ul>
+<p>If you did not use any automated system, you do not need to add an
+<code class="docutils literal notranslate"><span class="pre">Assisted-by</span></code> trailer.</p>
+<p>See <a class="reference external" href="AGENTS.md">AGENTS.md</a> for the full AI disclosure policy, including
+how to record the human review.</p>
+</section>
+<section id="development-workflow">
+<h3>Development workflow<a class="headerlink" href="#development-workflow" title="Link to this heading"></a></h3>
+<p>See the <a class="reference external" href="README.md">README.md</a> for the full development workflow,
+including how to set up the development environment, how to create a
+branch and commit with <code class="docutils literal notranslate"><span class="pre">cz</span> <span class="pre">commit</span></code>, how to add the <code class="docutils literal notranslate"><span class="pre">Assisted-by:</span></code>
+trailer, and how to open a pull request.</p>
+</section>
+<section id="code-style">
+<h3>Code style<a class="headerlink" href="#code-style" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Comments and user-facing messages in English.</p></li>
+<li><p>Tests with <code class="docutils literal notranslate"><span class="pre">pytest</span></code>.</p></li>
+<li><p>NumPy-style docstrings (<code class="docutils literal notranslate"><span class="pre">pydocstyle</span> <span class="pre">--convention=numpy</span></code>).</p></li>
+<li><p>Type annotations are required; mypy must pass.</p></li>
+<li><p>Use <code class="docutils literal notranslate"><span class="pre">ruff</span> <span class="pre">format</span></code>; line length is defined in <code class="docutils literal notranslate"><span class="pre">[tool.ruff]</span></code>.</p></li>
+<li><p>No trailing whitespace.</p></li>
+</ul>
+</section>
+<section id="license">
+<h3>License<a class="headerlink" href="#license" title="Link to this heading"></a></h3>
+<p>By contributing, you agree that your contribution is licensed under
+the GNU Affero General Public License v3.0 or later, the same license
+as the project. See the <a class="reference external" href="LICENSE">LICENSE</a> file for details.</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="readme.html" class="btn btn-neutral float-left" title="README" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="code_of_conduct.html" class="btn btn-neutral float-right" title="CODE OF CONDUCT" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023-2026, Carles Muñoz Gorriz.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

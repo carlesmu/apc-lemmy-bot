@@ -1,0 +1,497 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>apc_lemmy_bot.cli.db &mdash; apc-lemmy-bot 0.8.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=dbee5847"></script>
+      <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            apc-lemmy-bot
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">How to:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../usage.html">Command line</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../readme.html">README</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contributing.html">CONTRIBUTING</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../code_of_conduct.html">CODE OF CONDUCT</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../license.html">LICENSE</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../changelog.html">CHANGELOG</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Generated docs:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../autoapi/index.html">API Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">apc-lemmy-bot</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+          <li class="breadcrumb-item"><a href="../../apc_lemmy_bot.html">apc_lemmy_bot</a></li>
+      <li class="breadcrumb-item active">apc_lemmy_bot.cli.db</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for apc_lemmy_bot.cli.db</h1><div class="highlight"><pre>
+<span></span><span class="c1">#    Copyright (C) 2023-2025 Carles Muñoz Gorriz &lt;carlesmu@internautas.org&gt;</span>
+<span class="c1">#</span>
+<span class="c1">#    This program is free software: you can redistribute it and/or modify</span>
+<span class="c1">#    it under the terms of the GNU Affero General Public License as</span>
+<span class="c1">#    published by the Free Software Foundation, either version 3 of the</span>
+<span class="c1">#    License, or (at your option) any later version.</span>
+<span class="c1">#</span>
+<span class="c1">#    This program is distributed in the hope that it will be useful,</span>
+<span class="c1">#    but WITHOUT ANY WARRANTY; without even the implied warranty of</span>
+<span class="c1">#    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span>
+<span class="c1">#    GNU General Public License for more details.</span>
+<span class="c1">#</span>
+<span class="c1">#    You should have received a copy of the GNU General Public License</span>
+<span class="c1">#    along with this program.  If not, see &lt;http://www.gnu.org/licenses/&gt;.</span>
+
+<span class="sd">"""apc_lemmy_bot.cli db module."""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span><span class="p">,</span> <span class="n">Any</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">typer</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">apc_lemmy_bot.database</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apc_lemmy_bot</span><span class="w"> </span><span class="kn">import</span> <span class="n">apc_lb_conf</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apc_lemmy_bot.event</span><span class="w"> </span><span class="kn">import</span> <span class="n">Event</span><span class="p">,</span> <span class="n">get_dated_events</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apc_lemmy_bot.lemmy</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">LemmyError</span><span class="p">,</span>
+    <span class="n">create_event_post</span><span class="p">,</span>
+    <span class="n">login</span><span class="p">,</span>
+    <span class="n">upload_img</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apc_lemmy_bot.resilient_uuid</span><span class="w"> </span><span class="kn">import</span> <span class="n">UUID</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">app</span><span class="p">,</span> <span class="n">callbacks</span><span class="p">,</span> <span class="n">common</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"db"</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_create_event_post</span><span class="p">(</span>
+    <span class="n">event</span><span class="p">:</span> <span class="n">Event</span><span class="p">,</span>
+    <span class="n">silence</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+    <span class="n">lemmy_instance</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">lemmy_user</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">lemmy_password</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">lemmy_community</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">database_obj</span><span class="p">:</span> <span class="n">apc_lemmy_bot</span><span class="o">.</span><span class="n">database</span><span class="o">.</span><span class="n">Database</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Create a post in a Lemmy instance.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    event : Event</span>
+<span class="sd">        The event to post.</span>
+<span class="sd">    silence : bool</span>
+<span class="sd">        Whether to suppress output.</span>
+<span class="sd">    lemmy_instance : str</span>
+<span class="sd">        The Lemmy instance URL.</span>
+<span class="sd">    lemmy_user : str</span>
+<span class="sd">        The Lemmy user.</span>
+<span class="sd">    lemmy_password : str</span>
+<span class="sd">        The Lemmy user's password.</span>
+<span class="sd">    lemmy_community : str</span>
+<span class="sd">        The community where the post will be created.</span>
+<span class="sd">    database_obj : Database</span>
+<span class="sd">        The database object where the events are stored.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dict or None</span>
+<span class="sd">        The post data if successful, ``None`` otherwise.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    typer.Exit</span>
+<span class="sd">        If the event cannot be posted.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">silence</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Logging to lemmy instance </span><span class="si">{</span><span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">lemmy</span><span class="o">.</span><span class="n">instance</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="n">end</span><span class="o">=</span><span class="s2">" ... "</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">lemmy</span> <span class="o">=</span> <span class="n">login</span><span class="p">(</span><span class="n">lemmy_instance</span><span class="p">,</span> <span class="n">lemmy_user</span><span class="p">,</span> <span class="n">lemmy_password</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">LemmyError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">LemmyError: </span><span class="si">{</span><span class="n">err</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="n">typer</span><span class="o">.</span><span class="n">Exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">err</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">silence</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Logued."</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">silence</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Posting </span><span class="si">{</span><span class="n">event</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">event</span><span class="o">.</span><span class="n">slugTitle</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">" ... "</span><span class="p">)</span>
+
+    <span class="c1"># We check if we must upload the image to the lemmy instance</span>
+    <span class="n">view</span> <span class="o">=</span> <span class="n">database_obj</span><span class="o">.</span><span class="n">get_view_by_id</span><span class="p">(</span><span class="n">UUID</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">id</span><span class="p">))</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">view</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="ow">and</span> <span class="s2">"extended"</span> <span class="ow">in</span> <span class="n">view</span><span class="o">.</span><span class="vm">__dict__</span>
+        <span class="ow">and</span> <span class="s2">"images"</span> <span class="ow">in</span> <span class="n">view</span><span class="o">.</span><span class="vm">__dict__</span>
+        <span class="ow">and</span> <span class="s2">"imgSrc"</span> <span class="ow">in</span> <span class="n">event</span><span class="o">.</span><span class="vm">__dict__</span>
+        <span class="ow">and</span> <span class="n">event</span><span class="o">.</span><span class="n">imgSrc</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="ow">and</span> <span class="p">(</span><span class="n">view</span><span class="o">.</span><span class="n">extended</span><span class="o">.</span><span class="n">img_url</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">view</span><span class="o">.</span><span class="n">extended</span><span class="o">.</span><span class="n">img_url</span><span class="p">)</span>
+        <span class="ow">and</span> <span class="n">view</span><span class="o">.</span><span class="n">images</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="ow">and</span> <span class="n">view</span><span class="o">.</span><span class="n">images</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">img</span>
+    <span class="p">):</span>
+        <span class="c1"># We upload the image from the database to the instance and we</span>
+        <span class="c1"># update the url of the image in the event.</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">silence</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"Uploading image"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">" ... "</span><span class="p">)</span>
+
+        <span class="n">_suffix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">event</span><span class="o">.</span><span class="n">imgSrc</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span> <span class="s2">"_"</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"</span><span class="se">\\</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"_"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">imgSrc</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="k">else</span> <span class="s2">""</span>
+        <span class="p">)</span>
+        <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">NamedTemporaryFile</span><span class="p">(</span>
+            <span class="n">suffix</span><span class="o">=</span><span class="n">_suffix</span><span class="p">,</span>
+            <span class="n">delete</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="p">)</span> <span class="k">as</span> <span class="n">tmp_file</span><span class="p">:</span>
+            <span class="n">tmp_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span>
+                <span class="n">apc_lemmy_bot</span><span class="o">.</span><span class="n">database</span><span class="o">.</span><span class="n">large_binary_to_bytes</span><span class="p">(</span>
+                    <span class="n">view</span><span class="o">.</span><span class="n">images</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">img</span><span class="p">,</span>
+                <span class="p">),</span>
+            <span class="p">)</span>
+        <span class="n">tmp_file</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+        <span class="n">img_url</span> <span class="o">=</span> <span class="s2">""</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">img_url</span> <span class="o">=</span> <span class="n">upload_img</span><span class="p">(</span><span class="n">lemmy</span><span class="p">,</span> <span class="n">tmp_file</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">except</span> <span class="n">LemmyError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+            <span class="n">Path</span><span class="p">(</span><span class="n">tmp_file</span><span class="o">.</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">unlink</span><span class="p">()</span>  <span class="c1"># the temp file should be removed</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">LemmyError: </span><span class="si">{</span><span class="n">err</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="n">typer</span><span class="o">.</span><span class="n">Exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">err</span>
+
+        <span class="n">Path</span><span class="p">(</span><span class="n">tmp_file</span><span class="o">.</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">unlink</span><span class="p">()</span>  <span class="c1"># the temp file should be removed</span>
+
+        <span class="n">event</span><span class="o">.</span><span class="n">base_event_img_url</span> <span class="o">=</span> <span class="s2">""</span>
+        <span class="n">event</span><span class="o">.</span><span class="n">imgSrc</span> <span class="o">=</span> <span class="n">img_url</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">ret</span> <span class="o">=</span> <span class="n">create_event_post</span><span class="p">(</span>
+            <span class="n">event</span><span class="p">,</span>
+            <span class="n">lemmy</span><span class="p">,</span>
+            <span class="n">lemmy_community</span><span class="p">,</span>
+            <span class="n">langcode</span><span class="o">=</span><span class="n">event</span><span class="o">.</span><span class="n">langcode</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="k">except</span> <span class="n">LemmyError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">LemmyError: </span><span class="si">{</span><span class="n">err</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="n">typer</span><span class="o">.</span><span class="n">Exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">err</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">silence</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">ret</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Posted: </span><span class="si">{</span><span class="n">ret</span><span class="p">[</span><span class="s1">'post_view'</span><span class="p">][</span><span class="s1">'post'</span><span class="p">][</span><span class="s1">'ap_id'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"Posted."</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">ret</span>
+
+
+<div class="viewcode-block" id="db">
+<a class="viewcode-back" href="../../../autoapi/apc_lemmy_bot/cli/db/index.html#apc_lemmy_bot.cli.db.db">[docs]</a>
+<span class="nd">@app</span><span class="o">.</span><span class="n">command</span><span class="p">()</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">db</span><span class="p">(</span>
+    <span class="n">from_</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
+        <span class="nb">str</span><span class="p">,</span>
+        <span class="n">typer</span><span class="o">.</span><span class="n">Argument</span><span class="p">(</span>
+            <span class="n">callback</span><span class="o">=</span><span class="n">callbacks</span><span class="o">.</span><span class="n">from_</span><span class="p">,</span>
+            <span class="n">metavar</span><span class="o">=</span><span class="s2">"FROM"</span><span class="p">,</span>
+            <span class="n">help</span><span class="o">=</span><span class="s2">"Where we get the events ['SUPABASE'|'DATABASE']"</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">],</span>
+    <span class="n">to_</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
+        <span class="nb">str</span><span class="p">,</span>
+        <span class="n">typer</span><span class="o">.</span><span class="n">Argument</span><span class="p">(</span>
+            <span class="n">callback</span><span class="o">=</span><span class="n">callbacks</span><span class="o">.</span><span class="n">to_</span><span class="p">,</span>
+            <span class="n">metavar</span><span class="o">=</span><span class="s2">"TO"</span><span class="p">,</span>
+            <span class="n">help</span><span class="o">=</span><span class="s2">"Where we store the events ['DATABASE'|'LEMMY'|'SHOW']"</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">]</span> <span class="o">=</span> <span class="s2">"SHOW"</span><span class="p">,</span>
+    <span class="n">date</span><span class="p">:</span> <span class="n">common</span><span class="o">.</span><span class="n">arg_date</span> <span class="o">=</span> <span class="n">common</span><span class="o">.</span><span class="n">val_date</span><span class="p">,</span>
+    <span class="n">database</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
+        <span class="nb">str</span><span class="p">,</span>
+        <span class="n">typer</span><span class="o">.</span><span class="n">Option</span><span class="p">(</span>
+            <span class="n">help</span><span class="o">=</span><span class="p">(</span>
+                <span class="s2">"Local database url (Note: use a extra '/' if you want "</span>
+                <span class="s2">"to use an absolute path)"</span>
+            <span class="p">),</span>
+            <span class="n">envvar</span><span class="o">=</span><span class="s2">"APC_LOCAL_DATABASE"</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">]</span> <span class="o">=</span> <span class="n">common</span><span class="o">.</span><span class="n">val_local_database</span><span class="p">,</span>
+    <span class="n">supabase_url</span><span class="p">:</span> <span class="n">common</span><span class="o">.</span><span class="n">opt_supabase_url</span> <span class="o">=</span> <span class="n">common</span><span class="o">.</span><span class="n">val_supabase_url</span><span class="p">,</span>
+    <span class="n">supabase_key</span><span class="p">:</span> <span class="n">common</span><span class="o">.</span><span class="n">opt_supabase_key</span> <span class="o">=</span> <span class="n">common</span><span class="o">.</span><span class="n">val_supabase_key</span><span class="p">,</span>
+    <span class="n">base_event_url</span><span class="p">:</span> <span class="n">common</span><span class="o">.</span><span class="n">opt_base_event_url</span> <span class="o">=</span> <span class="n">common</span><span class="o">.</span><span class="n">val_base_event_url</span><span class="p">,</span>
+    <span class="n">base_event_img_url</span><span class="p">:</span> <span class="n">common</span><span class="o">.</span><span class="n">opt_base_event_img_url</span> <span class="o">=</span> <span class="n">common</span><span class="o">.</span><span class="n">val_base_event_img_url</span><span class="p">,</span>
+    <span class="n">lemmy_user</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
+        <span class="nb">str</span><span class="p">,</span>
+        <span class="n">typer</span><span class="o">.</span><span class="n">Option</span><span class="p">(</span>
+            <span class="s2">"--lm-user"</span><span class="p">,</span>
+            <span class="n">rich_help_panel</span><span class="o">=</span><span class="s2">"Lemmy"</span><span class="p">,</span>
+            <span class="n">help</span><span class="o">=</span><span class="s2">"User of the lemmy instance that will post the events"</span><span class="p">,</span>
+            <span class="n">show_default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">envvar</span><span class="o">=</span><span class="s2">"APC_LEMMY_USER"</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">]</span> <span class="o">=</span> <span class="n">common</span><span class="o">.</span><span class="n">val_lemmy_user</span><span class="p">,</span>
+    <span class="n">lemmy_password</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
+        <span class="nb">str</span><span class="p">,</span>
+        <span class="n">typer</span><span class="o">.</span><span class="n">Option</span><span class="p">(</span>
+            <span class="s2">"--lm-password"</span><span class="p">,</span>
+            <span class="n">rich_help_panel</span><span class="o">=</span><span class="s2">"Lemmy"</span><span class="p">,</span>
+            <span class="n">help</span><span class="o">=</span><span class="s2">"Password of the user of the lemmy instance"</span><span class="p">,</span>
+            <span class="n">envvar</span><span class="o">=</span><span class="s2">"APC_LEMMY_PASSWORD"</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">]</span> <span class="o">=</span> <span class="n">common</span><span class="o">.</span><span class="n">val_lemmy_password</span><span class="p">,</span>
+    <span class="n">lemmy_community</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
+        <span class="nb">str</span><span class="p">,</span>
+        <span class="n">typer</span><span class="o">.</span><span class="n">Option</span><span class="p">(</span>
+            <span class="s2">"--lm-community"</span><span class="p">,</span>
+            <span class="n">rich_help_panel</span><span class="o">=</span><span class="s2">"Lemmy"</span><span class="p">,</span>
+            <span class="n">help</span><span class="o">=</span><span class="s2">"Lemmy community of the instance where the events will be posted"</span><span class="p">,</span>
+            <span class="n">envvar</span><span class="o">=</span><span class="s2">"APC_LEMMY_COMMUNITY"</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">]</span> <span class="o">=</span> <span class="n">common</span><span class="o">.</span><span class="n">val_lemmy_community</span><span class="p">,</span>
+    <span class="n">lemmy_instance</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
+        <span class="nb">str</span><span class="p">,</span>
+        <span class="n">typer</span><span class="o">.</span><span class="n">Option</span><span class="p">(</span>
+            <span class="s2">"--lm-instance"</span><span class="p">,</span>
+            <span class="n">rich_help_panel</span><span class="o">=</span><span class="s2">"Lemmy"</span><span class="p">,</span>
+            <span class="n">help</span><span class="o">=</span><span class="p">(</span>
+                <span class="s2">"Base URL of the lemmy instance where the events will be posted"</span>
+            <span class="p">),</span>
+            <span class="n">callback</span><span class="o">=</span><span class="n">callbacks</span><span class="o">.</span><span class="n">url</span><span class="p">,</span>
+            <span class="n">show_default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">envvar</span><span class="o">=</span><span class="s2">"APC_LEMMY_INSTANCE"</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">]</span> <span class="o">=</span> <span class="n">common</span><span class="o">.</span><span class="n">val_lemmy_instance</span><span class="p">,</span>
+    <span class="n">output_format</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
+        <span class="nb">str</span><span class="p">,</span>
+        <span class="n">typer</span><span class="o">.</span><span class="n">Option</span><span class="p">(</span>
+            <span class="s2">"--format"</span><span class="p">,</span>
+            <span class="s2">"-f"</span><span class="p">,</span>
+            <span class="n">help</span><span class="o">=</span><span class="s2">"Output format [json | txt | none]."</span><span class="p">,</span>
+            <span class="n">show_default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">callback</span><span class="o">=</span><span class="n">callbacks</span><span class="o">.</span><span class="n">output_format</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">]</span> <span class="o">=</span> <span class="s2">"txt"</span><span class="p">,</span>
+    <span class="n">langcode</span><span class="p">:</span> <span class="n">common</span><span class="o">.</span><span class="n">opt_langcode</span> <span class="o">=</span> <span class="n">common</span><span class="o">.</span><span class="n">val_langcode</span><span class="p">,</span>
+    <span class="n">silence</span><span class="p">:</span> <span class="n">common</span><span class="o">.</span><span class="n">opt_silence</span> <span class="o">=</span> <span class="n">common</span><span class="o">.</span><span class="n">val_silence</span><span class="p">,</span>
+    <span class="n">version</span><span class="p">:</span> <span class="n">common</span><span class="o">.</span><span class="n">opt_version</span> <span class="o">=</span> <span class="n">common</span><span class="o">.</span><span class="n">val_version</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Store events in the database or post or show them."""</span>
+    <span class="n">_</span> <span class="o">=</span> <span class="n">version</span>  <span class="c1"># unused variable required for the command line</span>
+
+    <span class="c1"># Some validations</span>
+    <span class="k">if</span> <span class="n">from_</span> <span class="o">==</span> <span class="n">to_</span><span class="p">:</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Error: FROM '</span><span class="si">{</span><span class="n">from_</span><span class="si">}</span><span class="s2">' and TO '</span><span class="si">{</span><span class="n">to_</span><span class="si">}</span><span class="s2">' cannot be equals"</span>
+        <span class="k">raise</span> <span class="n">typer</span><span class="o">.</span><span class="n">BadParameter</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+    <span class="c1"># The configuration:</span>
+    <span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">supabase</span><span class="o">.</span><span class="n">url</span> <span class="o">=</span> <span class="n">supabase_url</span>
+    <span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">supabase</span><span class="o">.</span><span class="n">key</span> <span class="o">=</span> <span class="n">supabase_key</span>
+    <span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">supabase</span><span class="o">.</span><span class="n">base_event_url</span> <span class="o">=</span> <span class="n">base_event_url</span>
+    <span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">supabase</span><span class="o">.</span><span class="n">base_event_img_url</span> <span class="o">=</span> <span class="n">base_event_img_url</span>
+    <span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">lemmy</span><span class="o">.</span><span class="n">instance</span> <span class="o">=</span> <span class="n">lemmy_instance</span>
+    <span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">lemmy</span><span class="o">.</span><span class="n">user</span> <span class="o">=</span> <span class="n">lemmy_user</span>
+    <span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">lemmy</span><span class="o">.</span><span class="n">password</span> <span class="o">=</span> <span class="n">lemmy_password</span>
+    <span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">lemmy</span><span class="o">.</span><span class="n">community</span> <span class="o">=</span> <span class="n">lemmy_community</span>
+    <span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">database</span> <span class="o">=</span> <span class="n">database</span>
+
+    <span class="n">database_obj</span> <span class="o">=</span> <span class="n">apc_lemmy_bot</span><span class="o">.</span><span class="n">database</span><span class="o">.</span><span class="n">Database</span><span class="p">(</span>
+        <span class="n">database_url</span><span class="o">=</span><span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">database</span><span class="p">,</span>
+        <span class="n">echo</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">date_dt</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">strptime</span><span class="p">(</span><span class="n">date</span><span class="p">,</span> <span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">)</span><span class="o">.</span><span class="n">astimezone</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+
+    <span class="k">match</span><span class="w"> </span><span class="n">from</span><span class="k">_</span><span class="p">:</span>
+        <span class="k">case</span> <span class="s2">"SUPABASE"</span><span class="p">:</span>
+            <span class="c1"># Get the data from supabase and we store it to the database:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">silence</span><span class="p">:</span>
+                <span class="n">d_str</span> <span class="o">=</span> <span class="n">date_dt</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"</span><span class="si">%d</span><span class="s2"> %B"</span><span class="p">)</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Fetching events for date </span><span class="si">{</span><span class="n">d_str</span><span class="si">}</span><span class="s2">:"</span><span class="p">)</span>
+            <span class="n">events</span> <span class="o">=</span> <span class="n">get_dated_events</span><span class="p">(</span>
+                <span class="n">date</span><span class="o">=</span><span class="n">date_dt</span><span class="p">,</span>
+                <span class="n">url</span><span class="o">=</span><span class="n">supabase_url</span><span class="p">,</span>
+                <span class="n">key</span><span class="o">=</span><span class="n">supabase_key</span><span class="p">,</span>
+                <span class="n">base_event_url</span><span class="o">=</span><span class="n">base_event_url</span><span class="p">,</span>
+                <span class="n">base_event_img_url</span><span class="o">=</span><span class="n">base_event_img_url</span><span class="p">,</span>
+                <span class="n">force_langcode</span><span class="o">=</span><span class="n">langcode</span> <span class="k">if</span> <span class="n">langcode</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">silence</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">events</span><span class="p">)</span><span class="si">}</span><span class="s2"> fetched."</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">events</span><span class="p">:</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">silence</span><span class="p">:</span>
+                    <span class="nb">print</span><span class="p">(</span>
+                        <span class="p">(</span>
+                            <span class="sa">f</span><span class="s2">"- </span><span class="si">{</span><span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">database</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">event</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">: "</span>
+                            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">event</span><span class="o">.</span><span class="n">slugTitle</span><span class="si">}</span><span class="s2">"</span>
+                        <span class="p">),</span>
+                        <span class="n">end</span><span class="o">=</span><span class="s2">"... "</span><span class="p">,</span>
+                    <span class="p">)</span>
+                <span class="n">database_obj</span><span class="o">.</span><span class="n">add_event</span><span class="p">(</span><span class="n">event</span><span class="p">,</span> <span class="n">silence</span><span class="p">)</span>
+
+        <span class="k">case</span> <span class="s2">"DATABASE"</span><span class="p">:</span>
+            <span class="k">pass</span>
+
+        <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Error: unexpected FROM '</span><span class="si">{</span><span class="n">from_</span><span class="si">}</span><span class="s2">'"</span>
+            <span class="k">raise</span> <span class="n">typer</span><span class="o">.</span><span class="n">BadParameter</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+    <span class="k">match</span><span class="w"> </span><span class="n">to</span><span class="k">_</span><span class="p">:</span>
+        <span class="k">case</span> <span class="s2">"DATABASE"</span><span class="p">:</span>
+            <span class="k">pass</span>
+
+        <span class="k">case</span> <span class="s2">"LEMMY"</span><span class="p">:</span>
+            <span class="n">views</span> <span class="o">=</span> <span class="n">database_obj</span><span class="o">.</span><span class="n">get_views_by_month_day</span><span class="p">(</span>
+                <span class="n">date_dt</span><span class="o">.</span><span class="n">month</span><span class="p">,</span>
+                <span class="n">date_dt</span><span class="o">.</span><span class="n">day</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">silence</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="mi">0</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="ow">not</span><span class="w"> </span><span class="n">views</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">views</span><span class="p">)</span><span class="si">}</span><span class="s2"> found in the database."</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="n">random_event</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="k">if</span> <span class="n">views</span><span class="p">:</span>
+                <span class="n">random_event</span> <span class="o">=</span> <span class="n">database_obj</span><span class="o">.</span><span class="n">get_random_dated_event</span><span class="p">(</span>
+                    <span class="n">views</span><span class="p">,</span>
+                    <span class="n">date_dt</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">random_event</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s2">"There are not events for today or all has been posted."</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">post</span> <span class="o">=</span> <span class="n">_create_event_post</span><span class="p">(</span>
+                    <span class="n">random_event</span><span class="p">,</span>
+                    <span class="n">silence</span><span class="p">,</span>
+                    <span class="n">lemmy_instance</span><span class="p">,</span>
+                    <span class="n">lemmy_user</span><span class="p">,</span>
+                    <span class="n">lemmy_password</span><span class="p">,</span>
+                    <span class="n">lemmy_community</span><span class="p">,</span>
+                    <span class="n">database_obj</span><span class="p">,</span>
+                <span class="p">)</span>
+                <span class="n">url_</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">post</span><span class="p">[</span><span class="s1">'post_view'</span><span class="p">][</span><span class="s1">'post'</span><span class="p">][</span><span class="s1">'ap_id'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+                    <span class="k">if</span> <span class="n">post</span>
+                    <span class="k">else</span> <span class="sa">f</span><span class="s2">"url:</span><span class="si">{</span><span class="n">random_event</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">"</span>
+                <span class="p">)</span>
+                <span class="n">database_obj</span><span class="o">.</span><span class="n">update_posted_event</span><span class="p">(</span><span class="n">UUID</span><span class="p">(</span><span class="n">random_event</span><span class="o">.</span><span class="n">id</span><span class="p">),</span> <span class="n">url_</span><span class="p">)</span>
+
+        <span class="k">case</span> <span class="s2">"SHOW"</span><span class="p">:</span>
+            <span class="n">views</span> <span class="o">=</span> <span class="n">database_obj</span><span class="o">.</span><span class="n">get_views_by_month_day</span><span class="p">(</span>
+                <span class="n">date_dt</span><span class="o">.</span><span class="n">month</span><span class="p">,</span>
+                <span class="n">date_dt</span><span class="o">.</span><span class="n">day</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">silence</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="mi">0</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="ow">not</span><span class="w"> </span><span class="n">views</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">views</span><span class="p">)</span><span class="si">}</span><span class="s2"> found in the database."</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="n">random_event</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="k">if</span> <span class="n">views</span><span class="p">:</span>
+                <span class="n">random_event</span> <span class="o">=</span> <span class="n">database_obj</span><span class="o">.</span><span class="n">get_random_dated_event</span><span class="p">(</span>
+                    <span class="n">views</span><span class="p">,</span>
+                    <span class="n">date_dt</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">random_event</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s2">"There are not events for today or all has been posted."</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">match</span> <span class="n">output_format</span><span class="p">:</span>
+                    <span class="k">case</span> <span class="s2">"json"</span><span class="p">:</span>
+                        <span class="nb">print</span><span class="p">(</span><span class="n">random_event</span><span class="o">.</span><span class="n">json</span><span class="p">())</span>
+                    <span class="k">case</span> <span class="s2">"txt"</span><span class="p">:</span>
+                        <span class="nb">print</span><span class="p">(</span><span class="n">random_event</span><span class="o">.</span><span class="n">get_content</span><span class="p">())</span>
+                    <span class="k">case</span> <span class="s2">"none"</span><span class="p">:</span>
+                        <span class="k">pass</span>
+                    <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
+                        <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Non recognized -f </span><span class="si">{output_format}</span><span class="s2">"</span>
+                        <span class="k">raise</span> <span class="n">typer</span><span class="o">.</span><span class="n">BadParameter</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+        <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Error: unexpected TO '</span><span class="si">{</span><span class="n">to_</span><span class="si">}</span><span class="s2">'"</span>
+            <span class="k">raise</span> <span class="n">typer</span><span class="o">.</span><span class="n">BadParameter</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023-2026, Carles Muñoz Gorriz.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

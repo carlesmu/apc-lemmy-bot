@@ -1,0 +1,203 @@
+apc_lemmy_bot
+=============
+
+.. py:module:: apc_lemmy_bot
+
+.. autoapi-nested-parse::
+
+   
+   apc_lemmy_bot __init__ module.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   /autoapi/apc_lemmy_bot/cli/index
+   /autoapi/apc_lemmy_bot/database/index
+   /autoapi/apc_lemmy_bot/event/index
+   /autoapi/apc_lemmy_bot/lemmy/index
+   /autoapi/apc_lemmy_bot/resilient_uuid/index
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.apc_lb_conf
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.ApcLemmyBotSupabaseConf
+   apc_lemmy_bot.ApcLemmyBotLemmyConf
+   apc_lemmy_bot.ApcLemmyBotConf
+
+
+Package Contents
+----------------
+
+.. py:class:: ApcLemmyBotSupabaseConf
+
+   
+   A data class for Supabase data configuration.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:attribute:: url
+      :type:  str
+      :value: ''
+
+
+
+   .. py:attribute:: key
+      :type:  str
+      :value: ''
+
+
+
+   .. py:attribute:: base_event_url
+      :type:  str
+      :value: ''
+
+
+
+   .. py:attribute:: base_event_img_url
+      :type:  str
+      :value: ''
+
+
+
+.. py:class:: ApcLemmyBotLemmyConf
+
+   
+   A data class for Lemmy instances configuration.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:attribute:: instance
+      :type:  str
+      :value: 'https://lemmy.ml'
+
+
+
+   .. py:attribute:: user
+      :type:  str
+      :value: ''
+
+
+
+   .. py:attribute:: password
+      :type:  str
+      :value: ''
+
+
+
+   .. py:attribute:: community
+      :type:  str
+      :value: ''
+
+
+
+.. py:class:: ApcLemmyBotConf
+
+   
+   A data class for apc_lemmy_conf.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:attribute:: supabase
+      :type:  ApcLemmyBotSupabaseConf
+
+
+   .. py:attribute:: lemmy
+      :type:  ApcLemmyBotLemmyConf
+
+
+   .. py:attribute:: database
+      :type:  str
+      :value: 'sqlite:///apc_database.db'
+
+
+
+   .. py:attribute:: delay
+      :type:  int
+      :value: 5400
+
+
+
+.. py:data:: apc_lb_conf
+   :type:  ApcLemmyBotConf
+

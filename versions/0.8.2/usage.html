@@ -1,0 +1,353 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Command line &mdash; apc-lemmy-bot 0.8.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=dbee5847"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="README" href="readme.html" />
+    <link rel="prev" title="Welcome to apc-lemmy-bot’s documentation!" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            apc-lemmy-bot
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">How to:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Command line</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#description">Description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#global-options">Global options</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#subcommand-post">Subcommand <code class="docutils literal notranslate"><span class="pre">post</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#subcommand-show">Subcommand <code class="docutils literal notranslate"><span class="pre">show</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#subcommand-db">Subcommand <code class="docutils literal notranslate"><span class="pre">db</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#exit-status">Exit Status</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#environment">Environment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#files">Files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#see-also">See Also</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#history">History</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="readme.html">README</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contributing.html">CONTRIBUTING</a></li>
+<li class="toctree-l1"><a class="reference internal" href="code_of_conduct.html">CODE OF CONDUCT</a></li>
+<li class="toctree-l1"><a class="reference internal" href="license.html">LICENSE</a></li>
+<li class="toctree-l1"><a class="reference internal" href="changelog.html">CHANGELOG</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Generated docs:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="autoapi/index.html">API Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">apc-lemmy-bot</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Command line</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/usage.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="command-line">
+<h1>Command line<a class="headerlink" href="#command-line" title="Link to this heading"></a></h1>
+<section id="synopsis">
+<h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">apc_lemmy_bot</span> <span class="pre">[OPTIONS]</span> <span class="pre">COMMAND</span> <span class="pre">[ARGS]...</span></code></p>
+</section>
+<section id="description">
+<h2>Description<a class="headerlink" href="#description" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">apc_lemmy_bot</span></code> posts events from a Supabase database to a Lemmy
+instance, or shows them locally. It has three subcommands:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">post</span></code>: fetch the events for a given date and post them to a Lemmy
+community, with a configurable delay between posts.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">show</span></code>: fetch the events for a given date and print them to stdout
+(in JSON, plain text, or nothing).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">db</span></code>: fetch the events and store them in a local SQLite database,
+or post them from the local database to Lemmy, or show them.</p></li>
+</ul>
+</section>
+<section id="global-options">
+<h2>Global options<a class="headerlink" href="#global-options" title="Link to this heading"></a></h2>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">--version</span></code></dt><dd><p>Show the program version and exit.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--help,</span> <span class="pre">-h</span></code></dt><dd><p>Show the help message and exit.</p>
+</dd>
+</dl>
+</section>
+<section id="subcommand-post">
+<h2>Subcommand <code class="docutils literal notranslate"><span class="pre">post</span></code><a class="headerlink" href="#subcommand-post" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">apc_lemmy_bot</span> <span class="pre">post</span> <span class="pre">[OPTIONS]</span> <span class="pre">[DATE]</span></code></p>
+<p>Post a day’s events in a Lemmy community.</p>
+<p>Arguments:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">DATE</span></code></dt><dd><p>The date to look for events (format <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span></code>). Defaults to
+today.</p>
+</dd>
+</dl>
+<p>Options:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">--langcode</span> <span class="pre">CODE</span></code></dt><dd><p>The ISO 639-1 language code of the event (e.g. <code class="docutils literal notranslate"><span class="pre">en</span></code>, <code class="docutils literal notranslate"><span class="pre">es</span></code>).</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--silence,</span> <span class="pre">-s</span></code></dt><dd><p>Do not print extra information.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--version</span></code></dt><dd><p>Show the program version and exit.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--help,</span> <span class="pre">-h</span></code></dt><dd><p>Show the help message and exit.</p>
+</dd>
+</dl>
+<p>Supabase options:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">--sb-url,</span> <span class="pre">-u</span> <span class="pre">URL</span></code></dt><dd><p>The URL of the Supabase database.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--sb-key,</span> <span class="pre">-k</span> <span class="pre">KEY</span></code></dt><dd><p>The key used to access the Supabase database.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--ev-url</span> <span class="pre">URL</span></code></dt><dd><p>The base URL where the events are shown.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--ev-img-url</span> <span class="pre">URL</span></code></dt><dd><p>The base URL where the images of the events are shown.</p>
+</dd>
+</dl>
+<p>Lemmy options:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">--lm-user</span> <span class="pre">USER</span></code></dt><dd><p>The Lemmy user that will post the events.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--lm-password</span> <span class="pre">PASSWORD</span></code></dt><dd><p>The password of the Lemmy user.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--lm-community</span> <span class="pre">COMMUNITY</span></code></dt><dd><p>The Lemmy community where the events will be posted.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--lm-instance</span> <span class="pre">URL</span></code></dt><dd><p>The base URL of the Lemmy instance.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--delay,</span> <span class="pre">-d</span> <span class="pre">SECONDS</span></code></dt><dd><p>The delay in seconds between posts.</p>
+</dd>
+</dl>
+</section>
+<section id="subcommand-show">
+<h2>Subcommand <code class="docutils literal notranslate"><span class="pre">show</span></code><a class="headerlink" href="#subcommand-show" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">apc_lemmy_bot</span> <span class="pre">show</span> <span class="pre">[OPTIONS]</span> <span class="pre">[DATE]</span></code></p>
+<p>Show a day’s events stored in a Supabase database.</p>
+<p>Arguments:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">DATE</span></code></dt><dd><p>The date to look for events (format <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span></code>). Defaults to
+today.</p>
+</dd>
+</dl>
+<p>Options:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">--format,</span> <span class="pre">-f</span> <span class="pre">[json|txt|none]</span></code></dt><dd><p>The output format. Defaults to <code class="docutils literal notranslate"><span class="pre">txt</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--langcode</span> <span class="pre">CODE</span></code></dt><dd><p>The ISO 639-1 language code of the event.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--silence,</span> <span class="pre">-s</span></code></dt><dd><p>Do not print extra information.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--version</span></code></dt><dd><p>Show the program version and exit.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--help,</span> <span class="pre">-h</span></code></dt><dd><p>Show the help message and exit.</p>
+</dd>
+</dl>
+<p>Supabase options: same as <code class="docutils literal notranslate"><span class="pre">post</span></code>.</p>
+</section>
+<section id="subcommand-db">
+<h2>Subcommand <code class="docutils literal notranslate"><span class="pre">db</span></code><a class="headerlink" href="#subcommand-db" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">apc_lemmy_bot</span> <span class="pre">db</span> <span class="pre">[OPTIONS]</span> <span class="pre">FROM</span> <span class="pre">TO</span> <span class="pre">[DATE]</span></code></p>
+<p>Store events in the database or post or show them.</p>
+<p>Arguments:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">FROM</span></code></dt><dd><p>Where to get the events (<code class="docutils literal notranslate"><span class="pre">SUPABASE</span></code> or <code class="docutils literal notranslate"><span class="pre">DATABASE</span></code>).</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">TO</span></code></dt><dd><p>Where to store the events (<code class="docutils literal notranslate"><span class="pre">DATABASE</span></code>, <code class="docutils literal notranslate"><span class="pre">LEMMY</span></code> or <code class="docutils literal notranslate"><span class="pre">SHOW</span></code>).
+Defaults to <code class="docutils literal notranslate"><span class="pre">SHOW</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">DATE</span></code></dt><dd><p>The date to look for events (format <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span></code>). Defaults to
+today.</p>
+</dd>
+</dl>
+<p>Options:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">--database</span> <span class="pre">URL</span></code></dt><dd><p>The local database URL. Defaults to <code class="docutils literal notranslate"><span class="pre">sqlite:///apc_database.db</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--format,</span> <span class="pre">-f</span> <span class="pre">[json|txt|none]</span></code></dt><dd><p>The output format (only used with <code class="docutils literal notranslate"><span class="pre">TO=SHOW</span></code>). Defaults to
+<code class="docutils literal notranslate"><span class="pre">txt</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--langcode</span> <span class="pre">CODE</span></code></dt><dd><p>The ISO 639-1 language code of the event.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--silence,</span> <span class="pre">-s</span></code></dt><dd><p>Do not print extra information.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--version</span></code></dt><dd><p>Show the program version and exit.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--help,</span> <span class="pre">-h</span></code></dt><dd><p>Show the help message and exit.</p>
+</dd>
+</dl>
+<p>Supabase options: same as <code class="docutils literal notranslate"><span class="pre">post</span></code>.</p>
+<p>Lemmy options: same as <code class="docutils literal notranslate"><span class="pre">post</span></code>, except <code class="docutils literal notranslate"><span class="pre">--delay</span></code>.</p>
+</section>
+<section id="exit-status">
+<h2>Exit Status<a class="headerlink" href="#exit-status" title="Link to this heading"></a></h2>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">0</span></code></dt><dd><p>Success.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">1</span></code></dt><dd><p>An error occurred (e.g. cannot connect to Supabase or Lemmy, or
+invalid arguments).</p>
+</dd>
+</dl>
+</section>
+<section id="environment">
+<h2>Environment<a class="headerlink" href="#environment" title="Link to this heading"></a></h2>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">APC_SUPABASE_URL</span></code></dt><dd><p>The URL of the Supabase database.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">APC_SUPABASE_KEY</span></code></dt><dd><p>The key used to access the Supabase database.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">APC_BASE_EVENT_URL</span></code></dt><dd><p>The base URL where the events are shown.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">APC_BASE_EVENT_IMG_URL</span></code></dt><dd><p>The base URL where the images of the events are shown.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">APC_LOCAL_DATABASE</span></code></dt><dd><p>The local database URL. Defaults to <code class="docutils literal notranslate"><span class="pre">sqlite:///apc_database.db</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">APC_LEMMY_USER</span></code></dt><dd><p>The Lemmy user that will post the events.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">APC_LEMMY_PASSWORD</span></code></dt><dd><p>The password of the Lemmy user.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">APC_LEMMY_COMMUNITY</span></code></dt><dd><p>The Lemmy community where the events will be posted.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">APC_LEMMY_INSTANCE</span></code></dt><dd><p>The base URL of the Lemmy instance.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">APC_DELAY</span></code></dt><dd><p>The delay in seconds between posts.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">APC_LANGCODE</span></code></dt><dd><p>The ISO 639-1 language code of the event.</p>
+</dd>
+</dl>
+</section>
+<section id="files">
+<h2>Files<a class="headerlink" href="#files" title="Link to this heading"></a></h2>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">apc_database.db</span></code></dt><dd><p>The default local SQLite database. Its location can be changed with
+the <code class="docutils literal notranslate"><span class="pre">--database</span></code> option or the <code class="docutils literal notranslate"><span class="pre">APC_LOCAL_DATABASE</span></code> environment
+variable.</p>
+</dd>
+</dl>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>Post today’s events to a Lemmy instance:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>apc_lemmy_bot<span class="w"> </span>post<span class="w"> </span>--sb-url<span class="w"> </span>https://example.supabase.co<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--sb-key<span class="w"> </span>&lt;key&gt;<span class="w"> </span>--lm-instance<span class="w"> </span>https://lemmy.ml<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--lm-user<span class="w"> </span>myuser<span class="w"> </span>--lm-password<span class="w"> </span>mypassword<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--lm-community<span class="w"> </span>mycommunity@lemmy.ml
+</pre></div>
+</div>
+<p>Show today’s events in the terminal:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>apc_lemmy_bot<span class="w"> </span>show<span class="w"> </span>--sb-url<span class="w"> </span>https://example.supabase.co<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--sb-key<span class="w"> </span>&lt;key&gt;<span class="w"> </span>--format<span class="w"> </span>txt
+</pre></div>
+</div>
+<p>Store today’s events in the local database:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>apc_lemmy_bot<span class="w"> </span>db<span class="w"> </span>SUPABASE<span class="w"> </span>DATABASE<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--sb-url<span class="w"> </span>https://example.supabase.co<span class="w"> </span>--sb-key<span class="w"> </span>&lt;key&gt;
+</pre></div>
+</div>
+<p>Post a random event from the local database to Lemmy:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>apc_lemmy_bot<span class="w"> </span>db<span class="w"> </span>DATABASE<span class="w"> </span>LEMMY<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--lm-instance<span class="w"> </span>https://lemmy.ml<span class="w"> </span>--lm-user<span class="w"> </span>myuser<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--lm-password<span class="w"> </span>mypassword<span class="w"> </span>--lm-community<span class="w"> </span>mycommunity@lemmy.ml
+</pre></div>
+</div>
+</section>
+<section id="see-also">
+<h2>See Also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">apc_lemmy_bot</span> <span class="pre">post</span> <span class="pre">--help</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">apc_lemmy_bot</span> <span class="pre">show</span> <span class="pre">--help</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">apc_lemmy_bot</span> <span class="pre">db</span> <span class="pre">--help</span></code></p></li>
+</ul>
+</section>
+<section id="history">
+<h2>History<a class="headerlink" href="#history" title="Link to this heading"></a></h2>
+<p>The project was started in 2023 to post events from a Supabase
+database to a Lemmy instance. The first public release (v0.1.0) was
+made in June 2023.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="Welcome to apc-lemmy-bot’s documentation!" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="readme.html" class="btn btn-neutral float-right" title="README" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023-2026, Carles Muñoz Gorriz.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
