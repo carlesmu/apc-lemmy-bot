@@ -6,6 +6,13 @@
 Welcome to apc-lemmy-bot's documentation!
 =========================================
 
+``apc-lemmy-bot`` is a Python CLI that reads "events" from a Supabase
+database and posts them to a Lemmy instance, or shows them locally. It
+has three subcommands: ``post``, ``show`` and ``db``.
+
+The source code is available at
+`https://github.com/carlesmu/apc-lemmy-bot <https://github.com/carlesmu/apc-lemmy-bot>`_.
+
 .. toctree::
    :maxdepth: 1
    :caption: How to:
