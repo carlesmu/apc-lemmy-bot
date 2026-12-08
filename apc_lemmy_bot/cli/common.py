@@ -1,4 +1,6 @@
-#    Copyright (C) 2023  Carles Muñoz Gorriz <carlesmu@internautas.org>
+#    Copyright (C) 2023-2026 Carles Muñoz Gorriz <carlesmu@internautas.org>
+#
+#    SPDX-License-Identifier: AGPL-3.0-or-later
 #
 #    This program is free software: you can redistribute it and/or modify
 #    it under the terms of the GNU Affero General Public License as
@@ -8,11 +10,10 @@
 #    This program is distributed in the hope that it will be useful,
 #    but WITHOUT ANY WARRANTY; without even the implied warranty of
 #    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-#    GNU General Public License for more details.
+#    GNU Affero General Public License for more details.
 #
-#    You should have received a copy of the GNU General Public License
+#    You should have received a copy of the GNU Affero General Public License
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-
 """apc_lemmy_bot.cli common module."""
 
 import datetime
@@ -25,29 +26,25 @@ from apc_lemmy_bot import apc_lb_conf
 
 from . import callbacks
 
-__all__ = [
-    "arg_date",
-    "opt_base_event_img_url",
-    "opt_base_event_url",
-    "opt_langcode",
-    "opt_silence",
-    "opt_supabase_key",
-    "opt_supabase_url",
-    "opt_version",
-    "val_base_event_img_url",
-    "val_base_event_url",
-    "val_date",
-    "val_langcode",
-    "val_lemmy_community",
-    "val_lemmy_instance",
-    "val_lemmy_password",
-    "val_lemmy_user",
-    "val_local_database",
-    "val_silence",
-    "val_supabase_key",
-    "val_supabase_url",
-    "val_version",
-]
+
+def _env_or_conf(env_var: str, conf_value: str | None) -> str:
+    """
+    Read a value from an environment variable or a config value.
+
+    Parameters
+    ----------
+    env_var : str
+        The name of the environment variable.
+    conf_value : str or None
+        The config value to use as a fallback.
+
+    Returns
+    -------
+    str
+        The value, or an empty string if neither is set.
+    """
+    return os.environ.get(env_var) or conf_value or ""
+
 
 val_date: str = (
     datetime.datetime.now(tz=datetime.UTC)
@@ -63,15 +60,9 @@ arg_date = Annotated[
     ),
 ]
 
-_val_supabase_url: str | None = (
-    os.environ.get("APC_SUPABASE_URL")
-    if os.environ.get("APC_SUPABASE_URL") is not None
-    else apc_lb_conf.supabase.url
+val_supabase_url: str = _env_or_conf(
+    "APC_SUPABASE_URL", apc_lb_conf.supabase.url
 )
-val_supabase_url: str = (
-    _val_supabase_url if _val_supabase_url is not None else ""
-)
-del _val_supabase_url
 opt_supabase_url = Annotated[
     str,
     typer.Option(
@@ -85,15 +76,9 @@ opt_supabase_url = Annotated[
     ),
 ]
 
-_val_supabase_key: str | None = (
-    os.environ.get("APC_SUPABASE_KEY")
-    if os.environ.get("APC_SUPABASE_KEY")
-    else apc_lb_conf.supabase.key
+val_supabase_key: str = _env_or_conf(
+    "APC_SUPABASE_KEY", apc_lb_conf.supabase.key
 )
-val_supabase_key: str = (
-    _val_supabase_key if _val_supabase_key is not None else ""
-)
-del _val_supabase_key
 opt_supabase_key = Annotated[
     str,
     typer.Option(
@@ -107,15 +92,9 @@ opt_supabase_key = Annotated[
     ),
 ]
 
-_val_base_event_url: str | None = (
-    os.environ.get("APC_BASE_EVENT_URL")
-    if os.environ.get("APC_BASE_EVENT_URL")
-    else apc_lb_conf.supabase.base_event_url
+val_base_event_url: str = _env_or_conf(
+    "APC_BASE_EVENT_URL", apc_lb_conf.supabase.base_event_url
 )
-val_base_event_url: str = (
-    _val_base_event_url if _val_base_event_url is not None else ""
-)
-del _val_base_event_url
 opt_base_event_url = Annotated[
     str,
     typer.Option(
@@ -128,15 +107,9 @@ opt_base_event_url = Annotated[
     ),
 ]
 
-_val_base_event_img_url: str | None = (
-    os.environ.get("APC_BASE_EVENT_IMG_URL")
-    if os.environ.get("APC_BASE_EVENT_IMG_URL")
-    else apc_lb_conf.supabase.base_event_img_url
+val_base_event_img_url: str = _env_or_conf(
+    "APC_BASE_EVENT_IMG_URL", apc_lb_conf.supabase.base_event_img_url
 )
-val_base_event_img_url: str = (
-    _val_base_event_img_url if _val_base_event_img_url is not None else ""
-)
-del _val_base_event_img_url
 opt_base_event_img_url = Annotated[
     str,
     typer.Option(
@@ -149,57 +122,25 @@ opt_base_event_img_url = Annotated[
     ),
 ]
 
-_val_local_database: str | None = (
-    os.environ.get("APC_LOCAL_DATABASE")
-    if os.environ.get("APC_LOCAL_DATABASE") is not None
-    else apc_lb_conf.database
+val_local_database: str = _env_or_conf(
+    "APC_LOCAL_DATABASE", apc_lb_conf.database
 )
-val_local_database: str = (
-    _val_local_database if _val_local_database is not None else ""
-)
-del _val_local_database
 
-_val_lemmy_user: str | None = (
-    os.environ.get("APC_LEMMY_USER")
-    if os.environ.get("APC_LEMMY_USER") is not None
-    else apc_lb_conf.lemmy.user
-)
-val_lemmy_user: str = _val_lemmy_user if _val_lemmy_user is not None else ""
-del _val_lemmy_user
+val_lemmy_user: str = _env_or_conf("APC_LEMMY_USER", apc_lb_conf.lemmy.user)
 
-_val_lemmy_password: str | None = (
-    os.environ.get("APC_LEMMY_PASSWORD")
-    if os.environ.get("APC_LEMMY_PASSWORD") is not None
-    else apc_lb_conf.lemmy.password
+val_lemmy_password: str = _env_or_conf(
+    "APC_LEMMY_PASSWORD", apc_lb_conf.lemmy.password
 )
-val_lemmy_password: str = (
-    _val_lemmy_password if _val_lemmy_password is not None else ""
-)
-del _val_lemmy_password
 
-_val_lemmy_community: str | None = (
-    os.environ.get("APC_LEMMY_COMMUNITY")
-    if os.environ.get("APC_LEMMY_COMMUNITY") is not None
-    else apc_lb_conf.lemmy.community
+val_lemmy_community: str = _env_or_conf(
+    "APC_LEMMY_COMMUNITY", apc_lb_conf.lemmy.community
 )
-val_lemmy_community: str = (
-    _val_lemmy_community if _val_lemmy_community is not None else ""
-)
-del _val_lemmy_community
 
-_val_lemmy_instance: str | None = (
-    os.environ.get("APC_LEMMY_INSTANCE")
-    if os.environ.get("APC_LEMMY_INSTANCE") is not None
-    else apc_lb_conf.lemmy.instance
+val_lemmy_instance: str = _env_or_conf(
+    "APC_LEMMY_INSTANCE", apc_lb_conf.lemmy.instance
 )
-val_lemmy_instance: str = (
-    _val_lemmy_instance if _val_lemmy_instance is not None else ""
-)
-del _val_lemmy_instance
 
-_val_langcode: str | None = os.environ.get("APC_LANGCODE")
-val_langcode: str = _val_langcode if _val_langcode else ""
-del _val_langcode
+val_langcode: str = _env_or_conf("APC_LANGCODE", None)
 opt_langcode = Annotated[
     str,
     typer.Option(
