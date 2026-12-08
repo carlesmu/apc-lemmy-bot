@@ -1,3 +1,16 @@
+## v0.8.2 (2026-12-08)
+
+### Fix
+
+- **core**: log missing event links
+- **cli**: fix typos in the --lm-community help text
+- **core**: remove personal defaults from the Lemmy config
+- **core**: normalise CRLF in nice_description
+
+### Refactor
+
+- **cli**: reduce duplication with _env_or_conf helper
+
 ## v0.8.1 (2026-12-07)
 
 ### Fix

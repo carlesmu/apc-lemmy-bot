@@ -24,7 +24,7 @@ __all__ = [
 ]
 
 __app__: str = "apc_lemmy_bot"
-__version__: str = "0.8.1"
+__version__: str = "0.8.2"
 
 LEMMY_MAX_TITLE_LENGTH: int = 199
 

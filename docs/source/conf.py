@@ -26,7 +26,7 @@ sys.path.insert(0, pathlib.Path(PROJECT).as_posix())
 project = "apc-lemmy-bot"
 project_copyright = "2023-2026, Carles Muñoz Gorriz"
 author = "Carles Muñoz Gorriz <carlesmu@internautas.org>"
-release = "0.8.1"
+release = "0.8.2"
 
 # ----------------------------------------------------------------------------
 # -- General configuration ---------------------------------------------------
