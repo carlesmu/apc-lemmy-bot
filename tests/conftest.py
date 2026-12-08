@@ -16,6 +16,7 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Shared fixtures for the test suite."""
 
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -75,7 +76,11 @@ def event() -> Event:
 
 
 @pytest.fixture
-def database(tmp_path: Path) -> Database:
+def database(tmp_path: Path) -> Iterator[Database]:
     """Return a fresh Database backed by a temporary file."""
     db_path = tmp_path / "test.db"
-    return Database(database_url=f"sqlite:///{db_path}", echo=False)
+    db = Database(database_url=f"sqlite:///{db_path}", echo=False)
+    try:
+        yield db
+    finally:
+        db.engine.dispose()
