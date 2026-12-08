@@ -36,9 +36,9 @@ Fields:
 - `<Tool Name>`: required. The name of the tool.
 - `<Model Version>`: optional. Include it if you know the exact version.
   Omit it otherwise.
-- `<Date>`: required. The date of the assistance, in `YYYY-MM-DD`
-  format. A month (`YYYY-MM`) or a range (`YYYY-MM-DD..YYYY-MM-DD`) is
-  acceptable when a single day doesn't reflect the work.
+- `<Date>`: required. Use the `YYYY-MM` format (year and month only).
+  Do not include the day. This format is mandatory regardless of the
+  actual day or duration of the assistance.
 - `<URL>`: optional. A canonical URL for the tool or model.
 
 If you did not use any automated system, you do not need to add an

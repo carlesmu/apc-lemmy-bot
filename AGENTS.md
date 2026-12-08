@@ -38,9 +38,9 @@ trailer is added in a second step:
 
     poetry run cz commit
     git commit --amend --no-edit \
-        --trailer "Assisted-by: <tool> (<date>)"
+      --trailer "Assisted-by: <Tool Name> [<Model Version>] (<Date>) [<URL>]"
 
-If the commit did not use AI, skip the second command.
+See `CONTRIBUTING.md` for the authoritative `Assisted-by:` trailer format.
 
 The full AI disclosure (see below) goes in the pull request description,
 not in the commit. The trailer is only the machine-readable summary.

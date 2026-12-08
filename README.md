@@ -12,6 +12,13 @@ Post supabase database events to a Lemmy instance.
 ## License
 GNU Affero General Public License 3.
 
+## Project policies
+Please read the following documents before contributing:
+
+- [Code of Conduct](CODE_OF_CONDUCT.md) — principles and expected behaviour in all project spaces.
+- [Contributing guidelines](CONTRIBUTING.md) — contribution process, coding standards, and AI-assisted contributions.
+- [Agent instructions](AGENTS.md) — development instructions, project conventions, tooling, and workflow requirements for AI coding agents.
+
 ## Development
 
 ### Main dependencies
@@ -104,9 +111,11 @@ Note: depending of the OS, you should use or a `Script` or a `bin` directory.
    add the `Assisted-by:` trailer:
    ```
    git commit --amend --no-edit \
-       --trailer "Assisted-by: <tool> (<date>)"
+     --trailer "Assisted-by: <Tool Name> [<Model Version>] (<Date>) [<URL>]"
    ```
-   See `AGENTS.md` for the full AI disclosure policy.
+   See `AGENTS.md` for the full AI disclosure policy and `CONTRIBUTING.md`
+   for the authoritative `Assisted-by:` trailer format.
+
 5. If you want to add this change to the changelog, generate it:
    ```
    poetry run cz changelog --incremental
