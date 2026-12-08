@@ -1,0 +1,93 @@
+apc_lemmy_bot.cli.__main__
+==========================
+
+.. py:module:: apc_lemmy_bot.cli.__main__
+
+.. autoapi-nested-parse::
+
+   apc_lemmy_bot.cli __main__ module.
+
+   ..
+       !! processed by numpydoc !!
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.cli.__main__._
+   apc_lemmy_bot.cli.__main__._
+   apc_lemmy_bot.cli.__main__._
+   apc_lemmy_bot.cli.__main__._
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.cli.__main__.main
+   apc_lemmy_bot.cli.__main__.run
+
+
+Module Contents
+---------------
+
+.. py:data:: _
+   :type:  Any
+
+.. py:data:: _
+
+.. py:data:: _
+
+.. py:data:: _
+
+.. py:function:: main(ctx: typer.Context, version: apc_lemmy_bot.cli.common.opt_version = common.val_version) -> None
+
+   
+   Post supabase events to a Lemmy instance or show them.
+
+   You can show additional command help information running, by example,
+   'apc_lemmy_bot post --help'
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: run() -> None
+
+   
+   Run apc_lemmy_bot CLI.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+

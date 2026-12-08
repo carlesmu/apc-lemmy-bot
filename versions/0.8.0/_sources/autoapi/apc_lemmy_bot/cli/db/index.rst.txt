@@ -1,0 +1,101 @@
+apc_lemmy_bot.cli.db
+====================
+
+.. py:module:: apc_lemmy_bot.cli.db
+
+.. autoapi-nested-parse::
+
+   apc_lemmy_bot.cli db module.
+
+   ..
+       !! processed by numpydoc !!
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.cli.db._create_event_post
+   apc_lemmy_bot.cli.db.db
+
+
+Module Contents
+---------------
+
+.. py:function:: _create_event_post(event: apc_lemmy_bot.event.Event, silence: bool, lemmy_instance: str, lemmy_user: str, lemmy_password: str, lemmy_community: str, database_obj: apc_lemmy_bot.database.Database) -> dict[Any, Any] | None
+
+   
+   Create a post in a lemmy instance.
+
+
+   :Parameters:
+
+       **event** : Event
+           The event to be posted.
+
+       **silence** : bool
+           Don't show information.
+
+       **lemmy_instance** : str
+           The lemmy instance to connect (e.g.: `https:enterprise.lemmy.ml`).
+
+       **lemmy_user** : str
+           The lemmy user.
+
+       **lemmy_password** : str
+           The lemmy user password.
+
+       **lemmy_community** : str
+           The community where it will be posted.
+
+       **database_obj** : apc_lemmy_bot.database.Database
+           The database object where the events are stored
+
+
+
+   :Returns:
+
+       Optional[dict]
+           post data if successful.
+
+
+
+
+   :Raises:
+
+       typer.Exit
+           If the Event cannot be posted.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: db(from_: Annotated[str, typer.Argument(callback=callbacks.from_, metavar='FROM', help="Where we get the events ['SUPABASE'|'DATABASE']")], to_: Annotated[str, typer.Argument(callback=callbacks.to_, metavar='TO', help="Where we store the events ['DATABASE'|'LEMMY'|'SHOW']")] = 'SHOW', date: apc_lemmy_bot.cli.common.arg_date = common.val_date, database: Annotated[str, typer.Option(help="Local database url (Note: use a extra '/' if you want to use an absolute path)", envvar='APC_LOCAL_DATABASE')] = common.val_local_database, supabase_url: apc_lemmy_bot.cli.common.opt_supabase_url = common.val_supabase_url, supabase_key: apc_lemmy_bot.cli.common.opt_supabase_key = common.val_supabase_key, base_event_url: apc_lemmy_bot.cli.common.opt_base_event_url = common.val_base_event_url, base_event_img_url: apc_lemmy_bot.cli.common.opt_base_event_img_url = common.val_base_event_img_url, lemmy_user: Annotated[str, typer.Option('--lm-user', rich_help_panel='Lemmy', help='User of the lemmy instance that will post the events', show_default=True, envvar='APC_LEMMY_USER')] = common.val_lemmy_user, lemmy_password: Annotated[str, typer.Option('--lm-password', rich_help_panel='Lemmy', help='Password of the user of the lemmy instance', envvar='APC_LEMMY_PASSWORD')] = common.val_lemmy_password, lemmy_community: Annotated[str, typer.Option('--lm-community', rich_help_panel='Lemmy', help='Lemmy comumunity of the instance where the events be posted', envvar='APC_LEMMY_COMMUNITY')] = common.val_lemmy_community, lemmy_instance: Annotated[str, typer.Option('--lm-instance', rich_help_panel='Lemmy', help='Base URL of the lemmy instance where the events will be posted', callback=callbacks.url, show_default=True, envvar='APC_LEMMY_INSTANCE')] = common.val_lemmy_instance, output_format: Annotated[str, typer.Option('--format', '-f', help='Output format [json | txt | none].', show_default=True, callback=callbacks.output_format)] = 'txt', langcode: apc_lemmy_bot.cli.common.opt_langcode = common.val_langcode, silence: apc_lemmy_bot.cli.common.opt_silence = common.val_silence, version: apc_lemmy_bot.cli.common.opt_version = common.val_version) -> None
+
+   
+   Store events in the database or post or show them.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+

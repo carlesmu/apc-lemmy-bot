@@ -1,0 +1,143 @@
+apc_lemmy_bot.cli.common
+========================
+
+.. py:module:: apc_lemmy_bot.cli.common
+
+.. autoapi-nested-parse::
+
+   apc_lemmy_bot.cli common module.
+
+   ..
+       !! processed by numpydoc !!
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.cli.common.val_date
+   apc_lemmy_bot.cli.common.arg_date
+   apc_lemmy_bot.cli.common._val_supabase_url
+   apc_lemmy_bot.cli.common.val_supabase_url
+   apc_lemmy_bot.cli.common.opt_supabase_url
+   apc_lemmy_bot.cli.common._val_supabase_key
+   apc_lemmy_bot.cli.common.val_supabase_key
+   apc_lemmy_bot.cli.common.opt_supabase_key
+   apc_lemmy_bot.cli.common._val_base_event_url
+   apc_lemmy_bot.cli.common.val_base_event_url
+   apc_lemmy_bot.cli.common.opt_base_event_url
+   apc_lemmy_bot.cli.common._val_base_event_img_url
+   apc_lemmy_bot.cli.common.val_base_event_img_url
+   apc_lemmy_bot.cli.common.opt_base_event_img_url
+   apc_lemmy_bot.cli.common._val_local_database
+   apc_lemmy_bot.cli.common.val_local_database
+   apc_lemmy_bot.cli.common._val_lemmy_user
+   apc_lemmy_bot.cli.common.val_lemmy_user
+   apc_lemmy_bot.cli.common._val_lemmy_password
+   apc_lemmy_bot.cli.common.val_lemmy_password
+   apc_lemmy_bot.cli.common._val_lemmy_community
+   apc_lemmy_bot.cli.common.val_lemmy_community
+   apc_lemmy_bot.cli.common._val_lemmy_instance
+   apc_lemmy_bot.cli.common.val_lemmy_instance
+   apc_lemmy_bot.cli.common._val_langcode
+   apc_lemmy_bot.cli.common.val_langcode
+   apc_lemmy_bot.cli.common.opt_langcode
+   apc_lemmy_bot.cli.common.val_silence
+   apc_lemmy_bot.cli.common.opt_silence
+   apc_lemmy_bot.cli.common.val_version
+   apc_lemmy_bot.cli.common.opt_version
+
+
+Module Contents
+---------------
+
+.. py:data:: val_date
+   :type:  str
+
+.. py:data:: arg_date
+
+.. py:data:: _val_supabase_url
+   :type:  str | None
+
+.. py:data:: val_supabase_url
+   :type:  str
+
+.. py:data:: opt_supabase_url
+
+.. py:data:: _val_supabase_key
+   :type:  str | None
+
+.. py:data:: val_supabase_key
+   :type:  str
+
+.. py:data:: opt_supabase_key
+
+.. py:data:: _val_base_event_url
+   :type:  str | None
+
+.. py:data:: val_base_event_url
+   :type:  str
+
+.. py:data:: opt_base_event_url
+
+.. py:data:: _val_base_event_img_url
+   :type:  str | None
+
+.. py:data:: val_base_event_img_url
+   :type:  str
+
+.. py:data:: opt_base_event_img_url
+
+.. py:data:: _val_local_database
+   :type:  str | None
+
+.. py:data:: val_local_database
+   :type:  str
+
+.. py:data:: _val_lemmy_user
+   :type:  str | None
+
+.. py:data:: val_lemmy_user
+   :type:  str
+
+.. py:data:: _val_lemmy_password
+   :type:  str | None
+
+.. py:data:: val_lemmy_password
+   :type:  str
+
+.. py:data:: _val_lemmy_community
+   :type:  str | None
+
+.. py:data:: val_lemmy_community
+   :type:  str
+
+.. py:data:: _val_lemmy_instance
+   :type:  str | None
+
+.. py:data:: val_lemmy_instance
+   :type:  str
+
+.. py:data:: _val_langcode
+   :type:  str | None
+
+.. py:data:: val_langcode
+   :type:  str
+
+.. py:data:: opt_langcode
+
+.. py:data:: val_silence
+   :type:  bool
+   :value: False
+
+
+.. py:data:: opt_silence
+
+.. py:data:: val_version
+   :type:  bool
+   :value: False
+
+
+.. py:data:: opt_version
+

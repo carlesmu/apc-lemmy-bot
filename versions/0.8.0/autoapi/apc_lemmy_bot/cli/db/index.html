@@ -1,0 +1,201 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>apc_lemmy_bot.cli.db &mdash; apc-lemmy-bot 0.8.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=486e5634"></script>
+      <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+    <link rel="next" title="apc_lemmy_bot.cli.post" href="../post/index.html" />
+    <link rel="prev" title="apc_lemmy_bot.cli.common" href="../common/index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            apc-lemmy-bot
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">How to:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../usage.html">Command line</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../readme.html">README</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../license.html">LICENSE</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../changelog.html">CHANGELOG</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Generated docs:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../../index.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../../index.html">apc_lemmy_bot</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="../../index.html#submodules">Submodules</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="../../__main__/index.html">apc_lemmy_bot.__main__</a></li>
+<li class="toctree-l4 current"><a class="reference internal" href="../index.html">apc_lemmy_bot.cli</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../database/index.html">apc_lemmy_bot.database</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../event/index.html">apc_lemmy_bot.event</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../lemmy/index.html">apc_lemmy_bot.lemmy</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../resilient_uuid/index.html">apc_lemmy_bot.resilient_uuid</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../index.html#attributes">Attributes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../index.html#classes">Classes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../index.html#package-contents">Package Contents</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">apc-lemmy-bot</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">API Reference</a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">apc_lemmy_bot</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">apc_lemmy_bot.cli</a></li>
+      <li class="breadcrumb-item active">apc_lemmy_bot.cli.db</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../../_sources/autoapi/apc_lemmy_bot/cli/db/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-apc_lemmy_bot.cli.db">
+<span id="apc-lemmy-bot-cli-db"></span><h1>apc_lemmy_bot.cli.db<a class="headerlink" href="#module-apc_lemmy_bot.cli.db" title="Link to this heading"></a></h1>
+<p>apc_lemmy_bot.cli db module.</p>
+<section id="functions">
+<h2>Functions<a class="headerlink" href="#functions" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.db._create_event_post" title="apc_lemmy_bot.cli.db._create_event_post"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_create_event_post</span></code></a>(event, silence, lemmy_instance, ...) → dict[Any, Any] | None</p></td>
+<td><p>Create a post in a lemmy instance.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.db.db" title="apc_lemmy_bot.cli.db.db"><code class="xref py py-obj docutils literal notranslate"><span class="pre">db</span></code></a>(from_[, to_, date, database, supabase_url, ...]) → None</p></td>
+<td><p>Store events in the database or post or show them.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="apc_lemmy_bot.cli.db._create_event_post">
+<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.db.</span></span><span class="sig-name descname"><span class="pre">_create_event_post</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../event/index.html#apc_lemmy_bot.event.Event" title="apc_lemmy_bot.event.Event"><span class="pre">apc_lemmy_bot.event.Event</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">silence</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">lemmy_instance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">lemmy_user</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">lemmy_password</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">lemmy_community</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">database_obj</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../database/index.html#apc_lemmy_bot.database.Database" title="apc_lemmy_bot.database.Database"><span class="pre">apc_lemmy_bot.database.Database</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../../../_modules/apc_lemmy_bot/cli/db.html#_create_event_post"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#apc_lemmy_bot.cli.db._create_event_post" title="Link to this definition"></a></dt>
+<dd><p>Create a post in a lemmy instance.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>event</strong><span class="classifier">Event</span></dt><dd><p>The event to be posted.</p>
+</dd>
+<dt><strong>silence</strong><span class="classifier">bool</span></dt><dd><p>Don’t show information.</p>
+</dd>
+<dt><strong>lemmy_instance</strong><span class="classifier">str</span></dt><dd><p>The lemmy instance to connect (e.g.: <cite>https:enterprise.lemmy.ml</cite>).</p>
+</dd>
+<dt><strong>lemmy_user</strong><span class="classifier">str</span></dt><dd><p>The lemmy user.</p>
+</dd>
+<dt><strong>lemmy_password</strong><span class="classifier">str</span></dt><dd><p>The lemmy user password.</p>
+</dd>
+<dt><strong>lemmy_community</strong><span class="classifier">str</span></dt><dd><p>The community where it will be posted.</p>
+</dd>
+<dt><strong>database_obj</strong><span class="classifier">apc_lemmy_bot.database.Database</span></dt><dd><p>The database object where the events are stored</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>Optional[dict]</dt><dd><p>post data if successful.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>typer.Exit</dt><dd><p>If the Event cannot be posted.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="apc_lemmy_bot.cli.db.db">
+<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.db.</span></span><span class="sig-name descname"><span class="pre">db</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">from_</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">typer.Argument</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">callback</span></span><span class="o"><span class="pre">=</span></span><span class="pre">callbacks.from_</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">metavar</span></span><span class="o"><span class="pre">=</span></span><span class="s"><span class="pre">'FROM'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">help</span></span><span class="o"><span class="pre">=</span></span><span class="s"><span class="pre">&quot;Where</span> <span class="pre">we</span> <span class="pre">get</span> <span class="pre">the</span> <span class="pre">events</span> <span class="pre">['SUPABASE'|'DATABASE']&quot;</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">to_</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">typer.Argument</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">callback</span></span><span class="o"><span class="pre">=</span></span><span class="pre">callbacks.to_</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">metavar</span></span><span class="o"><span class="pre">=</span></span><span class="s"><span class="pre">'TO'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">help</span></span><span class="o"><span class="pre">=</span></span><span class="s"><span class="pre">&quot;Where</span> <span class="pre">we</span> <span class="pre">store</span> <span class="pre">the</span> <span class="pre">events</span> <span class="pre">['DATABASE'|'LEMMY'|'SHOW']&quot;</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'SHOW'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">apc_lemmy_bot.cli.common.arg_date</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">common.val_date</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">database</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">typer.Option</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">help</span></span><span class="o"><span class="pre">=</span></span><span class="s"><span class="pre">&quot;Local</span> <span class="pre">database</span> <span class="pre">url</span> <span class="pre">(Note:</span> <span class="pre">use</span> <span class="pre">a</span> <span class="pre">extra</span> <span class="pre">'/'</span> <span class="pre">if</span> <span class="pre">you</span> <span class="pre">want</span> <span class="pre">to</span> <span class="pre">use</span> <span class="pre">an</span> <span class="pre">absolute</span> <span class="pre">path)&quot;</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">envvar</span></span><span class="o"><span class="pre">=</span></span><span class="s"><span class="pre">'APC_LOCAL_DATABASE'</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">common.val_local_database</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">supabase_url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">apc_lemmy_bot.cli.common.opt_supabase_url</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">common.val_supabase_url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">supabase_key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">apc_lemmy_bot.cli.common.opt_supabase_key</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">common.val_supabase_key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_event_url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">apc_lemmy_bot.cli.common.opt_base_event_url</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">common.val_base_event_url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_event_img_url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">apc_lemmy_bot.cli.common.opt_base_event_img_url</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">common.val_base_event_img_url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lemmy_user</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">typer.Option</span><span class="p"><span class="pre">(</span></span><span class="s"><span class="pre">'--lm-user'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">rich_help_panel</span></span><span class="o"><span class="pre">=</span></span><span class="s"><span class="pre">'Lemmy'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">help</span></span><span class="o"><span class="pre">=</span></span><span class="s"><span class="pre">'User</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">lemmy</span> <span class="pre">instance</span> <span class="pre">that</span> <span class="pre">will</span> <span class="pre">post</span> <span class="pre">the</span> <span class="pre">events'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">show_default</span></span><span class="o"><span class="pre">=</span></span><span class="k"><span class="pre">True</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">envvar</span></span><span class="o"><span class="pre">=</span></span><span class="s"><span class="pre">'APC_LEMMY_USER'</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">common.val_lemmy_user</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lemmy_password</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">typer.Option</span><span class="p"><span class="pre">(</span></span><span class="s"><span class="pre">'--lm-password'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">rich_help_panel</span></span><span class="o"><span class="pre">=</span></span><span class="s"><span class="pre">'Lemmy'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">help</span></span><span class="o"><span class="pre">=</span></span><span class="s"><span class="pre">'Password</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">user</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">lemmy</span> <span class="pre">instance'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">envvar</span></span><span class="o"><span class="pre">=</span></span><span class="s"><span class="pre">'APC_LEMMY_PASSWORD'</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">common.val_lemmy_password</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lemmy_community</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">typer.Option</span><span class="p"><span class="pre">(</span></span><span class="s"><span class="pre">'--lm-community'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">rich_help_panel</span></span><span class="o"><span class="pre">=</span></span><span class="s"><span class="pre">'Lemmy'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">help</span></span><span class="o"><span class="pre">=</span></span><span class="s"><span class="pre">'Lemmy</span> <span class="pre">comumunity</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">instance</span> <span class="pre">where</span> <span class="pre">the</span> <span class="pre">events</span> <span class="pre">be</span> <span class="pre">posted'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">envvar</span></span><span class="o"><span class="pre">=</span></span><span class="s"><span class="pre">'APC_LEMMY_COMMUNITY'</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">common.val_lemmy_community</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lemmy_instance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">typer.Option</span><span class="p"><span class="pre">(</span></span><span class="s"><span class="pre">'--lm-instance'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">rich_help_panel</span></span><span class="o"><span class="pre">=</span></span><span class="s"><span class="pre">'Lemmy'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">help</span></span><span class="o"><span class="pre">=</span></span><span class="s"><span class="pre">'Base</span> <span class="pre">URL</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">lemmy</span> <span class="pre">instance</span> <span class="pre">where</span> <span class="pre">the</span> <span class="pre">events</span> <span class="pre">will</span> <span class="pre">be</span> <span class="pre">posted'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">callback</span></span><span class="o"><span class="pre">=</span></span><span class="pre">callbacks.url</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">show_default</span></span><span class="o"><span class="pre">=</span></span><span class="k"><span class="pre">True</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">envvar</span></span><span class="o"><span class="pre">=</span></span><span class="s"><span class="pre">'APC_LEMMY_INSTANCE'</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">common.val_lemmy_instance</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_format</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">typer.Option</span><span class="p"><span class="pre">(</span></span><span class="s"><span class="pre">'--format'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'-f'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">help</span></span><span class="o"><span class="pre">=</span></span><span class="s"><span class="pre">'Output</span> <span class="pre">format</span> <span class="pre">[json</span> <span class="pre">|</span> <span class="pre">txt</span> <span class="pre">|</span> <span class="pre">none].'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">show_default</span></span><span class="o"><span class="pre">=</span></span><span class="k"><span class="pre">True</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">callback</span></span><span class="o"><span class="pre">=</span></span><span class="pre">callbacks.output_format</span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'txt'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">langcode</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">apc_lemmy_bot.cli.common.opt_langcode</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">common.val_langcode</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">silence</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">apc_lemmy_bot.cli.common.opt_silence</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">common.val_silence</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">version</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">apc_lemmy_bot.cli.common.opt_version</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">common.val_version</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../../../_modules/apc_lemmy_bot/cli/db.html#db"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#apc_lemmy_bot.cli.db.db" title="Link to this definition"></a></dt>
+<dd><p>Store events in the database or post or show them.</p>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../common/index.html" class="btn btn-neutral float-left" title="apc_lemmy_bot.cli.common" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../post/index.html" class="btn btn-neutral float-right" title="apc_lemmy_bot.cli.post" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023-2025, Carles Muñoz Gorriz.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

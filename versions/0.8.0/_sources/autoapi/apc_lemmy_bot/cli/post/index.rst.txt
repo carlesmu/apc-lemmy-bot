@@ -1,0 +1,50 @@
+apc_lemmy_bot.cli.post
+======================
+
+.. py:module:: apc_lemmy_bot.cli.post
+
+.. autoapi-nested-parse::
+
+   apc_lemmy_bot.cli post module.
+
+   ..
+       !! processed by numpydoc !!
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.cli.post._create_event_post
+   apc_lemmy_bot.cli.post.post
+
+
+Module Contents
+---------------
+
+.. py:function:: _create_event_post(event: apc_lemmy_bot.event.Event, schedule: sched.scheduler, silence: bool, lemmy_instance: str, lemmy_user: str, lemmy_password: str, lemmy_community: str) -> None
+
+.. py:function:: post(date: apc_lemmy_bot.cli.common.arg_date = common.val_date, supabase_url: apc_lemmy_bot.cli.common.opt_supabase_url = common.val_supabase_url, supabase_key: apc_lemmy_bot.cli.common.opt_supabase_key = common.val_supabase_key, base_event_url: apc_lemmy_bot.cli.common.opt_base_event_url = common.val_base_event_url, base_event_img_url: apc_lemmy_bot.cli.common.opt_base_event_img_url = common.val_base_event_img_url, lemmy_user: Annotated[str, typer.Option('--lm-user', rich_help_panel='Lemmy', help='User of the lemmy instance that will post the events', show_default=True, envvar='APC_LEMMY_USER')] = apc_lb_conf.lemmy.user, lemmy_password: Annotated[str, typer.Option('--lm-password', rich_help_panel='Lemmy', help='Password of the user of the lemmy instance', envvar='APC_LEMMY_PASSWORD')] = apc_lb_conf.lemmy.password, lemmy_community: Annotated[str, typer.Option('--lm-community', rich_help_panel='Lemmy', help='Lemmy comumunity of the instance where the events be posted', envvar='APC_LEMMY_COMMUNITY')] = apc_lb_conf.lemmy.community, lemmy_instance: Annotated[str, typer.Option('--lm-instance', rich_help_panel='Lemmy', help='Base URL of the lemmy instance where the events will be posted', callback=callbacks.url, show_default=True, envvar='APC_LEMMY_INSTANCE')] = apc_lb_conf.lemmy.instance, delay: Annotated[int, typer.Option('--delay', '-d', rich_help_panel='Lemmy', help='Delay in seconds between posts', envvar='APC_DELAY')] = apc_lb_conf.delay, langcode: apc_lemmy_bot.cli.common.opt_langcode = common.val_langcode, silence: apc_lemmy_bot.cli.common.opt_silence = common.val_silence, version: apc_lemmy_bot.cli.common.opt_version = common.val_version) -> None
+
+   
+   Post a day's events in a lemmy community.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+

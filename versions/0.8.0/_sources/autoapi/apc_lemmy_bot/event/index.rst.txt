@@ -1,0 +1,571 @@
+apc_lemmy_bot.event
+===================
+
+.. py:module:: apc_lemmy_bot.event
+
+.. autoapi-nested-parse::
+
+   apc_lemmy_bot event module.
+
+   @author: Carles Muñoz Gorriz <carlesmu@internautas.org>
+
+   ..
+       !! processed by numpydoc !!
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.event.TODAY
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.event.Event
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.event.get_dated_events
+
+
+Module Contents
+---------------
+
+.. py:data:: TODAY
+   :type:  datetime.date
+
+.. py:class:: Event(event: dict[Any, Any], base_event_url: str | None = None, base_event_img_url: str | None = None, force_langcode: str | None = None)
+
+   
+   A class to store events.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:attribute:: id
+      :type:  str | None
+      :value: None
+
+
+
+   .. py:attribute:: title
+      :type:  str | None
+      :value: None
+
+
+
+   .. py:attribute:: slugTitle
+      :type:  str | None
+      :value: None
+
+
+
+   .. py:attribute:: otd
+      :type:  str | None
+      :value: None
+
+
+
+   .. py:attribute:: description
+      :type:  str | None
+      :value: None
+
+
+
+   .. py:attribute:: imgAltText
+      :type:  str | None
+      :value: None
+
+
+
+   .. py:attribute:: NSFW
+      :type:  bool | None
+      :value: None
+
+
+
+   .. py:attribute:: imgSrc
+      :type:  str | None
+      :value: None
+
+
+
+   .. py:attribute:: date
+      :type:  datetime.date | None
+      :value: None
+
+
+
+   .. py:attribute:: links
+      :type:  list[str | None]
+      :value: []
+
+
+
+   .. py:attribute:: tags
+      :type:  list[str | None]
+      :value: []
+
+
+
+   .. py:attribute:: day
+      :type:  int | None
+      :value: None
+
+
+
+   .. py:attribute:: month
+      :type:  int | None
+      :value: None
+
+
+
+   .. py:attribute:: base_event_url
+      :type:  str
+      :value: None
+
+
+
+   .. py:attribute:: base_event_img_url
+      :type:  str
+      :value: None
+
+
+
+   .. py:method:: json() -> str
+
+      
+      Get a serialization of the event.
+
+
+
+
+
+      :Returns:
+
+          str
+              The serialized str of the event.
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: get_event_url() -> str
+
+      
+      Return the original URL of the event.
+
+
+
+
+
+      :Returns:
+
+          str
+              The URL of the event.
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: get_image_url() -> str | None
+
+      
+      Return the original image URL.
+
+
+
+
+
+      :Returns:
+
+          Optional[str]
+              The original URL of the image, or `None` if there were not image.
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:attribute:: _SENTENCE_END_RE
+
+
+   .. py:attribute:: _LAST_WORD_RE
+
+
+   .. py:attribute:: _INITIAL_RE
+
+
+   .. py:attribute:: _ABBREVIATIONS
+
+
+   .. py:method:: _truncate_at_word(text: str, max_length: int, placeholder: str = '...') -> str
+      :staticmethod:
+
+
+      
+      Truncate `text` to at most `max_length` chars, at a word boundary.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: _ends_with_abbreviation(text: str) -> bool
+      :classmethod:
+
+
+      
+      Return True if `text` ends with a known abbreviation or initial.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: _last_sentence_end_that_is_not_abbreviation(text: str) -> int | None
+      :classmethod:
+
+
+      
+      Return the index of the last real sentence end in `text`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: _clean_ellipsis(text: str) -> str
+      :staticmethod:
+
+
+      
+      Ensure `text` ends with at most three dots.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: nice_title(max_length: int | None = None) -> str
+
+      
+      Return a title with part of the short description `self.otd`.
+
+      .. versionchanged:: 0.8.0
+         Truncate at a word boundary, then at a sentence boundary.
+         The ``max_length`` now includes the placeholder (``"..."``).
+         Common abbreviations (``Dr.``, ``Mr.``, ``U.S.``, initials
+         like ``V.``) are not treated as sentence ends.
+
+      .. versionchanged:: 0.7.0
+         It returns the text before the latest dot+space.
+
+      :Parameters:
+
+          **max_length** : Optional[int], optional
+              The max length of the **returned string, including the
+              placeholder**. When not informed, it returns ``self.title``
+              + ``self.otd``. The default is None.
+
+
+
+      :Returns:
+
+          str
+              A nice title, with at most ``max_length`` characters.
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: nice_description() -> str
+
+      
+      Improved description to be added in a Lemmy post.
+
+
+
+
+
+      :Returns:
+
+          str
+              The description to be posted.
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: get_content() -> str
+
+      
+      Return a formatted message content of the event.
+
+      It contains markdown formatted text.
+
+
+
+
+      :Returns:
+
+          str
+              The event content.
+
+          .. versionchanged:: 5.5.1
+              Remove spaces from tags and their search link.
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: __eq__(other: object) -> bool
+
+      
+      Compare 2 event objects.
+
+
+      :Parameters:
+
+          **other** : Event
+              The other event to compare.
+
+
+
+      :Returns:
+
+          bool
+              True if they share the same content.
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: __hash__() -> int
+
+      
+      Return a hash of the object.
+
+
+
+
+
+      :Returns:
+
+          int
+              The hashed integer of the representation of the object __dict__.
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+.. py:function:: get_dated_events(date: datetime.date = TODAY, url: str | None = apc_lb_conf.supabase.url, key: str | None = apc_lb_conf.supabase.key, base_event_url: str | None = apc_lb_conf.supabase.base_event_url, base_event_img_url: str | None = apc_lb_conf.supabase.base_event_img_url, force_langcode: str | None = None) -> list[Event]
+
+   
+   Get the dated events of a day looking for them in a *Supabase* database.
+
+
+   :Parameters:
+
+       **date** : datetime.date, optional
+           The date to use to look for events. The default is
+           `datetime.datetime.now(tz=datetime.UTC).date()`.
+
+       **url** : Optional[str], optional
+           The URL of the database. The default is apc_lb_conf.supabase.url.
+
+       **key** : Optional[str], optional
+           The access key to the database. The default is
+           apc_lb_conf.supabase.key.
+
+       **base_event_url** : Optional[str], optional
+           The base/common URL where the event can be shown. The default is
+           apc_lb_conf.supabase.base_event_url.
+
+       **base_event_img_url** : Optional[str], optional
+           The base/common URL where the event image can be shown. The default is
+           apc_lb_conf.supabase.base_event_img_url.
+
+       **force_langcode** : Optional[str], optional
+           The ISO 639-2 `langcode` in which the event has been written. The
+           default is None.
+
+
+
+   :Returns:
+
+       list[Event]
+           A list of events.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+

@@ -1,0 +1,667 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>apc_lemmy_bot.event &mdash; apc-lemmy-bot 0.8.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=486e5634"></script>
+      <script src="../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            apc-lemmy-bot
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">How to:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../usage.html">Command line</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../readme.html">README</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../license.html">LICENSE</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">CHANGELOG</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Generated docs:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../autoapi/index.html">API Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">apc-lemmy-bot</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+          <li class="breadcrumb-item"><a href="../apc_lemmy_bot.html">apc_lemmy_bot</a></li>
+      <li class="breadcrumb-item active">apc_lemmy_bot.event</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for apc_lemmy_bot.event</h1><div class="highlight"><pre>
+<span></span><span class="c1">#    Copyright (C) 2023-2026 Carles Muñoz Gorriz &lt;carlesmu@internautas.org&gt;</span>
+<span class="c1">#</span>
+<span class="c1">#    AI-Assisted-by: DeepSeek (2026-12) (https://deepseek.com)</span>
+<span class="c1">#</span>
+<span class="c1">#    This program is free software: you can redistribute it and/or modify</span>
+<span class="c1">#    it under the terms of the GNU Affero General Public License as</span>
+<span class="c1">#    published by the Free Software Foundation, either version 3 of the</span>
+<span class="c1">#    License, or (at your option) any later version.</span>
+<span class="c1">#</span>
+<span class="c1">#    This program is distributed in the hope that it will be useful,</span>
+<span class="c1">#    but WITHOUT ANY WARRANTY; without even the implied warranty of</span>
+<span class="c1">#    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span>
+<span class="c1">#    GNU General Public License for more details.</span>
+<span class="c1">#</span>
+<span class="c1">#    You should have received a copy of the GNU Affero General Public License</span>
+<span class="c1">#    along with this program.  If not, see &lt;http://www.gnu.org/licenses/&gt;.</span>
+<span class="sd">"""</span>
+<span class="sd">apc_lemmy_bot event module.</span>
+
+<span class="sd">@author: Carles Muñoz Gorriz &lt;carlesmu@internautas.org&gt;</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">urlsplit</span>
+
+<span class="c1"># https://github.com/supabase-community/supabase-py</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">supabase</span><span class="w"> </span><span class="kn">import</span> <span class="n">Client</span><span class="p">,</span> <span class="n">create_client</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">apc_lemmy_bot</span><span class="w"> </span><span class="kn">import</span> <span class="n">apc_lb_conf</span>
+
+<span class="n">TODAY</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">date</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">tz</span><span class="o">=</span><span class="n">datetime</span><span class="o">.</span><span class="n">UTC</span><span class="p">)</span><span class="o">.</span><span class="n">date</span><span class="p">()</span>
+
+
+<div class="viewcode-block" id="Event">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/event/index.html#apc_lemmy_bot.event.Event">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Event</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A class to store events."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">event</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+        <span class="n">base_event_url</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">base_event_img_url</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">force_langcode</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Initialize a Event object.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        event : dict</span>
+<span class="sd">            A dictionary with event data.</span>
+<span class="sd">        base_event_url : Optional[str], optional</span>
+<span class="sd">            The base/common URL shared for the events. The default is None.</span>
+<span class="sd">        base_event_img_url : Optional[str], optional</span>
+<span class="sd">            The base/common URLs shared for the images. The default is None.</span>
+<span class="sd">        force_langcode : Optional[str], optional</span>
+<span class="sd">            The ISO 639-2 language code in which the event has been written.</span>
+<span class="sd">            The default is None.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        None.</span>
+
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">slugTitle</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">otd</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">imgAltText</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">NSFW</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">imgSrc</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">date</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">date</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">links</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">tags</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">day</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">month</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="k">if</span> <span class="n">force_langcode</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">langcode</span> <span class="o">=</span> <span class="n">force_langcode</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">langcode</span> <span class="o">=</span> <span class="s2">""</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">base_event_url</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">base_event_url</span>
+            <span class="k">if</span> <span class="n">base_event_url</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="k">else</span> <span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">supabase</span><span class="o">.</span><span class="n">base_event_url</span>
+        <span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">base_event_img_url</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">base_event_img_url</span>
+            <span class="k">if</span> <span class="n">base_event_img_url</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="k">else</span> <span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">supabase</span><span class="o">.</span><span class="n">base_event_img_url</span>
+        <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+            <span class="k">for</span> <span class="n">missed_dict</span> <span class="ow">in</span> <span class="p">[</span><span class="n">x</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span> <span class="k">if</span> <span class="n">x</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">event</span><span class="p">]:</span>
+                <span class="k">if</span> <span class="n">missed_dict</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span>
+                    <span class="s2">"base_event_url"</span><span class="p">,</span>
+                    <span class="s2">"base_event_img_url"</span><span class="p">,</span>
+                    <span class="s2">"langcode"</span><span class="p">,</span>
+                <span class="p">]:</span>
+                    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                        <span class="p">(</span>
+                            <span class="sa">f</span><span class="s2">"Key '</span><span class="si">{</span><span class="n">missed_dict</span><span class="si">}</span><span class="s2">' missed in event "</span>
+                            <span class="sa">f</span><span class="s2">"'</span><span class="si">{</span><span class="n">event</span><span class="p">[</span><span class="s1">'slugTitle'</span><span class="p">]</span><span class="si">}</span><span class="s2">'."</span>
+                        <span class="p">),</span>
+                        <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+                    <span class="p">)</span>
+
+            <span class="k">for</span> <span class="n">missed_key</span> <span class="ow">in</span> <span class="p">[</span><span class="n">x</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">event</span> <span class="k">if</span> <span class="n">x</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">]:</span>
+                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                    <span class="p">(</span>
+                        <span class="sa">f</span><span class="s2">"Unexpected key '</span><span class="si">{</span><span class="n">missed_key</span><span class="si">}</span><span class="s2">' in event "</span>
+                        <span class="sa">f</span><span class="s2">"'</span><span class="si">{</span><span class="n">event</span><span class="p">[</span><span class="s1">'slugTitle'</span><span class="p">]</span><span class="si">}</span><span class="s2">'."</span>
+                    <span class="p">),</span>
+                    <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+                <span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">e_key</span><span class="p">,</span> <span class="n">e_value</span> <span class="ow">in</span> <span class="n">event</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">match</span> <span class="n">e_key</span><span class="p">:</span>
+                <span class="k">case</span> <span class="s2">"date"</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">e_value</span><span class="p">,</span> <span class="n">datetime</span><span class="o">.</span><span class="n">date</span><span class="p">):</span>
+                        <span class="nb">setattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">e_key</span><span class="p">,</span> <span class="n">e_value</span><span class="p">)</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="n">dstr</span> <span class="o">=</span> <span class="n">e_value</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"-"</span><span class="p">)</span>
+                        <span class="nb">setattr</span><span class="p">(</span>
+                            <span class="bp">self</span><span class="p">,</span>
+                            <span class="n">e_key</span><span class="p">,</span>
+                            <span class="n">datetime</span><span class="o">.</span><span class="n">date</span><span class="p">(</span>
+                                <span class="nb">int</span><span class="p">(</span><span class="n">dstr</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
+                                <span class="nb">int</span><span class="p">(</span><span class="n">dstr</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span>
+                                <span class="nb">int</span><span class="p">(</span><span class="n">dstr</span><span class="p">[</span><span class="mi">2</span><span class="p">]),</span>
+                            <span class="p">),</span>
+                        <span class="p">)</span>
+                <span class="k">case</span> <span class="s2">"month"</span> <span class="o">|</span> <span class="s2">"day"</span><span class="p">:</span>
+                    <span class="nb">setattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">e_key</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">e_value</span><span class="p">))</span>
+                <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
+                    <span class="nb">setattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">e_key</span><span class="p">,</span> <span class="n">e_value</span><span class="p">)</span>
+
+<div class="viewcode-block" id="Event.json">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/event/index.html#apc_lemmy_bot.event.Event.json">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">json</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Get a serialization of the event.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        str</span>
+<span class="sd">            The serialized str of the event.</span>
+
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="nb">str</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Event.get_event_url">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/event/index.html#apc_lemmy_bot.event.Event.get_event_url">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_event_url</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the original URL of the event.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        str</span>
+<span class="sd">            The URL of the event.</span>
+
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">base_event_url</span><span class="si">}{</span><span class="bp">self</span><span class="o">.</span><span class="n">slugTitle</span><span class="si">}</span><span class="s2">"</span></div>
+
+
+<div class="viewcode-block" id="Event.get_image_url">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/event/index.html#apc_lemmy_bot.event.Event.get_image_url">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_image_url</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the original image URL.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Optional[str]</span>
+<span class="sd">            The original URL of the image, or `None` if there were not image.</span>
+
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">imgSrc</span><span class="p">:</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">base_event_img_url</span><span class="si">}{</span><span class="bp">self</span><span class="o">.</span><span class="n">imgSrc</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">return</span> <span class="kc">None</span></div>
+
+
+    <span class="c1"># Sentence boundary: . ! ? followed by whitespace or end of string.</span>
+    <span class="n">_SENTENCE_END_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[.!?](?=\s|$)"</span><span class="p">)</span>
+
+    <span class="c1"># A "word" at the end of a string (used to inspect the last token).</span>
+    <span class="n">_LAST_WORD_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(\S+)$"</span><span class="p">)</span>
+
+    <span class="c1"># Single uppercase letter followed by a dot: "V.", "J.", "K."</span>
+    <span class="n">_INITIAL_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[A-Z]\."</span><span class="p">)</span>
+
+    <span class="c1"># Common abbreviations that should NOT be treated as sentence ends.</span>
+    <span class="n">_ABBREVIATIONS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"dr"</span><span class="p">,</span>
+            <span class="s2">"mr"</span><span class="p">,</span>
+            <span class="s2">"mrs"</span><span class="p">,</span>
+            <span class="s2">"ms"</span><span class="p">,</span>
+            <span class="s2">"sr"</span><span class="p">,</span>
+            <span class="s2">"jr"</span><span class="p">,</span>
+            <span class="s2">"st"</span><span class="p">,</span>
+            <span class="s2">"mt"</span><span class="p">,</span>
+            <span class="s2">"vs"</span><span class="p">,</span>
+            <span class="s2">"etc"</span><span class="p">,</span>
+            <span class="s2">"u.s"</span><span class="p">,</span>
+            <span class="s2">"u.s.a"</span><span class="p">,</span>
+            <span class="s2">"u.k"</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
+
+<div class="viewcode-block" id="Event._truncate_at_word">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/event/index.html#apc_lemmy_bot.event.Event._truncate_at_word">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_truncate_at_word</span><span class="p">(</span>
+        <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">max_length</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">placeholder</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"..."</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Truncate `text` to at most `max_length` chars, at a word boundary."""</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">max_length</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">text</span>
+        <span class="n">cut</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">rfind</span><span class="p">(</span><span class="s2">" "</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">max_length</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">cut</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">text</span><span class="p">[:</span><span class="n">max_length</span><span class="p">]</span> <span class="o">+</span> <span class="n">placeholder</span>
+        <span class="k">return</span> <span class="n">text</span><span class="p">[:</span><span class="n">cut</span><span class="p">]</span><span class="o">.</span><span class="n">rstrip</span><span class="p">()</span> <span class="o">+</span> <span class="n">placeholder</span></div>
+
+
+<div class="viewcode-block" id="Event._ends_with_abbreviation">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/event/index.html#apc_lemmy_bot.event.Event._ends_with_abbreviation">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_ends_with_abbreviation</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return True if `text` ends with a known abbreviation or initial."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">text</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_LAST_WORD_RE</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">m</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="n">word</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_INITIAL_RE</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">word</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">return</span> <span class="n">word</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"."</span><span class="p">)</span> <span class="ow">in</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_ABBREVIATIONS</span></div>
+
+
+<div class="viewcode-block" id="Event._last_sentence_end_that_is_not_abbreviation">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/event/index.html#apc_lemmy_bot.event.Event._last_sentence_end_that_is_not_abbreviation">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_last_sentence_end_that_is_not_abbreviation</span><span class="p">(</span>
+        <span class="bp">cls</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the index of the last real sentence end in `text`."""</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_SENTENCE_END_RE</span><span class="o">.</span><span class="n">finditer</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+            <span class="n">before</span> <span class="o">=</span> <span class="n">text</span><span class="p">[:</span> <span class="n">m</span><span class="o">.</span><span class="n">start</span><span class="p">()]</span>
+            <span class="n">token</span> <span class="o">=</span> <span class="n">text</span><span class="p">[</span><span class="n">before</span><span class="o">.</span><span class="n">rfind</span><span class="p">(</span><span class="s2">" "</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span> <span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">end</span><span class="p">()]</span>
+            <span class="k">if</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_ends_with_abbreviation</span><span class="p">(</span><span class="n">token</span><span class="p">):</span>
+                <span class="k">continue</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">end</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">result</span></div>
+
+
+<div class="viewcode-block" id="Event._clean_ellipsis">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/event/index.html#apc_lemmy_bot.event.Event._clean_ellipsis">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_clean_ellipsis</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Ensure `text` ends with at most three dots."""</span>
+        <span class="k">if</span> <span class="n">text</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"..."</span><span class="p">):</span>
+            <span class="n">base</span> <span class="o">=</span> <span class="n">text</span><span class="p">[:</span><span class="o">-</span><span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">".!?"</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">base</span> <span class="o">+</span> <span class="s2">"..."</span>
+        <span class="k">return</span> <span class="n">text</span></div>
+
+
+<div class="viewcode-block" id="Event.nice_title">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/event/index.html#apc_lemmy_bot.event.Event.nice_title">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">nice_title</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">max_length</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return a title with part of the short description `self.otd`.</span>
+
+<span class="sd">        .. versionchanged:: 0.8.0</span>
+<span class="sd">           Truncate at a word boundary, then at a sentence boundary.</span>
+<span class="sd">           The ``max_length`` now includes the placeholder (``"..."``).</span>
+<span class="sd">           Common abbreviations (``Dr.``, ``Mr.``, ``U.S.``, initials</span>
+<span class="sd">           like ``V.``) are not treated as sentence ends.</span>
+
+<span class="sd">        .. versionchanged:: 0.7.0</span>
+<span class="sd">           It returns the text before the latest dot+space.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        max_length : Optional[int], optional</span>
+<span class="sd">            The max length of the **returned string, including the</span>
+<span class="sd">            placeholder**. When not informed, it returns ``self.title``</span>
+<span class="sd">            + ``self.otd``. The default is None.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        str</span>
+<span class="sd">            A nice title, with at most ``max_length`` characters.</span>
+
+<span class="sd">        """</span>
+        <span class="n">title</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">title</span> <span class="ow">or</span> <span class="s2">""</span>
+        <span class="n">otd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">otd</span> <span class="ow">or</span> <span class="s2">""</span>
+        <span class="n">full</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">otd</span><span class="si">}</span><span class="s2">"</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="n">full</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\s+"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">,</span> <span class="n">full</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">max_length</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">full</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">max_length</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">full</span>
+
+        <span class="n">placeholder</span> <span class="o">=</span> <span class="s2">"..."</span>
+        <span class="n">truncate_at</span> <span class="o">=</span> <span class="n">max_length</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">placeholder</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">truncate_at</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">placeholder</span><span class="p">[:</span><span class="n">max_length</span><span class="p">]</span>
+
+        <span class="n">truncated</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_truncate_at_word</span><span class="p">(</span><span class="n">full</span><span class="p">,</span> <span class="n">truncate_at</span><span class="p">,</span> <span class="n">placeholder</span><span class="p">)</span>
+        <span class="n">truncated</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_clean_ellipsis</span><span class="p">(</span><span class="n">truncated</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">truncated</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="n">placeholder</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">truncated</span>
+
+        <span class="n">body</span> <span class="o">=</span> <span class="n">truncated</span><span class="p">[:</span> <span class="o">-</span><span class="nb">len</span><span class="p">(</span><span class="n">placeholder</span><span class="p">)]</span><span class="o">.</span><span class="n">rstrip</span><span class="p">()</span>
+        <span class="n">end</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_last_sentence_end_that_is_not_abbreviation</span><span class="p">(</span><span class="n">body</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">end</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">truncated</span>
+
+        <span class="n">candidate</span> <span class="o">=</span> <span class="n">body</span><span class="p">[:</span><span class="n">end</span><span class="p">]</span><span class="o">.</span><span class="n">rstrip</span><span class="p">()</span>
+        <span class="c1"># Remove trailing punctuation so we don't end up with "....".</span>
+        <span class="n">candidate_clean</span> <span class="o">=</span> <span class="n">candidate</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">".!?"</span><span class="p">)</span>
+        <span class="n">candidate_with_ellipsis</span> <span class="o">=</span> <span class="n">candidate_clean</span> <span class="o">+</span> <span class="n">placeholder</span>
+
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">candidate</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">max_length</span> <span class="o">//</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">truncated</span>
+
+        <span class="k">return</span> <span class="n">candidate_with_ellipsis</span></div>
+
+
+<div class="viewcode-block" id="Event.nice_description">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/event/index.html#apc_lemmy_bot.event.Event.nice_description">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">nice_description</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Improved description to be added in a Lemmy post.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        str</span>
+<span class="sd">            The description to be posted.</span>
+
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">description</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s2">""</span>
+        <span class="c1"># Replace asterisks * with heavy asterisk ✱</span>
+        <span class="n">nice_desc</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">description</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"*"</span><span class="p">,</span> <span class="s2">"✱"</span><span class="p">)</span>
+        <span class="c1"># Replace underscore _ with full-with low line: U+FF3F</span>
+        <span class="n">nice_desc</span> <span class="o">=</span> <span class="n">nice_desc</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"_"</span><span class="p">,</span> <span class="nb">chr</span><span class="p">(</span><span class="mh">0xFF3F</span><span class="p">))</span>
+        <span class="c1"># Replace grave accent ` with apostrophe '</span>
+        <span class="n">nice_desc</span> <span class="o">=</span> <span class="n">nice_desc</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"`"</span><span class="p">,</span> <span class="s2">"'"</span><span class="p">)</span>
+
+        <span class="c1"># Improve quotation text at end of the description:</span>
+        <span class="n">text</span> <span class="o">=</span> <span class="n">nice_desc</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"</span><span class="se">\n\n</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="nb">len</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span>
+            <span class="ow">and</span> <span class="n">text</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"- "</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="n">text</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'"'</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="n">text</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">'"'</span><span class="p">)</span>
+        <span class="p">):</span>
+            <span class="n">text</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"&gt; *</span><span class="si">{</span><span class="n">text</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span><span class="si">}</span><span class="s2">*"</span>
+            <span class="n">text</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"&gt; `</span><span class="si">{</span><span class="n">text</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">`"</span>
+            <span class="n">nice_desc</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">text</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+            <span class="n">nice_desc</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">nice_desc</span><span class="si">}</span><span class="se">\n</span><span class="s2">&gt; </span><span class="se">\n</span><span class="si">{</span><span class="n">text</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">return</span> <span class="n">nice_desc</span></div>
+
+
+<div class="viewcode-block" id="Event.get_content">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/event/index.html#apc_lemmy_bot.event.Event.get_content">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_content</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return a formatted message content of the event.</span>
+
+<span class="sd">        It contains markdown formatted text.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        str</span>
+<span class="sd">            The event content.</span>
+
+<span class="sd">        .. versionchanged:: 5.5.1</span>
+<span class="sd">           Remove spaces from tags and their search link.</span>
+
+<span class="sd">        """</span>
+        <span class="n">ret</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"## </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">title</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">"</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">date</span><span class="p">:</span>
+            <span class="n">ret</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"### </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">date</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'</span><span class="si">%a</span><span class="s1"> %b </span><span class="si">%d</span><span class="s1">, %Y'</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_image_url</span><span class="p">()</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">NSFW</span><span class="p">:</span>
+                <span class="n">ret</span> <span class="o">+=</span> <span class="s2">"::: spoiler Image (NSFW):</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="n">ret</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"![Image](</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">get_image_url</span><span class="p">()</span><span class="si">}</span><span class="s2">)</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">NSFW</span><span class="p">:</span>
+                <span class="n">ret</span> <span class="o">+=</span> <span class="s2">":::</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">imgAltText</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">ret</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Image: *</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">imgAltText</span><span class="si">}</span><span class="s2">*</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="n">ret</span> <span class="o">+=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">---</span><span class="se">\n</span><span class="s2">"</span>
+
+        <span class="n">ret</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">nice_description</span><span class="p">()</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n\n</span><span class="s2">---</span><span class="se">\n</span><span class="s2">"</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">date</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">ret</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"- Date: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">date</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">links</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">ret</span> <span class="o">+=</span> <span class="s2">"- Learn More: "</span>
+            <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">link</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">links</span><span class="p">):</span>
+                <span class="n">ret</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">urlsplit</span><span class="p">(</span><span class="n">link</span><span class="p">)</span><span class="o">.</span><span class="n">netloc</span><span class="si">!s}</span><span class="s2">](</span><span class="si">{</span><span class="n">link</span><span class="si">}</span><span class="s2">)"</span>
+                <span class="k">if</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">links</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="n">ret</span> <span class="o">+=</span> <span class="s2">", "</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">ret</span> <span class="o">+=</span> <span class="s2">"."</span>
+            <span class="n">ret</span> <span class="o">+=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
+
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tags</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">ret</span> <span class="o">+=</span> <span class="s2">"- Tags: "</span>
+            <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">tag</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tags</span><span class="p">):</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">tag</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+                    <span class="k">continue</span>
+                <span class="n">ret</span> <span class="o">+=</span> <span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"[#</span><span class="si">{</span><span class="n">tag</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">' '</span><span class="p">,</span><span class="w"> </span><span class="s1">''</span><span class="p">)</span><span class="si">}</span><span class="s2">](/search?q=%23"</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">tag</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">' '</span><span class="p">,</span><span class="w"> </span><span class="s1">''</span><span class="p">)</span><span class="si">}</span><span class="s2">&amp;type=Posts&amp;listingType=All&amp;page=1"</span>
+                    <span class="s2">"&amp;sort=New)"</span>
+                <span class="p">)</span>
+                <span class="k">if</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tags</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="n">ret</span> <span class="o">+=</span> <span class="s2">", "</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">ret</span> <span class="o">+=</span> <span class="s2">"."</span>
+            <span class="n">ret</span> <span class="o">+=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
+
+        <span class="n">ret</span> <span class="o">+=</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"- Source: [</span><span class="si">{</span><span class="n">urlsplit</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_event_url</span><span class="p">())</span><span class="o">.</span><span class="n">netloc</span><span class="si">}</span><span class="s2">]"</span>
+            <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">get_event_url</span><span class="p">()</span><span class="si">}</span><span class="s2">)"</span>
+        <span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">ret</span></div>
+
+
+<div class="viewcode-block" id="Event.__eq__">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/event/index.html#apc_lemmy_bot.event.Event.__eq__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__eq__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Compare 2 event objects.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        other : Event</span>
+<span class="sd">            The other event to compare.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        bool</span>
+<span class="sd">            True if they share the same content.</span>
+
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">Event</span><span class="p">):</span>
+            <span class="k">return</span> <span class="bp">NotImplemented</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span> <span class="o">==</span> <span class="n">other</span><span class="o">.</span><span class="vm">__dict__</span></div>
+
+
+<div class="viewcode-block" id="Event.__hash__">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/event/index.html#apc_lemmy_bot.event.Event.__hash__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__hash__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return a hash of the object.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        int</span>
+<span class="sd">            The hashed integer of the representation of the object __dict__.</span>
+
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="nb">hash</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">))</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="get_dated_events">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/event/index.html#apc_lemmy_bot.event.get_dated_events">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_dated_events</span><span class="p">(</span>
+    <span class="n">date</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">date</span> <span class="o">=</span> <span class="n">TODAY</span><span class="p">,</span>
+    <span class="n">url</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">supabase</span><span class="o">.</span><span class="n">url</span><span class="p">,</span>
+    <span class="n">key</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">supabase</span><span class="o">.</span><span class="n">key</span><span class="p">,</span>
+    <span class="n">base_event_url</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">supabase</span><span class="o">.</span><span class="n">base_event_url</span><span class="p">,</span>
+    <span class="n">base_event_img_url</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">supabase</span><span class="o">.</span><span class="n">base_event_img_url</span><span class="p">,</span>
+    <span class="n">force_langcode</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Event</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Get the dated events of a day looking for them in a *Supabase* database.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    date : datetime.date, optional</span>
+<span class="sd">        The date to use to look for events. The default is</span>
+<span class="sd">        `datetime.datetime.now(tz=datetime.UTC).date()`.</span>
+<span class="sd">    url : Optional[str], optional</span>
+<span class="sd">        The URL of the database. The default is apc_lb_conf.supabase.url.</span>
+<span class="sd">    key : Optional[str], optional</span>
+<span class="sd">        The access key to the database. The default is</span>
+<span class="sd">        apc_lb_conf.supabase.key.</span>
+<span class="sd">    base_event_url : Optional[str], optional</span>
+<span class="sd">        The base/common URL where the event can be shown. The default is</span>
+<span class="sd">        apc_lb_conf.supabase.base_event_url.</span>
+<span class="sd">    base_event_img_url : Optional[str], optional</span>
+<span class="sd">        The base/common URL where the event image can be shown. The default is</span>
+<span class="sd">        apc_lb_conf.supabase.base_event_img_url.</span>
+<span class="sd">    force_langcode : Optional[str], optional</span>
+<span class="sd">        The ISO 639-2 `langcode` in which the event has been written. The</span>
+<span class="sd">        default is None.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    list[Event]</span>
+<span class="sd">        A list of events.</span>
+
+<span class="sd">    """</span>
+    <span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">supabase</span><span class="o">.</span><span class="n">url</span> <span class="o">=</span> <span class="n">url</span> <span class="k">if</span> <span class="n">url</span> <span class="k">else</span> <span class="s2">""</span>
+    <span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">supabase</span><span class="o">.</span><span class="n">key</span> <span class="o">=</span> <span class="n">key</span> <span class="k">if</span> <span class="n">key</span> <span class="k">else</span> <span class="s2">""</span>
+    <span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">supabase</span><span class="o">.</span><span class="n">base_event_url</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">base_event_url</span> <span class="k">if</span> <span class="n">base_event_url</span> <span class="k">else</span> <span class="s2">""</span>
+    <span class="p">)</span>
+    <span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">supabase</span><span class="o">.</span><span class="n">base_event_img_url</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">base_event_img_url</span> <span class="k">if</span> <span class="n">base_event_img_url</span> <span class="k">else</span> <span class="s2">""</span>
+    <span class="p">)</span>
+
+    <span class="n">supabase</span><span class="p">:</span> <span class="n">Client</span> <span class="o">=</span> <span class="n">create_client</span><span class="p">(</span>
+        <span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">supabase</span><span class="o">.</span><span class="n">url</span><span class="p">,</span>
+        <span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">supabase</span><span class="o">.</span><span class="n">key</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">supabase</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="s2">"events"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"*"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s2">"month"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">date</span><span class="o">.</span><span class="n">month</span><span class="p">))</span>
+        <span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s2">"day"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">date</span><span class="o">.</span><span class="n">day</span><span class="p">))</span>
+        <span class="o">.</span><span class="n">execute</span><span class="p">()</span>
+    <span class="p">)</span>
+    <span class="c1"># Assert we pulled real data.</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">data</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span>
+
+    <span class="k">return</span> <span class="p">[</span>
+        <span class="n">Event</span><span class="p">(</span><span class="n">ev</span><span class="p">,</span> <span class="n">base_event_url</span><span class="p">,</span> <span class="n">base_event_img_url</span><span class="p">,</span> <span class="n">force_langcode</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">ev</span> <span class="ow">in</span> <span class="n">response</span><span class="o">.</span><span class="n">data</span>
+    <span class="p">]</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023-2025, Carles Muñoz Gorriz.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

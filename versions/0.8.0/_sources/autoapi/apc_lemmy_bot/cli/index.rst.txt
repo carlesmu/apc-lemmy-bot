@@ -1,0 +1,56 @@
+apc_lemmy_bot.cli
+=================
+
+.. py:module:: apc_lemmy_bot.cli
+
+.. autoapi-nested-parse::
+
+   
+   apc_lemmy_bot.cli __init__ module.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   /autoapi/apc_lemmy_bot/cli/__main__/index
+   /autoapi/apc_lemmy_bot/cli/callbacks/index
+   /autoapi/apc_lemmy_bot/cli/common/index
+   /autoapi/apc_lemmy_bot/cli/db/index
+   /autoapi/apc_lemmy_bot/cli/post/index
+   /autoapi/apc_lemmy_bot/cli/show/index
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.cli.app
+
+
+Package Contents
+----------------
+
+.. py:data:: app
+

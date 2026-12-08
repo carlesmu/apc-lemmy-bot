@@ -1,0 +1,1093 @@
+apc_lemmy_bot.database
+======================
+
+.. py:module:: apc_lemmy_bot.database
+
+.. autoapi-nested-parse::
+
+   apc_lemmy_bot database module.
+
+   ..
+       !! processed by numpydoc !!
+
+
+Exceptions
+----------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.database.DatabaseError
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.database.Base
+   apc_lemmy_bot.database.Info
+   apc_lemmy_bot.database.Events
+   apc_lemmy_bot.database.Images
+   apc_lemmy_bot.database.Links
+   apc_lemmy_bot.database.Tags
+   apc_lemmy_bot.database.EventsExtended
+   apc_lemmy_bot.database.EventsPosted
+   apc_lemmy_bot.database.Database
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.database.large_binary_to_bytes
+
+
+Module Contents
+---------------
+
+.. py:exception:: DatabaseError
+
+   Bases: :py:obj:`Exception`
+
+
+   
+   Exception raised for errors connecting to the database.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:class:: Base
+
+   Bases: :py:obj:`sqlalchemy.orm.DeclarativeBase`
+
+
+   
+   Declarative base class for the database tables.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:class:: Info
+
+   Bases: :py:obj:`Base`
+
+
+   
+   Declarative class for the **info** table.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:attribute:: __tablename__
+      :value: 'info'
+
+
+
+   .. py:attribute:: id_int
+      :type:  sqlalchemy.orm.Mapped[int]
+
+
+   .. py:attribute:: key
+      :type:  sqlalchemy.orm.Mapped[str]
+
+
+   .. py:attribute:: value
+      :type:  sqlalchemy.orm.Mapped[str]
+
+
+   .. py:method:: __repr__() -> str
+
+      
+      Return a string representation of a Info object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+.. py:class:: Events
+
+   Bases: :py:obj:`Base`
+
+
+   
+   Declarative class for the **events** table.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:attribute:: __tablename__
+      :value: 'events'
+
+
+
+   .. py:attribute:: id_int
+      :type:  sqlalchemy.orm.Mapped[int]
+
+
+   .. py:attribute:: id_uuid
+      :type:  sqlalchemy.orm.Mapped[uuid.UUID]
+
+
+   .. py:attribute:: slugTitle
+      :type:  sqlalchemy.orm.Mapped[str]
+
+
+   .. py:attribute:: date
+      :type:  sqlalchemy.orm.Mapped[datetime.date]
+
+
+   .. py:attribute:: month
+      :type:  sqlalchemy.orm.Mapped[int]
+
+
+   .. py:attribute:: day
+      :type:  sqlalchemy.orm.Mapped[int]
+
+
+   .. py:attribute:: langcode
+      :type:  sqlalchemy.orm.Mapped[str]
+
+
+   .. py:attribute:: title
+      :type:  sqlalchemy.orm.Mapped[str]
+
+
+   .. py:attribute:: otd
+      :type:  sqlalchemy.orm.Mapped[str]
+
+
+   .. py:attribute:: description
+      :type:  sqlalchemy.orm.Mapped[str]
+
+
+   .. py:attribute:: NSFW
+      :type:  sqlalchemy.orm.Mapped[bool]
+
+
+   .. py:attribute:: __table_args__
+
+
+   .. py:attribute:: images
+      :type:  sqlalchemy.orm.Mapped[list[Images]]
+
+
+   .. py:attribute:: links
+      :type:  sqlalchemy.orm.Mapped[list[Links]]
+
+
+   .. py:attribute:: tags
+      :type:  sqlalchemy.orm.Mapped[list[Tags]]
+
+
+   .. py:attribute:: extended
+      :type:  sqlalchemy.orm.Mapped[EventsExtended]
+
+
+   .. py:attribute:: posted
+      :type:  sqlalchemy.orm.Mapped[list[EventsPosted]]
+
+
+   .. py:method:: __repr__() -> str
+
+      
+      Return a string representation of a Events object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+.. py:class:: Images
+
+   Bases: :py:obj:`Base`
+
+
+   
+   Declarative class for the **images** table.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:attribute:: __tablename__
+      :value: 'images'
+
+
+
+   .. py:attribute:: id_int
+      :type:  sqlalchemy.orm.Mapped[int]
+
+
+   .. py:attribute:: event_id_int
+
+
+   .. py:attribute:: event_id_uuid
+
+
+   .. py:attribute:: img
+      :type:  sqlalchemy.orm.Mapped[sqlalchemy.LargeBinary]
+
+
+   .. py:attribute:: imgSrc
+      :type:  sqlalchemy.orm.Mapped[str]
+
+
+   .. py:attribute:: imgAltText
+      :type:  sqlalchemy.orm.Mapped[str]
+
+
+   .. py:method:: __repr__() -> str
+
+      
+      Return a string representation of a Image object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+.. py:class:: Links
+
+   Bases: :py:obj:`Base`
+
+
+   
+   Declarative class for the **links** table.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:attribute:: __tablename__
+      :value: 'links'
+
+
+
+   .. py:attribute:: id_int
+      :type:  sqlalchemy.orm.Mapped[int]
+
+
+   .. py:attribute:: event_id_int
+
+
+   .. py:attribute:: event_id_uuid
+
+
+   .. py:attribute:: link
+      :type:  sqlalchemy.orm.Mapped[str]
+
+
+   .. py:method:: __repr__() -> str
+
+      
+      Return a string representation of a Links object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+.. py:class:: Tags
+
+   Bases: :py:obj:`Base`
+
+
+   
+   Declarative class for the **tags** table.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:attribute:: __tablename__
+      :value: 'tags'
+
+
+
+   .. py:attribute:: id_int
+      :type:  sqlalchemy.orm.Mapped[int]
+
+
+   .. py:attribute:: event_id_int
+
+
+   .. py:attribute:: event_id_uuid
+
+
+   .. py:attribute:: tag
+      :type:  sqlalchemy.orm.Mapped[str]
+
+
+   .. py:method:: __repr__() -> str
+
+      
+      Return a string representation of a Tags object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+.. py:class:: EventsExtended
+
+   Bases: :py:obj:`Base`
+
+
+   
+   Declarative class for the **events_extended** table.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:attribute:: __tablename__
+      :value: 'events_extended'
+
+
+
+   .. py:attribute:: id_int
+      :type:  sqlalchemy.orm.Mapped[int]
+
+
+   .. py:attribute:: event_id_int
+
+
+   .. py:attribute:: event_id_uuid
+
+
+   .. py:attribute:: base_event_url
+      :type:  sqlalchemy.orm.Mapped[str]
+
+
+   .. py:attribute:: event_url
+      :type:  sqlalchemy.orm.Mapped[str]
+
+
+   .. py:attribute:: base_event_img_url
+      :type:  sqlalchemy.orm.Mapped[str]
+
+
+   .. py:attribute:: img_url
+      :type:  sqlalchemy.orm.Mapped[str]
+
+
+   .. py:attribute:: first_stored_date
+      :type:  sqlalchemy.orm.Mapped[datetime.date]
+
+
+   .. py:attribute:: first_stored_timestamp
+      :type:  sqlalchemy.orm.Mapped[datetime.datetime]
+
+
+   .. py:attribute:: stored_date
+      :type:  sqlalchemy.orm.Mapped[datetime.date]
+
+
+   .. py:attribute:: stored_timestamp
+      :type:  sqlalchemy.orm.Mapped[datetime.datetime]
+
+
+   .. py:attribute:: apc_version
+      :type:  sqlalchemy.orm.Mapped[str]
+
+
+   .. py:method:: __repr__() -> str
+
+      
+      Return a string representation of a EventsExtended object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+.. py:class:: EventsPosted
+
+   Bases: :py:obj:`Base`
+
+
+   
+   Declarative class for the **events_posted** table.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:attribute:: __tablename__
+      :value: 'events_posted'
+
+
+
+   .. py:attribute:: id_int
+      :type:  sqlalchemy.orm.Mapped[int]
+
+
+   .. py:attribute:: event_id_int
+
+
+   .. py:attribute:: event_id_uuid
+
+
+   .. py:attribute:: url
+      :type:  sqlalchemy.orm.Mapped[str]
+
+
+   .. py:attribute:: date
+      :type:  sqlalchemy.orm.Mapped[datetime.date]
+
+
+   .. py:attribute:: timestamp
+      :type:  sqlalchemy.orm.Mapped[datetime.datetime]
+
+
+   .. py:method:: __repr__() -> str
+
+      
+      Return a string representation of a EventsPosted object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+.. py:class:: Database(database_url: str | None = apc_lb_conf.database, echo: bool | None = True)
+
+   
+   Main class of the database module.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:attribute:: database_url
+      :type:  str
+
+
+   .. py:attribute:: engine
+      :type:  sqlalchemy.Engine
+
+
+   .. py:attribute:: metadata
+      :type:  sqlalchemy.MetaData
+
+
+   .. py:method:: create_database() -> None
+
+      
+      Create the database.
+
+
+
+
+
+      :Returns:
+
+          None
+              ..
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: _update_last_change(session: sqlalchemy.orm.Session) -> None
+      :classmethod:
+
+
+      
+      Update the *extended.last_change* row.
+
+
+      :Parameters:
+
+          **session** : saorm.Session
+              A active session.
+
+
+
+      :Returns:
+
+          None
+              ..
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: _get_event_from_view(view: Events) -> apc_lemmy_bot.event.Event
+      :classmethod:
+
+
+      
+      Create a apc_lemmy_bot.Event from a view/row.
+
+
+      :Parameters:
+
+          **view** : Events
+              The view/row used to create the event.
+
+
+
+      :Returns:
+
+          Event
+              The apc_lemmy_bot.Event object created.
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: _create_view_from_event(event: apc_lemmy_bot.event.Event) -> Events
+      :classmethod:
+
+
+      
+      Create a view/row of a event.
+
+
+      :Parameters:
+
+          **event** : Event
+              An event object.
+
+
+
+      :Returns:
+
+          Events
+              A view/row of the event.
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: _insert_event_view(view: Events) -> None
+
+      
+      Insert a view/row in the database.
+
+
+      :Parameters:
+
+          **view** : Events
+              The row to insert in the database.
+
+
+
+      :Returns:
+
+          None
+              ..
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: _update_event_view(view: Events) -> None
+
+      
+      Update a view/row in the database.
+
+
+      :Parameters:
+
+          **view** : Events
+              The row to update in the database.
+
+
+
+      :Returns:
+
+          None
+              ..
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: get_views_by_month_day(month: int, day: int) -> list[Events] | None
+
+      
+      Get a list of all events in the same day and month.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: get_random_dated_event(views: list[Events], date: datetime.datetime) -> apc_lemmy_bot.event.Event | None
+
+      
+      Get a random event for a date and a list of events.
+
+
+      :Parameters:
+
+          **views** : List[Events]
+              A list of events.
+
+          **date** : datetime.datetime
+              The date requested.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: update_posted_event(id_uuid: apc_lemmy_bot.resilient_uuid.UUID, url: str) -> None
+
+      
+      Update a posted event in the database.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: get_view_by_id(id_uuid: apc_lemmy_bot.resilient_uuid.UUID | uuid.UUID, session: sqlalchemy.orm.Session | None = None) -> Events | None
+
+      
+      Get a the database Event object associated with a id.
+
+
+      :Parameters:
+
+          **id_uuid** : R_UUID | UUID
+              The *UUID* to look for.
+
+          **session** : saorm.Session
+              The SQLAlchemy session object.
+
+
+
+      :Returns:
+
+          Events, None
+              The event view/row and the event object.
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: add_event(event: apc_lemmy_bot.event.Event, silence: bool = True) -> None
+
+      
+      Add a event object to the database.
+
+      If it exists and it's not the same that is stored in the database, it
+      updated it.
+
+      :Parameters:
+
+          **event** : Event
+              The event to be added.
+
+          **silence** : bool, optional
+              Show information in std output. The default is True.
+
+
+
+      :Returns:
+
+          None
+              ..
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+.. py:function:: large_binary_to_bytes(val: sqlalchemy.LargeBinary) -> bytes
+
+   
+   Return a binary from a large binary.
+
+
+   :Parameters:
+
+       **val** : sa.LargeBinary
+           The large binary.
+
+
+
+   :Returns:
+
+       bytes
+           The binary value.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
