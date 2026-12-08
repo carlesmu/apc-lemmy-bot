@@ -216,7 +216,7 @@ def db(
         typer.Option(
             "--lm-community",
             rich_help_panel="Lemmy",
-            help="Lemmy comumunity of the instance where the events be posted",
+            help="Lemmy community of the instance where the events will be posted",
             envvar="APC_LEMMY_COMMUNITY",
         ),
     ] = common.val_lemmy_community,
