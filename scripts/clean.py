@@ -38,6 +38,7 @@ _FILES = (".coverage",)
 # Project directories to scan for __pycache__.
 _PROJECT_DIRS = (
     "apc_lemmy_bot",
+    "examples",
     "tests",
     "scripts",
 )

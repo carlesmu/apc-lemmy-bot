@@ -9,6 +9,29 @@
 # apc-lemmy-bot
 Post supabase database events to a Lemmy instance.
 
+## Automated execution with cron
+
+The `examples/` directory contains standalone execution scripts and
+an example environment configuration:
+
+- `apc-lemmy-bot.sh`: execution from a repository checkout with a
+  virtual environment.
+- `apc-lemmy-bot-installed.sh`: execution using an installed Python
+  package.
+- `apc-lemmy-bot.env.example`: example environment configuration.
+
+The `examples/cron/` directory contains:
+
+- `apc-lemmy-bot-cron.sh`: cron wrapper with system logging.
+- `apc-lemmy-bot.cron`: example crontab configuration.
+
+Choose one execution method, adapt the example paths and configuration,
+and install the corresponding cron entry.
+
+**Note:** Both synchronization operations are attempted independently.
+If the Supabase synchronization fails, the Lemmy synchronization is
+still attempted and may publish outdated local data.
+
 ## License
 GNU Affero General Public License 3.
 
@@ -50,10 +73,18 @@ Please read the following documents before contributing:
 - [pylint](https://pylint.org/):
   [pylint source](https://github.com/pylint-dev/pylint).
 - [ruff](https://docs.astral.sh/ruff/)
-  [ruff source](https://github.com/astral-sh/ruff)
+  [ruff source](https://github.com/astral-sh/ruff).
+- [ShellCheck](https://www.shellcheck.net/):
+  [ShellCheck source](https://github.com/koalaman/shellcheck).
 - taskipy:
   [taskipy source](https://github.com/taskipy/taskipy).
 
+`ShellCheck` must be installed separately in the system to run
+the complete lint task (`poetry run task lint`).
+On Debian/Ubuntu, install it with:
+```
+sudo apt-get install -y shellcheck
+```
 
 ### Initial clone
 Note: depending of the OS, you should use or a `Script` or a `bin` directory.

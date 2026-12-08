@@ -1,0 +1,27 @@
+# apc-lemmy-bot cron configuration
+#
+# Schedule: run every day at 07:05 and 12:05.
+# The schedule uses the cron daemon's timezone.
+#
+# The cron wrapper:
+# - Executes the selected bot script.
+# - Forwards its output to the system logger.
+# - Preserves its exit status so cron can detect failures.
+#
+# Configure the script path in apc-lemmy-bot-cron.sh.
+# Choose ONE execution method there:
+# - apc-lemmy-bot.sh
+# - apc-lemmy-bot-installed.sh
+#
+# View apc-lemmy-bot execution logs:
+#   journalctl -t apc-lemmy-bot
+#   journalctl -t apc-lemmy-bot --since today
+#   journalctl -t apc-lemmy-bot -n 100
+#   journalctl -t apc-lemmy-bot -f
+#
+# IMPORTANT:
+# - Replace the example path with the actual wrapper location.
+# - The TZ variable in the environment file controls the bot's
+#   timezone, not necessarily the cron schedule.
+
+5 7,12 * * * /path/to/apc-lemmy-bot-cron.sh
