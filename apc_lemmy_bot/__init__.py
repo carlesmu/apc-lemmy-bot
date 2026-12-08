@@ -43,10 +43,10 @@ class ApcLemmyBotSupabaseConf:
 class ApcLemmyBotLemmyConf:
     """A data class for Lemmy instances configuration."""
 
-    instance: str = "https://lemmy.world"
-    user: str = "roig"
+    instance: str = "https://lemmy.ml"
+    user: str = ""  # Not initialized
     password: str = ""  # Not initialized
-    community: str = "workingclasscalendar@lemmy.world"
+    community: str = ""  # Not initialized
 
 
 @dataclass
