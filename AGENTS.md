@@ -81,7 +81,9 @@ The disclosure must state:
 - what they produced (e.g. "generated the initial function", "suggested
   the refactor", "wrote the tests");
 - which human reviewed and verified the result.
-
+- When the PR author is also the human reviewer, identify them as
+  `the PR author` instead of repeating their name. Their identity is
+  already available from the PR metadata.
 Trivial autocomplete or mechanical renames do not require disclosure.
 When in doubt, disclose.
 
@@ -92,7 +94,8 @@ When in doubt, disclose.
     Assisted-by: DeepSeek (2026-12)
     - Generated the initial `_truncate_at_word` helper and its tests.
     - Suggested the refactor of `nice_title` into smaller methods.
-    - Human review: the full PR has been reviewed by a human maintainer.
+    - Human review: the PR author has reviewed the full PR and verified
+      the changes.
 
 ### Format B — in the commit (trailer only)
 
@@ -116,6 +119,9 @@ AI-assisted contributions are never merged without review by a human
 maintainer. The reviewer must be able to explain the change in their own
 words. If the contributor cannot explain a piece of the change, it is not
 ready to merge.
+
+When the PR author performs the human review, the PR description
+may refer to them as `the PR author` without repeating their name.
 
 The human who merges the contribution takes full responsibility for it.
 
