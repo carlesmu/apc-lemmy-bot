@@ -24,8 +24,8 @@ sys.path.insert(0, pathlib.Path(PROJECT).as_posix())
 # ----------------------------------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 project = "apc-lemmy-bot"
-project_copyright = "2023-2025, Carles Muñoz Gorriz"
-author = "Carles Muñoz Gorriz"
+project_copyright = "2023-2026, Carles Muñoz Gorriz"
+author = "Carles Muñoz Gorriz <carlesmu@internautas.org>"
 release = "0.8.1"
 
 # ----------------------------------------------------------------------------
