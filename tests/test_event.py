@@ -1,6 +1,8 @@
 #    Copyright (C) 2026 Carles Muñoz Gorriz <carlesmu@internautas.org>
 #
-#    AI-Assisted-by: DeepSeek (2026-12) (https://deepseek.com)
+#    SPDX-License-Identifier: AGPL-3.0-or-later
+#
+#    Assisted-by: DeepSeek (2026-12) (https://deepseek.com)
 #
 #    This program is free software: you can redistribute it and/or modify
 #    it under the terms of the GNU Affero General Public License as
@@ -21,6 +23,7 @@ apc_lemmy_bot event tests.
 """
 
 import datetime
+import logging
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
@@ -162,14 +165,36 @@ def test_get_dated_events_rejects_non_dictionary_row(
         )
 
 
-def test_get_content_no_double_comma_when_link_is_none() -> None:
-    """A ``None`` in ``links`` must not produce a double comma."""
+def test_get_content_no_double_comma_when_link_is_none(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A ``None`` in ``links`` must log a warning and not produce double commas."""
     event = _make_event("Title", "otd")
     event.links = ["https://a.com", None, "https://b.com"]
-    content = event.get_content()
+
+    with caplog.at_level(logging.WARNING, logger="apc_lemmy_bot.event"):
+        content = event.get_content()
+
+    assert len(caplog.records) == 1
+    assert caplog.records[0].levelno == logging.WARNING
+    assert caplog.records[0].message == "Link '1' missed, it's None."
+
     assert ", ," not in content
     assert "[a.com]" in content
     assert "[b.com]" in content
+
+
+def test_get_content_without_missing_links_does_not_log_warning(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Valid links must not produce warnings."""
+    event = _make_event("Title", "otd")
+    event.links = ["https://a.com", "https://b.com"]
+
+    with caplog.at_level(logging.WARNING, logger="apc_lemmy_bot.event"):
+        event.get_content()
+
+    assert not caplog.records
 
 
 def test_get_content_no_double_comma_when_tag_is_not_str() -> None:

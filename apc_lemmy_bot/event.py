@@ -1,6 +1,8 @@
 #    Copyright (C) 2023-2026 Carles Muñoz Gorriz <carlesmu@internautas.org>
 #
-#    AI-Assisted-by: DeepSeek (2026-12) (https://deepseek.com)
+#    SPDX-License-Identifier: AGPL-3.0-or-later
+#
+#    Assisted-by: DeepSeek (2026-12) (https://deepseek.com)
 #
 #    This program is free software: you can redistribute it and/or modify
 #    it under the terms of the GNU Affero General Public License as
@@ -22,6 +24,7 @@ apc_lemmy_bot event module.
 
 import datetime
 import json
+import logging
 import re
 import warnings
 from typing import Any
@@ -33,6 +36,8 @@ from supabase import Client, create_client
 from apc_lemmy_bot import apc_lb_conf
 
 __all__ = ["Event", "get_dated_events"]
+
+logger = logging.getLogger(__name__)
 
 TODAY: datetime.date = datetime.datetime.now(tz=datetime.UTC).date()
 
@@ -382,10 +387,7 @@ class Event:
             ret += "- Learn More: "
             for i, link in enumerate(self.links):
                 if link is None:
-                    warnings.warn(
-                        (f"Link '{i}' missed, it's None."),
-                        stacklevel=2,
-                    )
+                    logger.warning("Link '%s' missed, it's None.", i)
                     continue
                 encoded_link = quote(link, safe=":/?&=#%")
                 ret += f"[{urlsplit(link).netloc!s}]({encoded_link})"
