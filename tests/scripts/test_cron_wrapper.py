@@ -25,6 +25,11 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.skipif(
+    os.name == "nt",
+    reason="The cron wrapper integration tests require a POSIX environment.",
+)
+
 PROJECT_DIR = Path(__file__).resolve().parents[2]
 WRAPPER = PROJECT_DIR / "examples" / "cron" / "apc-lemmy-bot-cron.sh"
 
