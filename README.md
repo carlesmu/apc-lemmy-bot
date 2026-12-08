@@ -80,12 +80,15 @@ Note: depending of the OS, you should use or a `Script` or a `bin` directory.
 ### Development cycle
 1. Create a new branch for the change:
    ```
+   git switch main
+   git pull
    git switch -c <type>/<short-slug>
    ```
    Use a Conventional Commit type as the branch prefix (`feat`, `fix`,
    `docs`, `refactor`, `test`, `chore`, `perf`, `build`, `ci`).
 2. Optimize/modify/test changes. Run the test suite with:
    ```
+   poetry run ruff format
    poetry run task test
    ```
    Add or update tests in `tests/` if your change affects behaviour.
