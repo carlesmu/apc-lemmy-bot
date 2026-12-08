@@ -1,0 +1,448 @@
+apc_lemmy_bot.event
+===================
+
+.. py:module:: apc_lemmy_bot.event
+
+.. autoapi-nested-parse::
+
+   apc_lemmy_bot event module.
+
+   @author: Carles Muñoz Gorriz <carlesmu@internautas.org>
+
+   ..
+       !! processed by numpydoc !!
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.event.Event
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.event.get_dated_events
+
+
+Module Contents
+---------------
+
+.. py:class:: Event(event: dict[Any, Any], base_event_url: str | None = None, base_event_img_url: str | None = None, force_langcode: str | None = None)
+
+   
+   A class to store events.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+   .. py:attribute:: id
+      :type:  str | None
+      :value: None
+
+
+
+   .. py:attribute:: title
+      :type:  str | None
+      :value: None
+
+
+
+   .. py:attribute:: slugTitle
+      :type:  str | None
+      :value: None
+
+
+
+   .. py:attribute:: otd
+      :type:  str | None
+      :value: None
+
+
+
+   .. py:attribute:: description
+      :type:  str | None
+      :value: None
+
+
+
+   .. py:attribute:: imgAltText
+      :type:  str | None
+      :value: None
+
+
+
+   .. py:attribute:: NSFW
+      :type:  bool | None
+      :value: None
+
+
+
+   .. py:attribute:: imgSrc
+      :type:  str | None
+      :value: None
+
+
+
+   .. py:attribute:: date
+      :type:  datetime.date | None
+      :value: None
+
+
+
+   .. py:attribute:: links
+      :type:  list[str | None]
+      :value: []
+
+
+
+   .. py:attribute:: tags
+      :type:  list[str | None]
+      :value: []
+
+
+
+   .. py:attribute:: day
+      :type:  int | None
+      :value: None
+
+
+
+   .. py:attribute:: month
+      :type:  int | None
+      :value: None
+
+
+
+   .. py:attribute:: base_event_url
+      :type:  str
+      :value: None
+
+
+
+   .. py:attribute:: base_event_img_url
+      :type:  str
+      :value: None
+
+
+
+   .. py:method:: json() -> str
+
+      
+      Get a serialization of the event.
+
+
+
+
+
+      :Returns:
+
+          str
+              The serialized str of the event.
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: get_event_url() -> str
+
+      
+      Return the original URL of the event.
+
+
+
+
+
+      :Returns:
+
+          str
+              The URL of the event.
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: get_image_url() -> str | None
+
+      
+      Return the original image URL.
+
+
+
+
+
+      :Returns:
+
+          Optional[str]
+              The original URL of the image, or `None` if there were not image.
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: nice_title(max_length: int | None = None) -> str
+
+      
+      Return a title built from the event's title and short description.
+
+      .. versionchanged:: 0.8.0
+         Truncate at a word boundary, then at a sentence boundary.
+         The ``max_length`` now includes the placeholder (``"..."``).
+         Common abbreviations are not treated as sentence ends.
+
+      .. versionchanged:: 0.7.0
+         It returns the text before the latest dot+space.
+
+      :Parameters:
+
+          **max_length** : int or None, optional
+              The maximum length of the returned string, including the
+              ``"..."`` placeholder. When ``None``, the full title and
+              description are returned without truncation. The default
+              is ``None``.
+
+
+
+      :Returns:
+
+          str
+              A title with at most ``max_length`` characters, or the full
+              title and description when ``max_length`` is ``None``.
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: nice_description() -> str
+
+      
+      Improved description to be added in a Lemmy post.
+
+
+
+
+
+      :Returns:
+
+          str
+              The description to be posted.
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: get_content() -> str
+
+      
+      Return a formatted message content of the event.
+
+      It contains markdown formatted text.
+
+
+
+
+      :Returns:
+
+          str
+              The event content.
+
+          .. versionchanged:: 5.5.1
+              Remove spaces from tags and their search link.
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: __eq__(other: object) -> bool
+
+      
+      Compare two Event objects.
+
+
+      :Parameters:
+
+          **other** : object
+              The other object to compare with.
+
+
+
+      :Returns:
+
+          bool
+              ``True`` if both events share the same content, ``False``
+              otherwise. Returns ``NotImplemented`` if ``other`` is not
+              an ``Event``.
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: __hash__() -> int
+
+      
+      Return a hash of the object.
+
+
+
+
+
+      :Returns:
+
+          int
+              The hashed integer of the representation of the object __dict__.
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+.. py:function:: get_dated_events(date: datetime.date = TODAY, url: str | None = apc_lb_conf.supabase.url, key: str | None = apc_lb_conf.supabase.key, base_event_url: str | None = apc_lb_conf.supabase.base_event_url, base_event_img_url: str | None = apc_lb_conf.supabase.base_event_img_url, force_langcode: str | None = None) -> list[Event]
+
+   
+   Get the dated events of a day from a Supabase database.
+
+
+   :Parameters:
+
+       **date** : datetime.date, optional
+           The date to look for events. The default is the current UTC
+           date.
+
+       **url** : str or None, optional
+           The URL of the Supabase database. The default is
+           ``apc_lb_conf.supabase.url``.
+
+       **key** : str or None, optional
+           The access key to the Supabase database. The default is
+           ``apc_lb_conf.supabase.key``.
+
+       **base_event_url** : str or None, optional
+           The base URL where the event can be shown. The default is
+           ``apc_lb_conf.supabase.base_event_url``.
+
+       **base_event_img_url** : str or None, optional
+           The base URL where the event image can be shown. The default is
+           ``apc_lb_conf.supabase.base_event_img_url``.
+
+       **force_langcode** : str or None, optional
+           The ISO 639-2 language code of the event. The default is
+           ``None``.
+
+
+
+   :Returns:
+
+       list of Event
+           A list of events.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+

@@ -1,0 +1,951 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>apc_lemmy_bot.database &mdash; apc-lemmy-bot 0.8.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=ec16d22d"></script>
+      <script src="../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            apc-lemmy-bot
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">How to:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../usage.html">Command line</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../readme.html">README</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../license.html">LICENSE</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">CHANGELOG</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Generated docs:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../autoapi/index.html">API Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">apc-lemmy-bot</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+          <li class="breadcrumb-item"><a href="../apc_lemmy_bot.html">apc_lemmy_bot</a></li>
+      <li class="breadcrumb-item active">apc_lemmy_bot.database</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for apc_lemmy_bot.database</h1><div class="highlight"><pre>
+<span></span><span class="c1">#    Copyright (C) 2023-2025 Carles Muñoz Gorriz &lt;carlesmu@internautas.org&gt;</span>
+<span class="c1">#</span>
+<span class="c1">#    This program is free software: you can redistribute it and/or modify</span>
+<span class="c1">#    it under the terms of the GNU Affero General Public License as</span>
+<span class="c1">#    published by the Free Software Foundation, either version 3 of the</span>
+<span class="c1">#    License, or (at your option) any later version.</span>
+<span class="c1">#</span>
+<span class="c1">#    This program is distributed in the hope that it will be useful,</span>
+<span class="c1">#    but WITHOUT ANY WARRANTY; without even the implied warranty of</span>
+<span class="c1">#    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span>
+<span class="c1">#    GNU General Public License for more details.</span>
+<span class="c1">#</span>
+<span class="c1">#    You should have received a copy of the GNU General Public License</span>
+<span class="c1">#    along with this program.  If not, see &lt;http://www.gnu.org/licenses/&gt;.</span>
+<span class="sd">"""apc_lemmy_bot database module."""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">cast</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">uuid</span><span class="w"> </span><span class="kn">import</span> <span class="n">UUID</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">sqlalchemy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sa</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sqlalchemy.orm</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">saorm</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sqlalchemy_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">database_exists</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">apc_lemmy_bot</span><span class="w"> </span><span class="kn">import</span> <span class="n">__version__</span><span class="p">,</span> <span class="n">apc_lb_conf</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apc_lemmy_bot.event</span><span class="w"> </span><span class="kn">import</span> <span class="n">Event</span>
+
+<span class="c1"># Changing to the new UUID, returns this error (we maintain the uuid import for</span>
+<span class="c1"># the SQLAlchemy definitions):</span>
+<span class="c1"># &gt; sqlalchemy.orm.exc.MappedAnnotationError: Could not locate SQLAlchemy Core</span>
+<span class="c1"># &gt; type for Python type &lt;class 'apc_lemmy_bot.resilient_uuid.UUID'&gt; inside the</span>
+<span class="c1"># &gt; 'id_uuid' attribute Mapped annotation</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apc_lemmy_bot.resilient_uuid</span><span class="w"> </span><span class="kn">import</span> <span class="n">UUID</span> <span class="k">as</span> <span class="n">R_UUID</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"Base"</span><span class="p">,</span>
+    <span class="s2">"Database"</span><span class="p">,</span>
+    <span class="s2">"DatabaseError"</span><span class="p">,</span>
+    <span class="s2">"Events"</span><span class="p">,</span>
+    <span class="s2">"EventsExtended"</span><span class="p">,</span>
+    <span class="s2">"EventsPosted"</span><span class="p">,</span>
+    <span class="s2">"Images"</span><span class="p">,</span>
+    <span class="s2">"Info"</span><span class="p">,</span>
+    <span class="s2">"Links"</span><span class="p">,</span>
+    <span class="s2">"Tags"</span><span class="p">,</span>
+    <span class="s2">"large_binary_to_bytes"</span><span class="p">,</span>
+<span class="p">]</span>
+
+
+<div class="viewcode-block" id="DatabaseError">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/database/index.html#apc_lemmy_bot.database.DatabaseError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">DatabaseError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Exception raised for errors connecting to the database."""</span></div>
+
+
+
+<span class="c1"># pylint: disable=R0903  # Too few public methods</span>
+<div class="viewcode-block" id="Base">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/database/index.html#apc_lemmy_bot.database.Base">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Base</span><span class="p">(</span><span class="n">saorm</span><span class="o">.</span><span class="n">DeclarativeBase</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Declarative base class for the database tables."""</span></div>
+
+
+
+<div class="viewcode-block" id="Info">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/database/index.html#apc_lemmy_bot.database.Info">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Info</span><span class="p">(</span><span class="n">Base</span><span class="p">):</span>  <span class="c1"># pylint: disable=R0903  # Too few public methods</span>
+<span class="w">    </span><span class="sd">"""Declarative class for the **info** table."""</span>
+
+    <span class="n">__tablename__</span> <span class="o">=</span> <span class="s2">"info"</span>
+
+    <span class="n">id_int</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">primary_key</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">key</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span>
+        <span class="n">sa</span><span class="o">.</span><span class="n">String</span><span class="p">(</span><span class="mi">30</span><span class="p">),</span>
+        <span class="n">index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">unique</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">nullable</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">value</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">sa</span><span class="o">.</span><span class="n">String</span><span class="p">(</span><span class="mi">200</span><span class="p">))</span>
+
+<div class="viewcode-block" id="Info.__repr__">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/database/index.html#apc_lemmy_bot.database.Info.__repr__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return a string representation of a Info object."""</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"&lt;Info&gt;(id_int=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">id_int</span><span class="si">!r}</span><span class="s2">, key=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">key</span><span class="si">!r}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"value=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">value</span><span class="si">!r}</span><span class="s2">"</span>
+        <span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="Events">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/database/index.html#apc_lemmy_bot.database.Events">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Events</span><span class="p">(</span><span class="n">Base</span><span class="p">):</span>  <span class="c1"># pylint: disable=R0903  # Too few public methods</span>
+<span class="w">    </span><span class="sd">"""Declarative class for the **events** table."""</span>
+
+    <span class="n">__tablename__</span> <span class="o">=</span> <span class="s2">"events"</span>
+
+    <span class="n">id_int</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">primary_key</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">id_uuid</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="n">UUID</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span>
+        <span class="n">index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">unique</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">nullable</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">slugTitle</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span>
+        <span class="n">index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">nullable</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">date</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="n">datetime</span><span class="o">.</span><span class="n">date</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">month</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">sa</span><span class="o">.</span><span class="n">SmallInteger</span><span class="p">)</span>
+    <span class="n">day</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">sa</span><span class="o">.</span><span class="n">SmallInteger</span><span class="p">)</span>
+    <span class="n">langcode</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">sa</span><span class="o">.</span><span class="n">String</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+    <span class="n">title</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+    <span class="n">otd</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+    <span class="n">description</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+    <span class="n">NSFW</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span>
+
+    <span class="c1"># Add composed index:</span>
+    <span class="n">__table_args__</span> <span class="o">=</span> <span class="p">(</span><span class="n">sa</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="s2">"monthDay"</span><span class="p">,</span> <span class="s2">"month"</span><span class="p">,</span> <span class="s2">"day"</span><span class="p">),)</span>
+
+    <span class="n">images</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="s2">"Images"</span><span class="p">]]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">relationship</span><span class="p">(</span>
+        <span class="n">primaryjoin</span><span class="o">=</span><span class="s2">"and_(Events.id_int==Images.event_id_int,"</span>
+        <span class="s2">"Events.id_uuid==Images.event_id_uuid)"</span><span class="p">,</span>
+        <span class="n">backref</span><span class="o">=</span><span class="s2">"event"</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">links</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="s2">"Links"</span><span class="p">]]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">relationship</span><span class="p">(</span>
+        <span class="n">primaryjoin</span><span class="o">=</span><span class="s2">"and_(Events.id_int==Links.event_id_int,"</span>
+        <span class="s2">"Events.id_uuid==Links.event_id_uuid)"</span><span class="p">,</span>
+        <span class="n">backref</span><span class="o">=</span><span class="s2">"event"</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">tags</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="s2">"Tags"</span><span class="p">]]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">relationship</span><span class="p">(</span>
+        <span class="n">primaryjoin</span><span class="o">=</span><span class="s2">"and_(Events.id_int==Tags.event_id_int,"</span>
+        <span class="s2">"Events.id_uuid==Tags.event_id_uuid)"</span><span class="p">,</span>
+        <span class="n">backref</span><span class="o">=</span><span class="s2">"event"</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">extended</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="s2">"EventsExtended"</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">relationship</span><span class="p">(</span>
+        <span class="n">primaryjoin</span><span class="o">=</span><span class="s2">"and_(Events.id_int==EventsExtended.event_id_int,"</span>
+        <span class="s2">"Events.id_uuid==EventsExtended.event_id_uuid)"</span><span class="p">,</span>
+        <span class="n">backref</span><span class="o">=</span><span class="s2">"event"</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">posted</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="s2">"EventsPosted"</span><span class="p">]]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">relationship</span><span class="p">(</span>
+        <span class="n">primaryjoin</span><span class="o">=</span><span class="s2">"and_(Events.id_int==EventsPosted.event_id_int,"</span>
+        <span class="s2">"Events.id_uuid==EventsPosted.event_id_uuid)"</span><span class="p">,</span>
+        <span class="n">backref</span><span class="o">=</span><span class="s2">"event"</span><span class="p">,</span>
+    <span class="p">)</span>
+
+<div class="viewcode-block" id="Events.__repr__">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/database/index.html#apc_lemmy_bot.database.Events.__repr__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return a string representation of a Events object."""</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"&lt;Events&gt;(id_uuid=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">id_uuid</span><span class="si">!r}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"slugTitle=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">slugTitle</span><span class="si">!r}</span><span class="s2"> ...)"</span>
+        <span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="Images">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/database/index.html#apc_lemmy_bot.database.Images">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Images</span><span class="p">(</span><span class="n">Base</span><span class="p">):</span>  <span class="c1"># pylint: disable=R0903  # Too few public methods</span>
+<span class="w">    </span><span class="sd">"""Declarative class for the **images** table."""</span>
+
+    <span class="n">__tablename__</span> <span class="o">=</span> <span class="s2">"images"</span>
+
+    <span class="n">id_int</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">primary_key</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">event_id_int</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">sa</span><span class="o">.</span><span class="n">ForeignKey</span><span class="p">(</span><span class="s2">"events.id_int"</span><span class="p">))</span>
+    <span class="n">event_id_uuid</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">sa</span><span class="o">.</span><span class="n">ForeignKey</span><span class="p">(</span><span class="s2">"events.id_uuid"</span><span class="p">))</span>
+    <span class="n">img</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="n">sa</span><span class="o">.</span><span class="n">LargeBinary</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span>
+        <span class="n">sa</span><span class="o">.</span><span class="n">LargeBinary</span><span class="p">,</span>
+        <span class="n">nullable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">imgSrc</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">nullable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">imgAltText</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">nullable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<div class="viewcode-block" id="Images.__repr__">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/database/index.html#apc_lemmy_bot.database.Images.__repr__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return a string representation of a Image object."""</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"&lt;Images&gt;("</span>
+            <span class="sa">f</span><span class="s2">"event_id_uuid=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">event_id_uuid</span><span class="si">!r}</span><span class="s2">, img=</span><span class="si">{</span><span class="nb">bool</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">img</span><span class="p">)</span><span class="si">!r}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"imgSrc=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">imgSrc</span><span class="si">!r}</span><span class="s2">, imgAltText=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">imgAltText</span><span class="si">!r}</span><span class="s2">)"</span>
+        <span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="Links">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/database/index.html#apc_lemmy_bot.database.Links">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Links</span><span class="p">(</span><span class="n">Base</span><span class="p">):</span>  <span class="c1"># pylint: disable=R0903  # Too few public methods</span>
+<span class="w">    </span><span class="sd">"""Declarative class for the **links** table."""</span>
+
+    <span class="n">__tablename__</span> <span class="o">=</span> <span class="s2">"links"</span>
+
+    <span class="n">id_int</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">primary_key</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">event_id_int</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">sa</span><span class="o">.</span><span class="n">ForeignKey</span><span class="p">(</span><span class="s2">"events.id_int"</span><span class="p">))</span>
+    <span class="n">event_id_uuid</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">sa</span><span class="o">.</span><span class="n">ForeignKey</span><span class="p">(</span><span class="s2">"events.id_uuid"</span><span class="p">))</span>
+    <span class="n">link</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+
+<div class="viewcode-block" id="Links.__repr__">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/database/index.html#apc_lemmy_bot.database.Links.__repr__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return a string representation of a Links object."""</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"&lt;Links&gt;(event_id_uuid=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">event_id_uuid</span><span class="si">!r}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"link=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">link</span><span class="si">!r}</span><span class="s2">)"</span>
+        <span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="Tags">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/database/index.html#apc_lemmy_bot.database.Tags">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Tags</span><span class="p">(</span><span class="n">Base</span><span class="p">):</span>  <span class="c1"># pylint: disable=R0903  # Too few public methods</span>
+<span class="w">    </span><span class="sd">"""Declarative class for the **tags** table."""</span>
+
+    <span class="n">__tablename__</span> <span class="o">=</span> <span class="s2">"tags"</span>
+
+    <span class="n">id_int</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">primary_key</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">event_id_int</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">sa</span><span class="o">.</span><span class="n">ForeignKey</span><span class="p">(</span><span class="s2">"events.id_int"</span><span class="p">))</span>
+    <span class="n">event_id_uuid</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">sa</span><span class="o">.</span><span class="n">ForeignKey</span><span class="p">(</span><span class="s2">"events.id_uuid"</span><span class="p">))</span>
+    <span class="n">tag</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+
+<div class="viewcode-block" id="Tags.__repr__">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/database/index.html#apc_lemmy_bot.database.Tags.__repr__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return a string representation of a Tags object."""</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"&lt;Tags&gt;(event_id_uuid=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">event_id_uuid</span><span class="si">!r}</span><span class="s2">, tag=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">tag</span><span class="si">!r}</span><span class="s2">"</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="EventsExtended">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/database/index.html#apc_lemmy_bot.database.EventsExtended">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">EventsExtended</span><span class="p">(</span><span class="n">Base</span><span class="p">):</span>  <span class="c1"># pylint: disable=R0903  # Too few public methods</span>
+<span class="w">    </span><span class="sd">"""Declarative class for the **events_extended** table."""</span>
+
+    <span class="n">__tablename__</span> <span class="o">=</span> <span class="s2">"events_extended"</span>
+
+    <span class="n">id_int</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">primary_key</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="c1"># We use unique = try in the foreigners keys to force a 1 to 1 relation</span>
+    <span class="n">event_id_int</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span>
+        <span class="n">sa</span><span class="o">.</span><span class="n">ForeignKey</span><span class="p">(</span><span class="s2">"events.id_int"</span><span class="p">),</span>
+        <span class="n">unique</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">event_id_uuid</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span>
+        <span class="n">sa</span><span class="o">.</span><span class="n">ForeignKey</span><span class="p">(</span><span class="s2">"events.id_uuid"</span><span class="p">),</span>
+        <span class="n">unique</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">base_event_url</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">nullable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">event_url</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">nullable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">base_event_img_url</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">nullable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">img_url</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">nullable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">first_stored_date</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="n">datetime</span><span class="o">.</span><span class="n">date</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span>
+        <span class="n">nullable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">first_stored_timestamp</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">nullable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">stored_date</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="n">datetime</span><span class="o">.</span><span class="n">date</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span>
+        <span class="n">nullable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">stored_timestamp</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span>
+        <span class="n">nullable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">apc_version</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+
+<div class="viewcode-block" id="EventsExtended.__repr__">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/database/index.html#apc_lemmy_bot.database.EventsExtended.__repr__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return a string representation of a EventsExtended object."""</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"&lt;EventsExtended&gt;("</span>
+            <span class="sa">f</span><span class="s2">"event_id_uuid=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">event_id_uuid</span><span class="si">!r}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"apc_version=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">apc_version</span><span class="si">!r}</span><span class="s2">, event_url=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">event_url</span><span class="si">!r}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"img_url=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">img_url</span><span class="si">!r}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"first_stored_timestamp=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">first_stored_timestamp</span><span class="si">!r}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"stored_timestamp=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">stored_timestamp</span><span class="si">!r}</span><span class="s2">)"</span>
+        <span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="EventsPosted">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/database/index.html#apc_lemmy_bot.database.EventsPosted">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">EventsPosted</span><span class="p">(</span><span class="n">Base</span><span class="p">):</span>  <span class="c1"># pylint: disable=R0903  # Too few public methods</span>
+<span class="w">    </span><span class="sd">"""Declarative class for the **events_posted** table."""</span>
+
+    <span class="n">__tablename__</span> <span class="o">=</span> <span class="s2">"events_posted"</span>
+
+    <span class="n">id_int</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">primary_key</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="n">event_id_int</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">sa</span><span class="o">.</span><span class="n">ForeignKey</span><span class="p">(</span><span class="s2">"events.id_int"</span><span class="p">))</span>
+    <span class="n">event_id_uuid</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">sa</span><span class="o">.</span><span class="n">ForeignKey</span><span class="p">(</span><span class="s2">"events.id_uuid"</span><span class="p">))</span>
+
+    <span class="n">url</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">nullable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">unique</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">date</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="n">datetime</span><span class="o">.</span><span class="n">date</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span><span class="n">nullable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">timestamp</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Mapped</span><span class="p">[</span><span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="p">]</span> <span class="o">=</span> <span class="n">saorm</span><span class="o">.</span><span class="n">mapped_column</span><span class="p">(</span>
+        <span class="n">nullable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+
+<div class="viewcode-block" id="EventsPosted.__repr__">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/database/index.html#apc_lemmy_bot.database.EventsPosted.__repr__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return a string representation of a EventsPosted object."""</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"&lt;EventsPosted&gt;("</span>
+            <span class="sa">f</span><span class="s2">"event_id_uuid=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">event_id_uuid</span><span class="si">!r}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"url=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">url</span><span class="si">!r}</span><span class="s2">, date=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">date</span><span class="si">!r}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"timestamp=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">timestamp</span><span class="si">!r}</span><span class="s2">)"</span>
+        <span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="Database">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/database/index.html#apc_lemmy_bot.database.Database">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Database</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Main class of the database module."""</span>
+
+    <span class="n">database_url</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">engine</span><span class="p">:</span> <span class="n">sa</span><span class="o">.</span><span class="n">Engine</span>
+    <span class="n">metadata</span><span class="p">:</span> <span class="n">sa</span><span class="o">.</span><span class="n">MetaData</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">database_url</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">database</span><span class="p">,</span>
+        <span class="n">echo</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Initialize a Database object.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        database_url : str or None, optional</span>
+<span class="sd">            The database URL. The default is ``apc_lb_conf.database``.</span>
+<span class="sd">        echo : bool or None, optional</span>
+<span class="sd">            Whether SQLAlchemy should log all SQL statements. The</span>
+<span class="sd">            default is ``True``.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">database_url</span><span class="p">:</span>
+            <span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">database</span> <span class="o">=</span> <span class="n">database_url</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">database_url</span> <span class="o">=</span> <span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">database</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">engine</span> <span class="o">=</span> <span class="n">sa</span><span class="o">.</span><span class="n">create_engine</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">database_url</span><span class="p">,</span> <span class="n">echo</span><span class="o">=</span><span class="n">echo</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span> <span class="o">=</span> <span class="n">Base</span><span class="o">.</span><span class="n">metadata</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">database_exists</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">database_url</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">create_database</span><span class="p">()</span>
+
+<div class="viewcode-block" id="Database.create_database">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/database/index.html#apc_lemmy_bot.database.Database.create_database">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">create_database</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Create the database."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">create_all</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">engine</span><span class="p">)</span>
+        <span class="k">with</span> <span class="n">saorm</span><span class="o">.</span><span class="n">sessionmaker</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">engine</span><span class="p">)()</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">(</span>
+                <span class="p">(</span><span class="s2">"apl_lemmy_bot_version"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">__version__</span><span class="si">}</span><span class="s2">"</span><span class="p">),</span>
+                <span class="p">(</span><span class="s2">"creation_date"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">tz</span><span class="o">=</span><span class="n">datetime</span><span class="o">.</span><span class="n">UTC</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">),</span>
+                <span class="p">(</span><span class="s2">"last_change"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">tz</span><span class="o">=</span><span class="n">datetime</span><span class="o">.</span><span class="n">UTC</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">),</span>
+            <span class="p">):</span>
+                <span class="n">info</span><span class="p">:</span> <span class="n">Info</span> <span class="o">=</span> <span class="n">Info</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="n">value</span><span class="p">)</span>
+                <span class="n">session</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">info</span><span class="p">)</span>
+            <span class="n">session</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span></div>
+
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_update_last_change</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Session</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Update the ``last_change`` row in the ``info`` table.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        session : sqlalchemy.orm.Session</span>
+<span class="sd">            An active session.</span>
+<span class="sd">        """</span>
+        <span class="n">last_change</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+            <span class="n">sa</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">Info</span><span class="p">)</span><span class="o">.</span><span class="n">filter_by</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="s2">"last_change"</span><span class="p">),</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">scalar_one</span><span class="p">()</span>
+        <span class="n">last_change</span><span class="o">.</span><span class="n">value</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">tz</span><span class="o">=</span><span class="n">datetime</span><span class="o">.</span><span class="n">UTC</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_event_from_view</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">view</span><span class="p">:</span> <span class="n">Events</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Event</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Create a apc_lemmy_bot.Event from a view/row.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        view : Events</span>
+<span class="sd">            The view/row used to create the event.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Event</span>
+<span class="sd">            The apc_lemmy_bot.Event object created.</span>
+
+<span class="sd">        """</span>
+        <span class="n">img_src</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">img_alt_txt</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="k">if</span> <span class="n">view</span><span class="o">.</span><span class="n">images</span><span class="p">:</span>
+            <span class="n">img_src</span> <span class="o">=</span> <span class="n">view</span><span class="o">.</span><span class="n">images</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">imgSrc</span> <span class="k">if</span> <span class="n">view</span><span class="o">.</span><span class="n">images</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">else</span> <span class="kc">None</span>
+            <span class="n">img_alt_txt</span> <span class="o">=</span> <span class="n">view</span><span class="o">.</span><span class="n">images</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">imgAltText</span> <span class="k">if</span> <span class="n">view</span><span class="o">.</span><span class="n">images</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">else</span> <span class="kc">None</span>
+
+        <span class="k">return</span> <span class="n">Event</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"id"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">view</span><span class="o">.</span><span class="n">id_uuid</span><span class="p">),</span>
+                <span class="s2">"title"</span><span class="p">:</span> <span class="n">view</span><span class="o">.</span><span class="n">title</span><span class="p">,</span>
+                <span class="s2">"slugTitle"</span><span class="p">:</span> <span class="n">view</span><span class="o">.</span><span class="n">slugTitle</span><span class="p">,</span>
+                <span class="s2">"otd"</span><span class="p">:</span> <span class="n">view</span><span class="o">.</span><span class="n">otd</span><span class="p">,</span>
+                <span class="s2">"description"</span><span class="p">:</span> <span class="n">view</span><span class="o">.</span><span class="n">description</span><span class="p">,</span>
+                <span class="s2">"imgSrc"</span><span class="p">:</span> <span class="n">img_src</span><span class="p">,</span>
+                <span class="s2">"imgAltText"</span><span class="p">:</span> <span class="n">img_alt_txt</span><span class="p">,</span>
+                <span class="s2">"NSFW"</span><span class="p">:</span> <span class="n">view</span><span class="o">.</span><span class="n">NSFW</span><span class="p">,</span>
+                <span class="s2">"date"</span><span class="p">:</span> <span class="n">view</span><span class="o">.</span><span class="n">date</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">),</span>
+                <span class="s2">"links"</span><span class="p">:</span> <span class="p">[</span><span class="n">x</span><span class="o">.</span><span class="n">link</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">view</span><span class="o">.</span><span class="n">links</span><span class="p">],</span>
+                <span class="s2">"tags"</span><span class="p">:</span> <span class="p">[</span><span class="n">x</span><span class="o">.</span><span class="n">tag</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">view</span><span class="o">.</span><span class="n">tags</span><span class="p">],</span>
+                <span class="s2">"day"</span><span class="p">:</span> <span class="n">view</span><span class="o">.</span><span class="n">day</span><span class="p">,</span>
+                <span class="s2">"month"</span><span class="p">:</span> <span class="n">view</span><span class="o">.</span><span class="n">month</span><span class="p">,</span>
+                <span class="s2">"langcode"</span><span class="p">:</span> <span class="n">view</span><span class="o">.</span><span class="n">langcode</span><span class="p">,</span>
+            <span class="p">},</span>
+            <span class="n">base_event_url</span><span class="o">=</span><span class="n">view</span><span class="o">.</span><span class="n">extended</span><span class="o">.</span><span class="n">base_event_url</span><span class="p">,</span>
+            <span class="n">base_event_img_url</span><span class="o">=</span><span class="n">view</span><span class="o">.</span><span class="n">extended</span><span class="o">.</span><span class="n">base_event_img_url</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_read_image</span><span class="p">(</span><span class="n">req</span><span class="p">:</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">Request</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Read the image bytes from a URL request.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        req : urllib.request.Request</span>
+<span class="sd">            The request to open.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        bytes</span>
+<span class="sd">            The response body.</span>
+<span class="sd">        """</span>
+        <span class="k">with</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="k">as</span> <span class="n">response</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="s2">"bytes"</span><span class="p">,</span> <span class="n">response</span><span class="o">.</span><span class="n">read</span><span class="p">())</span>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_create_view_from_event</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">event</span><span class="p">:</span> <span class="n">Event</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Events</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Create a view/row of a event.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        event : Event</span>
+<span class="sd">            An event object.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Events</span>
+<span class="sd">            A view/row of the event.</span>
+
+<span class="sd">        """</span>
+        <span class="n">view</span> <span class="o">=</span> <span class="n">Events</span><span class="p">(</span>
+            <span class="n">id_uuid</span><span class="o">=</span><span class="n">R_UUID</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">id</span><span class="p">),</span>
+            <span class="n">title</span><span class="o">=</span><span class="n">event</span><span class="o">.</span><span class="n">title</span><span class="p">,</span>
+            <span class="n">slugTitle</span><span class="o">=</span><span class="n">event</span><span class="o">.</span><span class="n">slugTitle</span><span class="p">,</span>
+            <span class="n">otd</span><span class="o">=</span><span class="n">event</span><span class="o">.</span><span class="n">otd</span><span class="p">,</span>
+            <span class="n">description</span><span class="o">=</span><span class="n">event</span><span class="o">.</span><span class="n">description</span><span class="p">,</span>
+            <span class="n">NSFW</span><span class="o">=</span><span class="n">event</span><span class="o">.</span><span class="n">NSFW</span><span class="p">,</span>
+            <span class="n">date</span><span class="o">=</span><span class="n">event</span><span class="o">.</span><span class="n">date</span><span class="p">,</span>
+            <span class="n">month</span><span class="o">=</span><span class="n">event</span><span class="o">.</span><span class="n">month</span><span class="p">,</span>
+            <span class="n">day</span><span class="o">=</span><span class="n">event</span><span class="o">.</span><span class="n">day</span><span class="p">,</span>
+            <span class="n">langcode</span><span class="o">=</span><span class="n">event</span><span class="o">.</span><span class="n">langcode</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="n">img_url_</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">event</span><span class="o">.</span><span class="n">get_image_url</span><span class="p">()</span>
+        <span class="n">img_url</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">img_url_</span> <span class="k">if</span> <span class="n">img_url_</span> <span class="k">else</span> <span class="s2">""</span>
+
+        <span class="n">view</span><span class="o">.</span><span class="n">extended</span> <span class="o">=</span> <span class="n">EventsExtended</span><span class="p">(</span>
+            <span class="n">apc_version</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">__version__</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="n">base_event_url</span><span class="o">=</span><span class="n">event</span><span class="o">.</span><span class="n">base_event_url</span><span class="p">,</span>
+            <span class="n">event_url</span><span class="o">=</span><span class="n">event</span><span class="o">.</span><span class="n">get_event_url</span><span class="p">(),</span>
+            <span class="n">base_event_img_url</span><span class="o">=</span><span class="n">event</span><span class="o">.</span><span class="n">base_event_img_url</span><span class="p">,</span>
+            <span class="n">img_url</span><span class="o">=</span><span class="n">img_url</span><span class="p">,</span>
+            <span class="n">first_stored_date</span><span class="o">=</span><span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">tz</span><span class="o">=</span><span class="n">datetime</span><span class="o">.</span><span class="n">UTC</span><span class="p">)</span><span class="o">.</span><span class="n">date</span><span class="p">(),</span>
+            <span class="n">first_stored_timestamp</span><span class="o">=</span><span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">tz</span><span class="o">=</span><span class="n">datetime</span><span class="o">.</span><span class="n">UTC</span><span class="p">),</span>
+            <span class="n">stored_date</span><span class="o">=</span><span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">tz</span><span class="o">=</span><span class="n">datetime</span><span class="o">.</span><span class="n">UTC</span><span class="p">)</span><span class="o">.</span><span class="n">date</span><span class="p">(),</span>
+            <span class="n">stored_timestamp</span><span class="o">=</span><span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">tz</span><span class="o">=</span><span class="n">datetime</span><span class="o">.</span><span class="n">UTC</span><span class="p">),</span>
+        <span class="p">)</span>
+
+        <span class="n">_img</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">imgSrc</span><span class="p">:</span>
+            <span class="n">req</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">Request</span><span class="p">(</span>
+                <span class="n">img_url</span><span class="p">,</span>
+                <span class="n">data</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                <span class="n">headers</span><span class="o">=</span><span class="p">{</span>
+                    <span class="s2">"User-Agent"</span><span class="p">:</span> <span class="p">(</span>
+                        <span class="s2">"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_9_3) "</span>
+                        <span class="s2">"AppleWebKit/537.36 (KHTML, like Gecko) "</span>
+                        <span class="s2">"Chrome/35.0.1916.47 "</span>
+                        <span class="s2">"Safari/537.36"</span>
+                    <span class="p">),</span>
+                <span class="p">},</span>
+            <span class="p">)</span>
+
+            <span class="c1"># Some times we get this error:</span>
+            <span class="c1"># urllib.error.URLError: &lt;urlopen error</span>
+            <span class="c1"># [SSL:CERTIFICATE_VERIFY_FAILED]</span>
+            <span class="c1"># certificate verify failed: unable to get local issuer certificate</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">_img</span> <span class="o">=</span> <span class="n">Database</span><span class="o">.</span><span class="n">_read_image</span><span class="p">(</span><span class="n">req</span><span class="p">)</span>
+            <span class="k">except</span> <span class="n">urllib</span><span class="o">.</span><span class="n">error</span><span class="o">.</span><span class="n">URLError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Warning: Error </span><span class="si">{</span><span class="n">err</span><span class="si">}</span><span class="s2">. We try again ..."</span><span class="p">)</span>
+                <span class="k">with</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="k">as</span> <span class="n">response</span><span class="p">:</span>
+                    <span class="n">_img</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">imgAltText</span> <span class="ow">or</span> <span class="n">_img</span><span class="p">:</span>
+            <span class="n">view</span><span class="o">.</span><span class="n">images</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="n">Images</span><span class="p">(</span>
+                    <span class="n">img</span><span class="o">=</span><span class="n">_img</span><span class="p">,</span>
+                    <span class="n">imgSrc</span><span class="o">=</span><span class="n">event</span><span class="o">.</span><span class="n">imgSrc</span><span class="p">,</span>
+                    <span class="n">imgAltText</span><span class="o">=</span><span class="n">event</span><span class="o">.</span><span class="n">imgAltText</span><span class="p">,</span>
+                <span class="p">),</span>
+            <span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">_link</span> <span class="ow">in</span> <span class="n">event</span><span class="o">.</span><span class="n">links</span><span class="p">:</span>
+            <span class="n">view</span><span class="o">.</span><span class="n">links</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Links</span><span class="p">(</span><span class="n">link</span><span class="o">=</span><span class="n">_link</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">_tag</span> <span class="ow">in</span> <span class="n">event</span><span class="o">.</span><span class="n">tags</span><span class="p">:</span>
+            <span class="n">view</span><span class="o">.</span><span class="n">tags</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Tags</span><span class="p">(</span><span class="n">tag</span><span class="o">=</span><span class="n">_tag</span><span class="p">))</span>
+
+        <span class="k">return</span> <span class="n">view</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_insert_event_view</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">view</span><span class="p">:</span> <span class="n">Events</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Insert a view/row in the database.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        view : Events</span>
+<span class="sd">            The row to insert in the database.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        None</span>
+
+<span class="sd">        """</span>
+        <span class="k">with</span> <span class="n">saorm</span><span class="o">.</span><span class="n">sessionmaker</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">engine</span><span class="p">)()</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+            <span class="n">session</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">view</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_update_last_change</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
+            <span class="n">session</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_update_event_view</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">view</span><span class="p">:</span> <span class="n">Events</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Update a view/row in the database.</span>
+
+<span class="sd">        The ``first_stored_date`` and ``first_stored_timestamp`` are</span>
+<span class="sd">        preserved from the existing row. Everything else is replaced by</span>
+<span class="sd">        the values of ``view``.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        view : Events</span>
+<span class="sd">            The row to update in the database.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        DatabaseError</span>
+<span class="sd">            If the row does not exist in the database.</span>
+<span class="sd">        """</span>
+        <span class="k">with</span> <span class="n">saorm</span><span class="o">.</span><span class="n">sessionmaker</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">engine</span><span class="p">)()</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+            <span class="n">view_from_database</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_view_by_id</span><span class="p">(</span><span class="n">view</span><span class="o">.</span><span class="n">id_uuid</span><span class="p">,</span> <span class="n">session</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">view_from_database</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"View/row not found for </span><span class="si">{</span><span class="n">view</span><span class="o">.</span><span class="n">id_uuid</span><span class="si">}</span><span class="s2">"</span>
+                <span class="k">raise</span> <span class="n">DatabaseError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+            <span class="c1"># Preserve the primary key so merge does an UPDATE, not an INSERT.</span>
+            <span class="n">view</span><span class="o">.</span><span class="n">id_int</span> <span class="o">=</span> <span class="n">view_from_database</span><span class="o">.</span><span class="n">id_int</span>
+
+            <span class="c1"># Preserve the original creation timestamps.</span>
+            <span class="n">view</span><span class="o">.</span><span class="n">extended</span><span class="o">.</span><span class="n">first_stored_date</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">view_from_database</span><span class="o">.</span><span class="n">extended</span><span class="o">.</span><span class="n">first_stored_date</span>
+            <span class="p">)</span>
+            <span class="n">view</span><span class="o">.</span><span class="n">extended</span><span class="o">.</span><span class="n">first_stored_timestamp</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">view_from_database</span><span class="o">.</span><span class="n">extended</span><span class="o">.</span><span class="n">first_stored_timestamp</span>
+            <span class="p">)</span>
+
+            <span class="n">session</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">view</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_update_last_change</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
+            <span class="n">session</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+
+<div class="viewcode-block" id="Database.get_views_by_month_day">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/database/index.html#apc_lemmy_bot.database.Database.get_views_by_month_day">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_views_by_month_day</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">month</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+        <span class="n">day</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Events</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Get a list of all events in the same day and month."""</span>
+        <span class="k">with</span> <span class="n">saorm</span><span class="o">.</span><span class="n">sessionmaker</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">engine</span><span class="p">)()</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+            <span class="n">stmt_uuids</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">sa</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">Events</span><span class="o">.</span><span class="n">id_uuid</span><span class="p">)</span>
+                <span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">Events</span><span class="o">.</span><span class="n">month</span> <span class="o">==</span> <span class="n">month</span><span class="p">)</span>
+                <span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">Events</span><span class="o">.</span><span class="n">day</span> <span class="o">==</span> <span class="n">day</span><span class="p">)</span>
+            <span class="p">)</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">uuids</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">scalars</span><span class="p">(</span><span class="n">stmt_uuids</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+            <span class="k">except</span> <span class="n">sa</span><span class="o">.</span><span class="n">exc</span><span class="o">.</span><span class="n">NoResultFound</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">None</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">uuids</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">None</span>
+            <span class="n">ret</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Events</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="n">view</span> <span class="k">for</span> <span class="n">uuid</span> <span class="ow">in</span> <span class="n">uuids</span> <span class="k">if</span> <span class="p">(</span><span class="n">view</span> <span class="o">:=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_view_by_id</span><span class="p">(</span><span class="n">uuid</span><span class="p">))</span>
+            <span class="p">]</span>
+            <span class="k">return</span> <span class="n">ret</span></div>
+
+
+<div class="viewcode-block" id="Database.get_random_dated_event">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/database/index.html#apc_lemmy_bot.database.Database.get_random_dated_event">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_random_dated_event</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">views</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Events</span><span class="p">],</span>
+        <span class="n">date</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Event</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Get a random event for a date and a list of events.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        views : List[Events]</span>
+<span class="sd">            A list of events.</span>
+
+<span class="sd">        date : datetime.datetime</span>
+<span class="sd">            The date requested.</span>
+
+<span class="sd">        Return</span>
+<span class="sd">        ------</span>
+<span class="sd">        Optional[Event]</span>
+<span class="sd">            A random event from the list, or None.</span>
+
+<span class="sd">        """</span>
+        <span class="n">not_posted_recent</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">not_posted</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="k">for</span> <span class="n">view</span> <span class="ow">in</span> <span class="n">views</span><span class="p">:</span>
+            <span class="n">posted_recent</span> <span class="o">=</span> <span class="kc">False</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">view</span><span class="p">,</span> <span class="s2">"posted"</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">view</span><span class="o">.</span><span class="n">posted</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">posted</span> <span class="ow">in</span> <span class="n">view</span><span class="o">.</span><span class="n">posted</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="p">(</span>
+                        <span class="n">posted</span><span class="o">.</span><span class="n">date</span>
+                        <span class="o">&gt;=</span> <span class="p">(</span><span class="n">date</span> <span class="o">-</span> <span class="n">datetime</span><span class="o">.</span><span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">100</span><span class="p">))</span><span class="o">.</span><span class="n">date</span><span class="p">()</span>
+                    <span class="p">):</span>
+                        <span class="n">posted_recent</span> <span class="o">=</span> <span class="kc">True</span>
+                        <span class="k">continue</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">not_posted</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">view</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">posted_recent</span><span class="p">:</span>
+                <span class="n">not_posted_recent</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">view</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">not_posted</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_event_from_view</span><span class="p">(</span><span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">not_posted</span><span class="p">))</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">not_posted_recent</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_event_from_view</span><span class="p">(</span><span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">not_posted_recent</span><span class="p">))</span>
+        <span class="k">return</span> <span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="Database.update_posted_event">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/database/index.html#apc_lemmy_bot.database.Database.update_posted_event">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">update_posted_event</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">id_uuid</span><span class="p">:</span> <span class="n">R_UUID</span><span class="p">,</span> <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Update a posted event in the database."""</span>
+        <span class="n">view</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_view_by_id</span><span class="p">(</span><span class="n">id_uuid</span><span class="p">)</span>
+        <span class="n">timestamp</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">tz</span><span class="o">=</span><span class="n">datetime</span><span class="o">.</span><span class="n">UTC</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">view</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"View/row not found f</span><span class="si">{</span><span class="n">id_uuid</span><span class="si">}</span><span class="s2">"</span>
+            <span class="k">raise</span> <span class="n">DatabaseError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+        <span class="k">with</span> <span class="n">saorm</span><span class="o">.</span><span class="n">sessionmaker</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">engine</span><span class="p">)()</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+            <span class="n">session</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+                <span class="n">sa</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="n">EventsPosted</span><span class="p">),</span>
+                <span class="p">[</span>
+                    <span class="p">{</span>
+                        <span class="s2">"event_id_int"</span><span class="p">:</span> <span class="n">view</span><span class="o">.</span><span class="n">id_int</span><span class="p">,</span>
+                        <span class="s2">"event_id_uuid"</span><span class="p">:</span> <span class="n">view</span><span class="o">.</span><span class="n">id_uuid</span><span class="p">,</span>
+                        <span class="s2">"url"</span><span class="p">:</span> <span class="n">url</span><span class="p">,</span>
+                        <span class="s2">"date"</span><span class="p">:</span> <span class="n">timestamp</span><span class="o">.</span><span class="n">date</span><span class="p">(),</span>
+                        <span class="s2">"timestamp"</span><span class="p">:</span> <span class="n">timestamp</span><span class="p">,</span>
+                    <span class="p">},</span>
+                <span class="p">],</span>
+            <span class="p">)</span>
+            <span class="n">session</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="Database.get_view_by_id">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/database/index.html#apc_lemmy_bot.database.Database.get_view_by_id">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_view_by_id</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">id_uuid</span><span class="p">:</span> <span class="n">R_UUID</span> <span class="o">|</span> <span class="n">UUID</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n">saorm</span><span class="o">.</span><span class="n">Session</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Events</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Get the database Event object associated with a UUID.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        id_uuid : R_UUID or uuid.UUID</span>
+<span class="sd">            The UUID to look for.</span>
+<span class="sd">        session : sqlalchemy.orm.Session or None, optional</span>
+<span class="sd">            The SQLAlchemy session. The default is ``None``.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Events or None</span>
+<span class="sd">            The event view, or ``None`` if not found.</span>
+<span class="sd">        """</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">_get_view</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Events</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">            </span><span class="sd">"""Get the view of the event."""</span>
+            <span class="c1"># Event:</span>
+            <span class="n">view</span><span class="p">:</span> <span class="n">Events</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+            <span class="n">stmt_events</span> <span class="o">=</span> <span class="n">sa</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">Events</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">Events</span><span class="o">.</span><span class="n">id_uuid</span> <span class="o">==</span> <span class="n">id_uuid</span><span class="p">)</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">view</span> <span class="o">=</span> <span class="n">_session</span><span class="o">.</span><span class="n">scalars</span><span class="p">(</span><span class="n">stmt_events</span><span class="p">)</span><span class="o">.</span><span class="n">one</span><span class="p">()</span>
+            <span class="k">except</span> <span class="n">sa</span><span class="o">.</span><span class="n">exc</span><span class="o">.</span><span class="n">NoResultFound</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">None</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">view</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">None</span>
+
+            <span class="c1"># TODO:</span>
+            <span class="c1"># Without this, I get:</span>
+            <span class="c1"># sqlalchemy.orm.exc.DetachedInstanceError:</span>
+            <span class="c1"># Parent instance &lt;Events at 0x7f08f99b4c90&gt; is not bound to a</span>
+            <span class="c1"># Session; lazy load operation of attribute 'images' cannot proceed</span>
+            <span class="c1"># (Background on this error at: https://sqlalche.me/e/20/bhk3)</span>
+            <span class="n">_</span> <span class="o">=</span> <span class="n">view</span>
+            <span class="n">_</span> <span class="o">=</span> <span class="p">(</span><span class="n">view</span><span class="o">.</span><span class="n">images</span><span class="p">,)</span>
+            <span class="n">_</span> <span class="o">=</span> <span class="p">(</span><span class="n">view</span><span class="o">.</span><span class="n">links</span><span class="p">,)</span>
+            <span class="n">_</span> <span class="o">=</span> <span class="p">(</span><span class="n">view</span><span class="o">.</span><span class="n">tags</span><span class="p">,)</span>
+            <span class="n">_</span> <span class="o">=</span> <span class="p">(</span><span class="n">view</span><span class="o">.</span><span class="n">extended</span><span class="p">,)</span>
+            <span class="n">_</span> <span class="o">=</span> <span class="n">view</span><span class="o">.</span><span class="n">posted</span>
+            <span class="k">return</span> <span class="n">view</span>
+
+        <span class="k">if</span> <span class="n">session</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">with</span> <span class="n">saorm</span><span class="o">.</span><span class="n">sessionmaker</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">engine</span><span class="p">)()</span> <span class="k">as</span> <span class="n">_session</span><span class="p">:</span>
+                <span class="n">view</span> <span class="o">=</span> <span class="n">_get_view</span><span class="p">()</span>
+                <span class="n">_session</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">_session</span> <span class="o">=</span> <span class="n">session</span>
+            <span class="n">view</span> <span class="o">=</span> <span class="n">_get_view</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">view</span></div>
+
+
+<div class="viewcode-block" id="Database.add_event">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/database/index.html#apc_lemmy_bot.database.Database.add_event">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">add_event</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">event</span><span class="p">:</span> <span class="n">Event</span><span class="p">,</span> <span class="n">silence</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Add a event object to the database.</span>
+
+<span class="sd">        If it exists and it's not the same that is stored in the database, it</span>
+<span class="sd">        updated it.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        event : Event</span>
+<span class="sd">            The event to be added.</span>
+<span class="sd">        silence : bool, optional</span>
+<span class="sd">            Show information in std output. The default is True.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        None</span>
+
+<span class="sd">        """</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">_ignore</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">silence</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s2">"It was stored. Pass"</span><span class="p">)</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">_update</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">silence</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s2">"It was stored. Updating"</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_update_event_view</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_create_view_from_event</span><span class="p">(</span><span class="n">event</span><span class="p">))</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">_store</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">silence</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s2">"It's new. Inserting"</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_insert_event_view</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_create_view_from_event</span><span class="p">(</span><span class="n">event</span><span class="p">))</span>
+
+        <span class="c1"># It's in the database ?</span>
+        <span class="n">view_from_database</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_view_by_id</span><span class="p">(</span><span class="n">R_UUID</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">id</span><span class="p">))</span>
+        <span class="n">event_from_database</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="kc">None</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">view_from_database</span>
+            <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_event_from_view</span><span class="p">(</span><span class="n">view_from_database</span><span class="p">)</span>
+        <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">event_from_database</span> <span class="o">==</span> <span class="n">event</span><span class="p">:</span>
+            <span class="c1"># It was stored</span>
+            <span class="n">_ignore</span><span class="p">()</span>
+        <span class="k">elif</span> <span class="n">view_from_database</span><span class="p">:</span>
+            <span class="c1"># Stored but with changes -&gt; update:</span>
+            <span class="n">_update</span><span class="p">()</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># new:</span>
+            <span class="n">_store</span><span class="p">()</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="large_binary_to_bytes">
+<a class="viewcode-back" href="../../autoapi/apc_lemmy_bot/database/index.html#apc_lemmy_bot.database.large_binary_to_bytes">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">large_binary_to_bytes</span><span class="p">(</span><span class="n">val</span><span class="p">:</span> <span class="nb">bytes</span> <span class="o">|</span> <span class="n">sa</span><span class="o">.</span><span class="n">LargeBinary</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return a binary from a large binary.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    val : bytes or sqlalchemy.LargeBinary</span>
+<span class="sd">        The large binary.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    bytes</span>
+<span class="sd">        The binary value.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    TypeError</span>
+<span class="sd">        If ``val`` is not ``bytes``.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">val</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">):</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Expected bytes, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">val</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">val</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023-2025, Carles Muñoz Gorriz.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
