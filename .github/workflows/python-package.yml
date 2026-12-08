@@ -29,6 +29,12 @@ jobs:
           virtualenvs-in-project: true
       - name: Install dependencies
         run: poetry install --with dev,dev.tools --no-interaction
+      - name: Install ShellCheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes shellcheck
+      - name: POSIX shell lint
+        run: poetry run task lint-sh
       - name: ruff format --check
         run: poetry run ruff format --check .
       - name: ruff check

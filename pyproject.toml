@@ -335,7 +335,7 @@ docs-man = { cmd = '''
   ''', help = "creates manpage" }
 lint = { cmd = '''
   task lint-mypy && task lint-src && task lint-doc && task lint-cesp &&
-  task lint-ruff
+  task lint-ruff && task lint-sh
   ''', help = "runs all lint-* tests" }
 lint-src = { cmd = '''
   echo "- pylint --enable-all-extensions {t_src}:" &&
@@ -353,8 +353,17 @@ lint-cesp = { cmd ='''
   ''', help = "runs codespell" }
 lint-ruff = { cmd = '''
   echo "- ruff check:" && ruff check &&
-  echo "- ruff format --check:" ruff format --check
+  echo "- ruff format --check:" && ruff format --check
   ''', help = "runs Ruff lint and format checks" }
+lint-sh = { cmd = '''
+  echo "- shellcheck:" &&
+  find scripts examples -type f -name "*.sh" \
+    -exec shellcheck -a --shell=sh {{}} + &&
+  echo "- sh -n:" &&
+  find scripts examples -type f -name "*.sh" \
+    -exec sh -n {{}} \; &&
+  sh -n examples/apc-lemmy-bot.env.example
+  ''', help = "runs ShellCheck and POSIX shell syntax checks" }
 lintf-src = {cmd = "pylint --enable-all-extensions", help = "runs pylint in a file (argument)"}
 lintf-doc = {cmd = "pydocstyle --convention=numpy", help = "runs pydocstyle in a file (argument)"}
 lintf-mypy = {cmd = "mypy", help = "runs mypy in a file (argument)"}
