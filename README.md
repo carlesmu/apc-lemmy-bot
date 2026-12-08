@@ -68,13 +68,13 @@ Note: depending of the OS, you should use or a `Script` or a `bin` directory.
      step 3.
    - The dev dependencies, useful utilities to build and maintain the package,
      and installed in step 3.
-   - an optional IDE dependencies for `spyder`. SOme times they are not
+   - an optional IDE dependencies for `spyder`. Some times they are not
     autoupload with poetry, ig you are stuck with this problem, you can use:
     `.venv/bin/pip install spyder`
 5. Install the precommit hooks:
    ```
-   .venv/bin/poetry run pre-commit install
-   .venv/bin/poetry run pre-commit install-hooks
+   poetry run pre-commit install
+   poetry run pre-commit install-hooks
    ```
 
 ### Development cycle
@@ -84,11 +84,15 @@ Note: depending of the OS, you should use or a `Script` or a `bin` directory.
    ```
    Use a Conventional Commit type as the branch prefix (`feat`, `fix`,
    `docs`, `refactor`, `test`, `chore`, `perf`, `build`, `ci`).
-2. Optimize/modify/test changes.
+2. Optimize/modify/test changes. Run the test suite with:
+   ```
+   poetry run task test
+   ```
+   Add or update tests in `tests/` if your change affects behaviour.
 3. Add changes and commit them
    ```
    git add [files]
-   .venv/bin/poetry run cz commit
+   poetry run cz commit
    ```
    Use one of these scopes: `cli`, `core`, `tests`, `docs`, `ci`,
    `scripts`, `deps`, `config`. If the change touches several areas,
@@ -102,7 +106,7 @@ Note: depending of the OS, you should use or a `Script` or a `bin` directory.
    See `AGENTS.md` for the full AI disclosure policy.
 5. If you want to add this change to the changelog, generate it:
    ```
-   .venv/bin/poetry run cz changelog --incremental
+   poetry run cz changelog --incremental
    ```
 6. Open a pull request against `main` and get it merged once the CI is
    green and the change has been reviewed.

@@ -72,6 +72,10 @@ not in the commit. The trailer is only the machine-readable summary.
 Any contribution produced with the help of a generative AI tool must be
 disclosed. This includes code, tests, documentation, and configuration.
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the full policy and the
+`Assisted-by:` format. This file is the quick reference; the
+`CONTRIBUTING.md` is the authoritative one.
+
 The disclosure must state:
 - which tool(s) were used;
 - what they produced (e.g. "generated the initial function", "suggested
@@ -90,11 +94,10 @@ When in doubt, disclose.
     - Suggested the refactor of `nice_title` into smaller methods.
     - Human review: the full PR has been reviewed by a human maintainer.
 
-### Format B — in the commit (trailers only)
+### Format B — in the commit (trailer only)
 
-The trailers go on the last lines of the commit body. `Assisted-by:`
-names the tool; `Signed-off-by:` is the author's DCO certification.
-Do not sign on behalf of someone else.
+The trailer goes on the last line of the commit body. `Assisted-by:`
+names the tool. Do not sign on behalf of someone else.
 
     feat(event): improve nice_title truncation
 
@@ -102,7 +105,6 @@ Do not sign on behalf of someone else.
     abbreviations and initials.
 
     Assisted-by: DeepSeek (2026-12)
-    Signed-off-by: John Smith <john@example.org>
 
 When both a PR and a commit are involved, the PR uses Format A and the
 squashed commit (if any) uses Format B. The trailer is the minimum; the
@@ -115,8 +117,7 @@ maintainer. The reviewer must be able to explain the change in their own
 words. If the contributor cannot explain a piece of the change, it is not
 ready to merge.
 
-The human who merges the contribution takes full technical and legal
-responsibility for it.
+The human who merges the contribution takes full responsibility for it.
 
 ## Do not
 
