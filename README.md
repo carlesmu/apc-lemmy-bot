@@ -11,14 +11,19 @@ Post supabase database events to a Lemmy instance.
 
 ## Automated execution with cron
 
-The `examples/cron/` directory contains everything needed to run the bot
-periodically using cron:
+The `examples/` directory contains standalone execution scripts and
+an example environment configuration:
 
-- `apc-lemmy-bot.sh`: execution from a repository checkout with a virtual
-  environment.
-- `apc-lemmy-bot-installed.sh`: execution using an installed Python package.
+- `apc-lemmy-bot.sh`: execution from a repository checkout with a
+  virtual environment.
+- `apc-lemmy-bot-installed.sh`: execution using an installed Python
+  package.
 - `apc-lemmy-bot.env.example`: example environment configuration.
-- `apc-lemmy-bot.cron`: example crontab configuration, including logging.
+
+The `examples/cron/` directory contains:
+
+- `apc-lemmy-bot-cron.sh`: cron wrapper with system logging.
+- `apc-lemmy-bot.cron`: example crontab configuration.
 
 Choose one execution method, adapt the example paths and configuration,
 and install the corresponding cron entry.
