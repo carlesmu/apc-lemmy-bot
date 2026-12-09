@@ -158,6 +158,18 @@ jobs:
           HTML
           } > site/index.html
 
+      - name: Verify publication contents
+        shell: bash
+        run: |
+          echo "Coverage source:"
+          ls -lah build/htmlcov/
+
+          echo "Coverage destination:"
+          ls -lah site/coverage/$VERSION/
+
+          echo "Git ignored files:"
+          git check-ignore -v site/coverage/$VERSION/index.html || true
+
       - name: Publish to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
