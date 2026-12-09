@@ -19,6 +19,7 @@
 import inspect
 import logging
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 
@@ -104,3 +105,56 @@ def test_create_post_logs_on_invalid_langcode(
         )
 
     assert "Langcode 'xx' not defined in pythorhead" in caplog.text
+
+
+def test_find_post_returns_post_when_title_matches() -> None:
+    """``_find_post`` returns the post when the title matches."""
+    expected = {"post": {"name": "Test title"}}
+    fake_lemmy = SimpleNamespace(
+        discover_community=lambda _c: 1,
+        post=SimpleNamespace(list=lambda **_kw: [expected]),
+    )
+    assert lemmy._find_post(fake_lemmy, "test", "Test title") == expected
+
+
+def test_find_post_returns_none_when_no_match() -> None:
+    """``_find_post`` returns None when no post matches."""
+    fake_lemmy = SimpleNamespace(
+        discover_community=lambda _c: 1,
+        post=SimpleNamespace(list=lambda **_kw: []),
+    )
+    assert lemmy._find_post(fake_lemmy, "test", "Test title") is None
+
+
+def test_find_post_returns_none_on_exception() -> None:
+    """``_find_post`` returns None if the API call fails."""
+    fake_lemmy = SimpleNamespace(
+        discover_community=lambda _c: 1,
+        post=SimpleNamespace(
+            list=lambda **_kw: (_ for _ in ()).throw(RuntimeError("boom"))
+        ),
+    )
+    assert lemmy._find_post(fake_lemmy, "test", "Test title") is None
+
+
+def test_find_post_with_retries_finds_post_after_failure() -> None:
+    """``_find_post_with_retries`` retries and finds the post."""
+    expected_calls = 2
+    calls = {"n": 0}
+    expected = {"post": {"name": "Test title"}}
+
+    def fake_list(**_kw: object) -> list[dict[str, Any]]:
+        calls["n"] += 1
+        if calls["n"] < expected_calls:
+            return []
+        return [expected]
+
+    fake_lemmy = SimpleNamespace(
+        discover_community=lambda _c: 1,
+        post=SimpleNamespace(list=fake_list),
+    )
+    result = lemmy._find_post_with_retries(
+        fake_lemmy, "test", "Test title", retries=3, delay=0.0
+    )
+    assert result == expected
+    assert calls["n"] == expected_calls

@@ -1,4 +1,6 @@
-#    Copyright (C) 2023-2025 Carles Muñoz Gorriz <carlesmu@internautas.org>
+#    Copyright (C) 2023-2026 Carles Muñoz Gorriz <carlesmu@internautas.org>
+#
+#    SPDX-License-Identifier: AGPL-3.0-or-later
 #
 #    This program is free software: you can redistribute it and/or modify
 #    it under the terms of the GNU Affero General Public License as
@@ -10,12 +12,13 @@
 #    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 #    GNU General Public License for more details.
 #
-#    You should have received a copy of the GNU General Public License
+#    You should have received a copy of the GNU Affero General Public License
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 """apc_lemmy_bot Lemmy module."""
 
 import logging
-from typing import Any
+import time
+from typing import Any, cast
 
 from pythorhead import Lemmy
 from pythorhead.types import LanguageType
@@ -136,6 +139,83 @@ def _create_post(
         raise LemmyError(msg)
 
     return created
+
+
+def _find_post(
+    lemmy: Lemmy, community: str, title: str
+) -> dict[Any, Any] | None:
+    """
+    Find a post with the given title in the community.
+
+    Parameters
+    ----------
+    lemmy : Lemmy
+        The Lemmy instance.
+    community : str
+        The community name.
+    title : str
+        The post title to look for.
+
+    Returns
+    -------
+    dict or None
+        The ``post_view`` if found, ``None`` otherwise.
+    """
+    try:
+        community_id = lemmy.discover_community(community)
+        if community_id is None:
+            return None
+        posts = lemmy.post.list(community_id=community_id, limit=10)
+        for post_view in posts:
+            if post_view["post"]["name"] == title:
+                return cast("dict[Any, Any]", post_view)
+    except Exception:
+        # Best-effort check: if the lookup fails for any reason
+        # (network error, API error, unexpected response format),
+        # assume the post does not exist and let the caller retry.
+        # Log the exception so the failure is not silent.
+        logger.exception(
+            "Could not check if post '%s' exists in community '%s'",
+            title,
+            community,
+        )
+    return None
+
+
+def _find_post_with_retries(
+    lemmy: Lemmy,
+    community: str,
+    title: str,
+    retries: int = 3,
+    delay: float = 1.0,
+) -> dict[Any, Any] | None:
+    """
+    Find a post with retries, in case Lemmy has not propagated it yet.
+
+    Parameters
+    ----------
+    lemmy : Lemmy
+        The Lemmy instance.
+    community : str
+        The community name.
+    title : str
+        The post title to look for.
+    retries : int, optional
+        Number of attempts. The default is 3.
+    delay : float, optional
+        Seconds to wait between attempts. The default is 1.0.
+
+    Returns
+    -------
+    dict or None
+        The ``post_view`` if found, ``None`` otherwise.
+    """
+    for attempt in range(retries):
+        if (post := _find_post(lemmy, community, title)) is not None:
+            return post
+        if attempt < retries - 1:
+            time.sleep(delay)
+    return None
 
 
 def create_event_post(
