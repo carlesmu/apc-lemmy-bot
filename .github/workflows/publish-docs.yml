@@ -97,6 +97,7 @@ jobs:
 
           cp -a docs/build/html/. "site/versions/$VERSION/"
           cp -a build/htmlcov/. "site/coverage/$VERSION/"
+          rm -f "site/coverage/$VERSION/.gitignore"
 
           LATEST_TAG=$(
             git tag --list 'v[0-9]*' |
@@ -110,10 +111,12 @@ jobs:
           echo "Latest available tag: $LATEST_TAG"
 
           if [[ "$VERSION" == "$LATEST_TAG" ]]; then
+            rm -rf site/latest
             mkdir -p site/latest site/coverage/latest
 
             cp -a "site/versions/$VERSION/." site/latest/
             cp -a "site/coverage/$VERSION/." site/coverage/latest/
+            rm -f "site/coverage/latest/.gitignore"
           fi
 
           {
@@ -157,6 +160,27 @@ jobs:
           </html>
           HTML
           } > site/index.html
+
+      - name: Verify publication contents
+        shell: bash
+        run: |
+          echo "Coverage source:"
+          ls -lah build/htmlcov/
+
+          echo "Coverage destination:"
+          ls -lah site/coverage/$VERSION/
+
+          echo "Git ignored files:"
+          git check-ignore -v site/coverage/$VERSION/index.html || true
+
+          echo "Coverage .gitignore:"
+          if [[ -f "site/coverage/$VERSION/.gitignore" ]]; then
+            echo "Unexpected coverage .gitignore:"
+            cat "site/coverage/$VERSION/.gitignore"
+            exit 1
+          else
+            echo "No coverage .gitignore found."
+          fi
 
       - name: Publish to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
