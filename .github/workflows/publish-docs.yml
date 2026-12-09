@@ -172,6 +172,9 @@ jobs:
           echo "Git ignored files:"
           git check-ignore -v site/coverage/$VERSION/index.html || true
 
+          echo "Coverage .gitignore:"
+          cat "site/coverage/$VERSION/.gitignore"
+
       - name: Publish to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
