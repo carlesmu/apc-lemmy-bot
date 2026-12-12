@@ -18,8 +18,7 @@
 """apc_lemmy_bot.cli db module."""
 
 import datetime
-import tempfile
-from pathlib import Path
+import logging
 from typing import Annotated, Any
 
 import typer
@@ -28,17 +27,14 @@ import apc_lemmy_bot.database
 from apc_lemmy_bot import apc_lb_conf
 from apc_lemmy_bot.cli.formatting import format_event
 from apc_lemmy_bot.event import Event, get_dated_events
-from apc_lemmy_bot.lemmy import (
-    LemmyError,
-    create_event_post,
-    login,
-    upload_img,
-)
 from apc_lemmy_bot.resilient_uuid import UUID
+from apc_lemmy_bot.services.posting import post_event
 
 from . import app, callbacks, common
 
 __all__ = ["db"]
+
+logger = logging.getLogger(__name__)
 
 
 def _create_event_post(
@@ -80,86 +76,15 @@ def _create_event_post(
     typer.Exit
         If the event cannot be posted.
     """
-    if not silence:
-        print(
-            f"Logging to lemmy instance {apc_lb_conf.lemmy.instance}",
-            end=" ... ",
-        )
-    try:
-        lemmy = login(lemmy_instance, lemmy_user, lemmy_password)
-    except LemmyError as err:
-        print(f"\nLemmyError: {err}")
-        raise typer.Exit(1) from err
-
-    if not silence:
-        print("Logued.")
-
-    if not silence:
-        print(f"Posting {event.id}: {event.slugTitle}", end=" ... ")
-
-    # We check if we must upload the image to the lemmy instance
-    view = database_obj.get_view_by_id(UUID(event.id))
-    if (
-        view is not None
-        and "extended" in view.__dict__
-        and "images" in view.__dict__
-        and "imgSrc" in event.__dict__
-        and event.imgSrc is not None
-        and (view.extended.img_url is None or not view.extended.img_url)
-        and view.images[0]
-        and view.images[0].img
-    ):
-        # We upload the image from the database to the instance and we
-        # update the url of the image in the event.
-        if not silence:
-            print("Uploading image", end=" ... ")
-
-        _suffix: str = (
-            event.imgSrc.replace("/", "_").replace("\\", "_")
-            if event.imgSrc is not None
-            else ""
-        )
-        with tempfile.NamedTemporaryFile(
-            suffix=_suffix,
-            delete=False,
-        ) as tmp_file:
-            tmp_file.write(
-                apc_lemmy_bot.database.large_binary_to_bytes(
-                    view.images[0].img,
-                ),
-            )
-        tmp_file.close()
-        img_url = ""
-        try:
-            img_url = upload_img(lemmy, tmp_file.name)
-        except LemmyError as err:
-            Path(tmp_file.name).unlink()  # the temp file should be removed
-            print(f"\nLemmyError: {err}")
-            raise typer.Exit(1) from err
-
-        Path(tmp_file.name).unlink()  # the temp file should be removed
-
-        event.base_event_img_url = ""
-        event.imgSrc = img_url
-
-    try:
-        ret = create_event_post(
-            event,
-            lemmy,
-            lemmy_community,
-            langcode=event.langcode,
-        )
-    except LemmyError as err:
-        print(f"\nLemmyError: {err}")
-        raise typer.Exit(1) from err
-
-    if not silence:
-        if ret:
-            print(f"Posted: {ret['post_view']['post']['ap_id']}")
-        else:
-            print("Posted.")
-
-    return ret
+    return post_event(
+        event,
+        lemmy_instance,
+        lemmy_user,
+        lemmy_password,
+        lemmy_community,
+        database_obj=database_obj,
+        silence=silence,
+    )
 
 
 @app.command()

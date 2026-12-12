@@ -16,6 +16,7 @@
 """apc_lemmy_bot.cli post module."""
 
 import datetime
+import logging
 import sched
 import time
 from typing import Annotated
@@ -24,11 +25,13 @@ import typer
 
 from apc_lemmy_bot import apc_lb_conf
 from apc_lemmy_bot.event import Event, get_dated_events
-from apc_lemmy_bot.lemmy import LemmyError, create_event_post, login
+from apc_lemmy_bot.services.posting import post_event
 
 from . import app, callbacks, common
 
 __all__ = ["post"]
+
+logger = logging.getLogger(__name__)
 
 
 def _create_event_post(
@@ -40,44 +43,26 @@ def _create_event_post(
     lemmy_password: str,
     lemmy_community: str,
 ) -> None:
-    if not silence:
-        print(
-            f"Logging to lemmy instance {apc_lb_conf.lemmy.instance}",
-            end=" ... ",
+    post_event(
+        event,
+        lemmy_instance,
+        lemmy_user,
+        lemmy_password,
+        lemmy_community,
+        database_obj=None,
+        silence=silence,
+    )
+    if not silence and not schedule.empty():
+        if (hours := float(apc_lb_conf.delay / 60 / 60)) > 1:
+            time_txt = f"{hours:.2f} hours"
+        elif (minutes := float(apc_lb_conf.delay / 60)) > 1:
+            time_txt = f"{minutes:.2f} minutes"
+        else:
+            time_txt = f"{apc_lb_conf.delay} seconds"
+        logger.info(
+            "  ... Waiting %s for the next event to be posted.",
+            time_txt,
         )
-    try:
-        lemmy = login(lemmy_instance, lemmy_user, lemmy_password)
-    except LemmyError as err:
-        print(f"\nLemmyError: {err}")
-        raise typer.Exit(1) from err
-
-    if not silence:
-        print("Logued.")
-
-    if not silence:
-        print(f"Posting {event.id}: {event.slugTitle}", end=" ... ")
-
-    try:
-        create_event_post(
-            event,
-            lemmy,
-            lemmy_community,
-            langcode=event.langcode,
-        )
-    except LemmyError as err:
-        print(f"\nLemmyError: {err}")
-        raise typer.Exit(1) from err
-
-    if not silence:
-        print("Posted.")
-        if not schedule.empty():
-            if (hours := float(apc_lb_conf.delay / 60 / 60)) > 1:
-                time_txt = f"{hours:.2f} hours"
-            elif (minutes := float(apc_lb_conf.delay / 60)) > 1:
-                time_txt = f"{minutes:.2f} minutes"
-            else:
-                time_txt = f"{apc_lb_conf.delay} seconds"
-            print(f"  ... Waiting {time_txt} for the next event to be posted.")
 
 
 @app.command()
