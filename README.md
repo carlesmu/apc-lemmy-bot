@@ -1,9 +1,9 @@
-[![License: GPLv3+](https://img.shields.io/badge/License-AGPLv3+-blue.svg)](https://www.gu.org/licenses/agpl-3.0)
+[![License: AGPLv3+](https://img.shields.io/badge/License-AGPLv3+-blue.svg)](https://www.gu.org/licenses/agpl-3.0)
 [![Python Version from PEP 621 TOML](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fcarlesmu%2Fapc-lemmy-bot%2Fmain%2Fpyproject.toml)](#)
 [![Python](https://img.shields.io/badge/python-3.13-blue.svg)](https://www.python.org/)
 
-[![GitHub Release](https://img.shields.io/github/v/release/carlesmu/apc-lemmy-bot)](https://github.com/carlesmu/apc-lemmy-bot/releases/latest)
-[![GitHub Release Date](https://img.shields.io/github/release-date/carlesmu/apc-lemmy-bot)](#)
+[![Latest release](https://img.shields.io/github/v/release/carlesmu/apc-lemmy-bot)](https://github.com/carlesmu/apc-lemmy-bot/releases/latest)
+[![Release date](https://img.shields.io/github/release-date/carlesmu/apc-lemmy-bot)](https://github.com/carlesmu/apc-lemmy-bot/releases/latest)
 [![GitHub commits since latest release](https://img.shields.io/github/commits-since/carlesmu/apc-lemmy-bot/latest)](https://github.com/carlesmu/apc-lemmy-bot/commits/)
 
 # apc-lemmy-bot
@@ -87,9 +87,10 @@ sudo apt-get install -y shellcheck
 ```
 
 ### Initial clone
-Note: depending of the OS, you should use or a `Script` or a `bin` directory.
-1. Clone the rep as stated
-2. Create a virtual environment environment and install poetry in it with pip:
+Note: depending on the OS, you should use either a `Scripts` or a `bin`
+directory.
+1. Clone the repository as described.
+2. Create a virtual environment and install poetry in it with pip:
    ```
    cd apc-lemmy-bot
    python -m venv .venv
@@ -101,15 +102,16 @@ Note: depending of the OS, you should use or a `Script` or a `bin` directory.
    ```
    .venv/bin/poetry install --no-root
    ```
-4. We have defined in our pyproject 3 groups:
+4. We have defined three dependency groups in *pyproject.toml*:
    - The main dependencies, needed to run `apc-lemmy-bot`, and installed in
      step 3.
    - The dev dependencies, useful utilities to build and maintain the package,
      and installed in step 3.
-   - an optional IDE dependencies for `spyder`. Some times they are not
-    autoupload with poetry, ig you are stuck with this problem, you can use:
+   - Optional IDE dependencies for `Spyder`. Sometimes they are not
+     automatically installed with poetry, if you encounter this problem,
+     you can use:
     `.venv/bin/pip install spyder`
-5. Install the precommit hooks:
+5. Install the *pre-commit* hooks:
    ```
    poetry run pre-commit install
    poetry run pre-commit install-hooks
@@ -136,7 +138,7 @@ Note: depending of the OS, you should use or a `Script` or a `bin` directory.
    poetry run cz commit
    ```
    Use one of these scopes: `cli`, `core`, `tests`, `docs`, `ci`,
-   `scripts`, `deps`, `config`. If the change touches several areas,
+   `scripts`, `deps`, `config`. If the change affects several areas,
    pick the main one or omit the scope.
 4. If the commit was produced with the help of a generative AI tool,
    add the `Assisted-by:` trailer:
@@ -151,8 +153,8 @@ Note: depending of the OS, you should use or a `Script` or a `bin` directory.
    ```
    poetry run cz changelog --incremental
    ```
-6. Open a pull request against `main` and get it merged once the CI is
-   green and the change has been reviewed.
+6. Open a pull request against `main` and get it merged once the CI passes
+   and the change has been reviewed.
 7. Delete the branch after the PR is merged.
 
 ### Release a new version
