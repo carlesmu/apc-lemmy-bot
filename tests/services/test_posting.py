@@ -23,6 +23,7 @@ from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
+import typer
 
 from apc_lemmy_bot.event import Event
 from apc_lemmy_bot.services import posting
@@ -51,8 +52,6 @@ def test_post_event_uploads_image_when_database_has_one(
     fake_lemmy = MagicMock()
     db = _make_database_with_image()
 
-    upload_calls = {"n": 0}
-
     def fake_upload_img(_lemmy: object, _file_name: str) -> str:
         upload_calls["n"] += 1
         return "https://lemmy.ml/pictrs/image/abc.jpg"
@@ -66,21 +65,23 @@ def test_post_event_uploads_image_when_database_has_one(
     monkeypatch.setattr(posting, "upload_img", fake_upload_img)
     monkeypatch.setattr(posting, "create_event_post", fake_create_event_post)
 
-    result = posting.post_event(
-        event,
-        "https://lemmy.ml",
-        "user",
-        "password",
-        "community@lemmy.ml",
-        database_obj=db,
-        silence=True,
-    )
+    for silence in [True, False]:
+        upload_calls = {"n": 0}
+        result = posting.post_event(
+            event,
+            "https://lemmy.ml",
+            "user",
+            "password",
+            "community@lemmy.ml",
+            database_obj=db,
+            silence=silence,
+        )
 
-    assert upload_calls["n"] == 1
-    assert event.imgSrc == "https://lemmy.ml/pictrs/image/abc.jpg"
-    assert result == {
-        "post_view": {"post": {"ap_id": "https://lemmy.ml/post/1"}}
-    }
+        assert upload_calls["n"] == 1
+        assert event.imgSrc == "https://lemmy.ml/pictrs/image/abc.jpg"
+        assert result == {
+            "post_view": {"post": {"ap_id": "https://lemmy.ml/post/1"}}
+        }
 
 
 def test_post_event_does_not_upload_image_without_database(
@@ -91,7 +92,6 @@ def test_post_event_does_not_upload_image_without_database(
     event.imgSrc = "/images/foo.jpg"
 
     fake_lemmy = MagicMock()
-    upload_calls = {"n": 0}
 
     def fake_upload_img(_lemmy: object, _file_name: str) -> str:
         upload_calls["n"] += 1
@@ -106,18 +106,183 @@ def test_post_event_does_not_upload_image_without_database(
     monkeypatch.setattr(posting, "upload_img", fake_upload_img)
     monkeypatch.setattr(posting, "create_event_post", fake_create_event_post)
 
-    result = posting.post_event(
-        event,
-        "https://lemmy.ml",
-        "user",
-        "password",
-        "community@lemmy.ml",
-        database_obj=None,
-        silence=True,
-    )
+    for silence in [True, False]:
+        upload_calls = {"n": 0}
+        result = posting.post_event(
+            event,
+            "https://lemmy.ml",
+            "user",
+            "password",
+            "community@lemmy.ml",
+            database_obj=None,
+            silence=silence,
+        )
 
-    assert upload_calls["n"] == 0
-    assert event.imgSrc == "/images/foo.jpg"
-    assert result == {
-        "post_view": {"post": {"ap_id": "https://lemmy.ml/post/1"}}
-    }
+        assert upload_calls["n"] == 0
+        assert event.imgSrc == "/images/foo.jpg"
+        assert result == {
+            "post_view": {"post": {"ap_id": "https://lemmy.ml/post/1"}}
+        }
+
+
+def test_post_event_happy_path_without_image(
+    event: Event,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Without an image, ``post_event`` creates the post directly."""
+    fake_lemmy = MagicMock()
+
+    def fake_create_event_post(
+        *_args: object, **_kwargs: object
+    ) -> dict[str, Any]:
+        create_calls["n"] += 1
+        return {"post_view": {"post": {"ap_id": "https://lemmy.ml/post/1"}}}
+
+    monkeypatch.setattr(posting, "login", lambda *_a, **_kw: fake_lemmy)
+    monkeypatch.setattr(posting, "create_event_post", fake_create_event_post)
+
+    for silence in [True, False]:
+        create_calls = {"n": 0}
+        result = posting.post_event(
+            event,
+            "https://lemmy.ml",
+            "user",
+            "password",
+            "community@lemmy.ml",
+            database_obj=None,
+            silence=silence,
+        )
+
+        assert create_calls["n"] == 1
+        assert result == {
+            "post_view": {"post": {"ap_id": "https://lemmy.ml/post/1"}}
+        }
+
+
+def test_post_event_raises_exit_on_login_error(
+    event: Event,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """If login fails, ``post_event`` exits with code 1."""
+
+    def fake_login(*_args: object, **_kwargs: object) -> None:
+        msg = "cannot connect"
+        raise posting.LemmyError(msg)
+
+    monkeypatch.setattr(posting, "login", fake_login)
+
+    with pytest.raises(typer.Exit) as excinfo:
+        posting.post_event(
+            event,
+            "https://lemmy.ml",
+            "user",
+            "password",
+            "community@lemmy.ml",
+            silence=False,
+        )
+
+    assert excinfo.value.exit_code == 1
+
+
+def test_post_event_raises_exit_on_create_error(
+    event: Event,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """If post creation fails, ``post_event`` exits with code 1."""
+    fake_lemmy = MagicMock()
+
+    def fake_create_event_post(*_args: object, **_kwargs: object) -> None:
+        msg = "cannot create"
+        raise posting.LemmyError(msg)
+
+    monkeypatch.setattr(posting, "login", lambda *_a, **_kw: fake_lemmy)
+    monkeypatch.setattr(posting, "create_event_post", fake_create_event_post)
+
+    with pytest.raises(typer.Exit) as excinfo:
+        posting.post_event(
+            event,
+            "https://lemmy.ml",
+            "user",
+            "password",
+            "community@lemmy.ml",
+            silence=False,
+        )
+
+    assert excinfo.value.exit_code == 1
+
+
+def test_post_event_raises_exit_on_upload_error(
+    event: Event,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """If the image upload fails, ``post_event`` exits with code 1."""
+    event.imgSrc = "/images/foo.jpg"
+    fake_lemmy = MagicMock()
+    db = _make_database_with_image()
+
+    def fake_upload_img(_lemmy: object, _file_name: str) -> str:
+        msg = "cannot upload"
+        raise posting.LemmyError(msg)
+
+    monkeypatch.setattr(posting, "login", lambda *_a, **_kw: fake_lemmy)
+    monkeypatch.setattr(posting, "upload_img", fake_upload_img)
+
+    with pytest.raises(typer.Exit) as excinfo:
+        posting.post_event(
+            event,
+            "https://lemmy.ml",
+            "user",
+            "password",
+            "community@lemmy.ml",
+            database_obj=db,
+            silence=False,
+        )
+
+    assert excinfo.value.exit_code == 1
+
+
+def test_post_event_does_not_upload_if_img_url_already_set(
+    event: Event,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """If the view already has an ``img_url``, the image is not uploaded."""
+    event.imgSrc = "/images/foo.jpg"
+    fake_lemmy = MagicMock()
+
+    # The view already has an img_url.
+    view = SimpleNamespace(
+        __dict__={"extended": True, "images": True},
+        extended=SimpleNamespace(
+            img_url="https://lemmy.ml/pictrs/image/old.jpg"
+        ),
+        images=[SimpleNamespace(img=b"fake-image-bytes")],
+    )
+    db = MagicMock()
+    db.get_view_by_id.return_value = view
+
+    def fake_upload_img(_lemmy: object, _file_name: str) -> str:
+        upload_calls["n"] += 1
+        return "https://lemmy.ml/pictrs/image/new.jpg"
+
+    def fake_create_event_post(
+        *_args: object, **_kwargs: object
+    ) -> dict[str, Any]:
+        return {"post_view": {"post": {"ap_id": "https://lemmy.ml/post/1"}}}
+
+    monkeypatch.setattr(posting, "login", lambda *_a, **_kw: fake_lemmy)
+    monkeypatch.setattr(posting, "upload_img", fake_upload_img)
+    monkeypatch.setattr(posting, "create_event_post", fake_create_event_post)
+
+    for silence in [True, False]:
+        upload_calls = {"n": 0}
+        posting.post_event(
+            event,
+            "https://lemmy.ml",
+            "user",
+            "password",
+            "community@lemmy.ml",
+            database_obj=db,
+            silence=silence,
+        )
+
+        assert upload_calls["n"] == 0
