@@ -68,7 +68,7 @@ def test_truncates_at_word_boundary() -> None:
     """Test truncates when needed."""
     event = _make_event("A very long title", "that goes on and on")
     result = event.nice_title(max_length=20)
-    assert len(result) <= 20  # noqa: PLR2004
+    assert len(result) <= 20
     assert result.endswith("...")
 
 

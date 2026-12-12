@@ -16,6 +16,7 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 """apc_lemmy_bot Lemmy module."""
 
+import datetime
 import logging
 import time
 from typing import Any, cast
@@ -25,6 +26,7 @@ from pythorhead.types import LanguageType
 
 from apc_lemmy_bot import LEMMY_MAX_TITLE_LENGTH, apc_lb_conf
 from apc_lemmy_bot.event import Event
+from apc_lemmy_bot.network import is_network_error, sleep_before_retry
 
 __all__ = ["LemmyError", "create_event_post", "login", "upload_img"]
 
@@ -218,6 +220,37 @@ def _find_post_with_retries(
     return None
 
 
+def _is_recent_post(
+    post_view: dict[Any, Any], max_age_minutes: int = 60
+) -> bool:
+    """
+    Check if a post was published recently.
+
+    Parameters
+    ----------
+    post_view : dict
+        The ``post_view`` returned by Lemmy.
+    max_age_minutes : int, optional
+        Maximum age in minutes to consider the post recent. The default
+        is 60.
+
+    Returns
+    -------
+    bool
+        ``True`` if the post was published within ``max_age_minutes``,
+        ``False`` otherwise.
+    """
+    published = post_view.get("post", {}).get("published")
+    if not published:
+        return False
+    try:
+        published_dt = datetime.datetime.fromisoformat(published)
+    except (ValueError, AttributeError):
+        return False
+    age = datetime.datetime.now(tz=datetime.UTC) - published_dt
+    return age < datetime.timedelta(minutes=max_age_minutes)
+
+
 def create_event_post(
     event: Event,
     lemmy: Lemmy,
@@ -225,6 +258,11 @@ def create_event_post(
     honeypot: str | None = None,
     langcode: str | None = None,
     retries: int = 3,
+    check_retries: int = 3,
+    check_delay: float = 1.0,
+    network_error_delay: float = 2.0,
+    retry_delay: float = 5.0,
+    check_before_create: bool = False,
 ) -> dict[Any, Any] | None:
     """
     Create a Lemmy post using an event.
@@ -237,11 +275,29 @@ def create_event_post(
     # We post the image, if it not exists, the link to the event:
     if (_url := event.get_image_url()) is None:
         _url = event.get_event_url()
+
+    title = event.nice_title(LEMMY_MAX_TITLE_LENGTH)
+
+    # Case 7: check if the post already exists (e.g. the process died
+    # after creating it in a previous run).
+    if (
+        check_before_create
+        and (existing := _find_post(lemmy, community, title)) is not None
+    ):
+        logger.warning(
+            "Post %r already exists in community %r, skipping.",
+            title,
+            community,
+        )
+        return existing
+
+    last_error: Exception | None = None
+
     for try_num in range(retries):
         try:
             return _create_post(
                 lemmy,
-                title=event.nice_title(LEMMY_MAX_TITLE_LENGTH),
+                title=title,
                 url=_url,
                 body=event.get_content(),
                 nsfw=event.NSFW if event.NSFW else False,
@@ -250,6 +306,8 @@ def create_event_post(
                 langcode=langcode,
             )
         except Exception as err:
+            last_error = err
+            is_network = is_network_error(err)
             logger.warning(
                 "[%d/%d] Error creating post for event %s (%s): %s",
                 try_num + 1,
@@ -259,7 +317,56 @@ def create_event_post(
                 err,
                 exc_info=True,
             )
+
+            # Case 1, 3, 6: if the error is a network error, the post
+            # may have been created but not propagated yet. Wait a bit
+            # before checking.
+            if is_network:
+                sleep_before_retry(
+                    network_error_delay,
+                    "network error, the post may have been created",
+                    logger,
+                )
+
+            # Case 1, 5: check if the post was actually created.
+            if (
+                existing := _find_post_with_retries(
+                    lemmy,
+                    community,
+                    title,
+                    retries=check_retries,
+                    delay=check_delay,
+                )
+            ) is not None:
+                if _is_recent_post(existing):
+                    logger.warning(
+                        "Post %r already exists in community %r "
+                        "(created without confirmation), not retrying.",
+                        title,
+                        community,
+                    )
+                    return existing
+                logger.warning(
+                    "Post %r found in community %r but it is not recent, "
+                    "ignoring it and retrying.",
+                    title,
+                    community,
+                )
+
+            # Case 6: if the error was a network error and the post was
+            # not found, wait a bit more before retrying.
+            if is_network:
+                sleep_before_retry(
+                    retry_delay,
+                    "network error and post not found, retrying",
+                    logger,
+                )
+
             if try_num == retries - 1:
                 raise
+
+    # All retries exhausted.
+    if last_error is not None:
+        raise last_error
     msg = "This code cannot be executed. Contacts devs."
     raise LemmyError(msg)

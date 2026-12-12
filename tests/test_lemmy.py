@@ -16,12 +16,14 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Tests for the apc_lemmy_bot.lemmy module."""
 
+import datetime
 import inspect
 import logging
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from requests.exceptions import Timeout as RequestsTimeout
 
 from apc_lemmy_bot import lemmy
 from apc_lemmy_bot.event import Event
@@ -158,3 +160,248 @@ def test_find_post_with_retries_finds_post_after_failure() -> None:
     )
     assert result == expected
     assert calls["n"] == expected_calls
+
+
+def test_is_recent_post_returns_true_for_recent_post() -> None:
+    """A post published now is recent."""
+    now = datetime.datetime.now(tz=datetime.UTC).isoformat()
+    post_view = {"post": {"published": now}}
+    assert lemmy._is_recent_post(post_view) is True
+
+
+def test_is_recent_post_returns_false_for_old_post() -> None:
+    """A post published an hour ago is not recent."""
+    old = (
+        datetime.datetime.now(tz=datetime.UTC) - datetime.timedelta(hours=1)
+    ).isoformat()
+    post_view = {"post": {"published": old}}
+    assert lemmy._is_recent_post(post_view) is False
+
+
+def test_is_recent_post_returns_false_for_missing_published() -> None:
+    """A post without ``published`` is not recent."""
+    assert lemmy._is_recent_post({"post": {}}) is False
+
+
+def test_create_event_post_returns_existing_post_after_network_error(
+    event: Event,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """If a network error occurs and the post exists, return it."""
+    existing_post = {
+        "post": {
+            "name": "Test title",
+            "published": datetime.datetime.now(tz=datetime.UTC).isoformat(),
+        }
+    }
+    calls = {"create": 0, "find": 0}
+
+    def fake_create_post(*_args: object, **_kwargs: object) -> None:
+        calls["create"] += 1
+        msg = "timeout"
+        raise RequestsTimeout(msg)
+
+    def fake_find_post(*_args: object, **_kwargs: object) -> dict[str, Any]:
+        calls["find"] += 1
+        return existing_post
+
+    monkeypatch.setattr(lemmy, "_create_post", fake_create_post)
+    monkeypatch.setattr(lemmy, "_find_post_with_retries", fake_find_post)
+
+    fake_lemmy = object()
+
+    result = lemmy.create_event_post(
+        event,
+        fake_lemmy,  # type: ignore[arg-type]
+        retries=3,
+        check_delay=0.0,
+        network_error_delay=0.0,
+        retry_delay=0.0,
+    )
+
+    assert result == existing_post
+    assert calls["create"] == 1
+    assert calls["find"] == 1
+
+
+def test_create_event_post_retries_after_network_error_without_post(
+    event: Event,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """If a network error occurs and the post does not exist, retry."""
+    calls = {"create": 0, "find": 0}
+
+    def fake_create_post(*_args: object, **_kwargs: object) -> None:
+        calls["create"] += 1
+        msg = "timeout"
+        raise RequestsTimeout(msg)
+
+    def fake_find_post(*_args: object, **_kwargs: object) -> None:
+        calls["find"] += 1
+
+    monkeypatch.setattr(lemmy, "_create_post", fake_create_post)
+    monkeypatch.setattr(lemmy, "_find_post_with_retries", fake_find_post)
+
+    fake_lemmy = object()
+
+    with pytest.raises(RequestsTimeout, match="timeout"):
+        lemmy.create_event_post(
+            event,
+            fake_lemmy,  # type: ignore[arg-type]
+            retries=3,
+            check_delay=0.0,
+            network_error_delay=0.0,
+            retry_delay=0.0,
+        )
+
+    assert calls["create"] == 3
+    assert calls["find"] == 3
+
+
+def test_create_event_post_retries_after_validation_error(
+    event: Event,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """If a validation error occurs, retry."""
+    calls = {"create": 0, "find": 0}
+
+    def fake_create_post(*_args: object, **_kwargs: object) -> None:
+        calls["create"] += 1
+        msg = "invalid community"
+        raise lemmy.LemmyError(msg)
+
+    def fake_find_post(*_args: object, **_kwargs: object) -> None:
+        calls["find"] += 1
+
+    monkeypatch.setattr(lemmy, "_create_post", fake_create_post)
+    monkeypatch.setattr(lemmy, "_find_post_with_retries", fake_find_post)
+
+    fake_lemmy = object()
+
+    with pytest.raises(lemmy.LemmyError, match="invalid community"):
+        lemmy.create_event_post(
+            event,
+            fake_lemmy,  # type: ignore[arg-type]
+            retries=3,
+            check_delay=0.0,
+            network_error_delay=0.0,
+            retry_delay=0.0,
+        )
+
+    assert calls["create"] == 3
+    assert calls["find"] == 3
+
+
+def test_create_event_post_ignores_old_post_from_find(
+    event: Event,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """If the found post is old, ignore it and retry."""
+    old_post = {
+        "post": {
+            "name": "Test title",
+            "published": (
+                datetime.datetime.now(tz=datetime.UTC)
+                - datetime.timedelta(hours=1)
+            ).isoformat(),
+        }
+    }
+    calls = {"create": 0, "find": 0}
+
+    def fake_create_post(*_args: object, **_kwargs: object) -> None:
+        calls["create"] += 1
+        msg = "timeout"
+        raise RequestsTimeout(msg)
+
+    def fake_find_post(*_args: object, **_kwargs: object) -> dict[str, Any]:
+        calls["find"] += 1
+        return old_post
+
+    monkeypatch.setattr(lemmy, "_create_post", fake_create_post)
+    monkeypatch.setattr(lemmy, "_find_post_with_retries", fake_find_post)
+
+    fake_lemmy = object()
+
+    with pytest.raises(RequestsTimeout, match="timeout"):
+        lemmy.create_event_post(
+            event,
+            fake_lemmy,  # type: ignore[arg-type]
+            retries=3,
+            check_delay=0.0,
+            network_error_delay=0.0,
+            retry_delay=0.0,
+        )
+
+    assert calls["create"] == 3
+    assert calls["find"] == 3
+
+
+def test_create_event_post_checks_before_create(
+    event: Event,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """If ``check_before_create`` is True, skip creation if the post exists."""
+    existing_post = {
+        "post": {
+            "name": "Test title",
+            "published": datetime.datetime.now(tz=datetime.UTC).isoformat(),
+        }
+    }
+    calls = {"create": 0, "find": 0}
+
+    def fake_create_post(*_args: object, **_kwargs: object) -> None:
+        calls["create"] += 1
+
+    def fake_find_post(*_args: object, **_kwargs: object) -> dict[str, Any]:
+        calls["find"] += 1
+        return existing_post
+
+    monkeypatch.setattr(lemmy, "_create_post", fake_create_post)
+    monkeypatch.setattr(lemmy, "_find_post", fake_find_post)
+
+    fake_lemmy = object()
+
+    result = lemmy.create_event_post(
+        event,
+        fake_lemmy,  # type: ignore[arg-type]
+        check_before_create=True,
+        check_delay=0.0,
+        network_error_delay=0.0,
+        retry_delay=0.0,
+    )
+
+    assert result == existing_post
+    assert calls["create"] == 0
+    assert calls["find"] == 1
+
+
+def test_create_event_post_does_not_check_before_create_by_default(
+    event: Event,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """By default, ``check_before_create`` is False."""
+    calls = {"create": 0, "find": 0}
+
+    def fake_create_post(*_args: object, **_kwargs: object) -> dict[str, Any]:
+        calls["create"] += 1
+        return {"post": {"name": "Test title"}}
+
+    def fake_find_post(*_args: object, **_kwargs: object) -> dict[str, Any]:
+        calls["find"] += 1
+        return {"post": {"name": "Test title"}}
+
+    monkeypatch.setattr(lemmy, "_create_post", fake_create_post)
+    monkeypatch.setattr(lemmy, "_find_post", fake_find_post)
+
+    fake_lemmy = object()
+
+    lemmy.create_event_post(
+        event,
+        fake_lemmy,  # type: ignore[arg-type]
+        check_delay=0.0,
+        network_error_delay=0.0,
+        retry_delay=0.0,
+    )
+
+    assert calls["create"] == 1
+    assert calls["find"] == 0
