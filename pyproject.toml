@@ -19,6 +19,7 @@ keywords = ["lemmy"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3.13",
 ]
 requires-python = ">=3.13,<3.14"
 dependencies = [
@@ -209,7 +210,13 @@ spelling-ignore-words = "bool, datetime"
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
-addopts = "--cov=apc_lemmy_bot --cov-report=term-missing --cov-report=html"
+addopts = """
+--cov=apc_lemmy_bot
+--cov-branch
+--cov-report=xml:build/coverage.xml
+--cov-report=term-missing
+--cov-report=html
+"""
 
 
 [tool.ruff]
@@ -370,4 +377,4 @@ lint-sh = { cmd = '''
 lintf-src = {cmd = "pylint --enable-all-extensions", help = "runs pylint in a file (argument)"}
 lintf-doc = {cmd = "pydocstyle --convention=numpy", help = "runs pydocstyle in a file (argument)"}
 lintf-mypy = {cmd = "mypy", help = "runs mypy in a file (argument)"}
-test = {cmd = "pytest", help = "make the tests and show coverage"}
+test = {cmd = "mkdir -p build && pytest", help = "make the tests and show coverage"}
