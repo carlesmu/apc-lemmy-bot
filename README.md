@@ -15,9 +15,9 @@ to a Lemmy community, or shows them locally.
 
 The bot is designed for automated, scheduled execution (e.g. via cron).
 It fetches the events for a given date, formats them with Markdown, and
-publishes them to Lemmy with a configurable delay between posts. It also
-keeps a local SQLite copy of the events, so it can post from the database
-when Supabase is unavailable, or avoid posting the same event twice.
+publishes them to Lemmy. It also keeps a local SQLite copy of the events,
+so it can post from the database when Supabase is unavailable, or avoid
+posting the same event twice.
 
 ## Automated execution with cron
 
@@ -176,6 +176,7 @@ The project defines several `taskipy` tasks:
 2. Optimize/modify/test changes. Run the test suite with:
    ```
    poetry run ruff format
+   poetry run task lint
    poetry run task test
    ```
    Add or update tests in `tests/` if your change affects behaviour.
