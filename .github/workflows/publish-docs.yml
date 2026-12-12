@@ -67,7 +67,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version-file: 'pyproject.toml'
 
       - name: Install Poetry
         uses: snok/install-poetry@v1
@@ -81,11 +81,10 @@ jobs:
 
       - name: Run tests and generate coverage
         run: >-
-          poetry run pytest
-          -o "addopts=--cov=apc_lemmy_bot --cov-report=term-missing --cov-report=html:build/htmlcov"
+          poetry run task test
 
       - name: Build HTML documentation
-        run: poetry run sphinx-build --keep-going -b html docs/source docs/build/html
+        run: poetry run task docs-html
 
       - name: Prepare publication
         shell: bash
