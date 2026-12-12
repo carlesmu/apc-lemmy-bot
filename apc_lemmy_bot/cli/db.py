@@ -1,4 +1,6 @@
-#    Copyright (C) 2023-2025 Carles Muñoz Gorriz <carlesmu@internautas.org>
+#    Copyright (C) 2023-2026 Carles Muñoz Gorriz <carlesmu@internautas.org>
+#
+#    SPDX-License-Identifier: AGPL-3.0-or-later
 #
 #    This program is free software: you can redistribute it and/or modify
 #    it under the terms of the GNU Affero General Public License as
@@ -10,32 +12,29 @@
 #    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 #    GNU General Public License for more details.
 #
-#    You should have received a copy of the GNU General Public License
+#    You should have received a copy of the GNU Affero General Public License
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 """apc_lemmy_bot.cli db module."""
 
 import datetime
-import tempfile
-from pathlib import Path
+import logging
 from typing import Annotated, Any
 
 import typer
 
 import apc_lemmy_bot.database
 from apc_lemmy_bot import apc_lb_conf
+from apc_lemmy_bot.cli.formatting import format_event
 from apc_lemmy_bot.event import Event, get_dated_events
-from apc_lemmy_bot.lemmy import (
-    LemmyError,
-    create_event_post,
-    login,
-    upload_img,
-)
 from apc_lemmy_bot.resilient_uuid import UUID
+from apc_lemmy_bot.services.posting import post_event
 
 from . import app, callbacks, common
 
 __all__ = ["db"]
+
+logger = logging.getLogger(__name__)
 
 
 def _create_event_post(
@@ -77,86 +76,15 @@ def _create_event_post(
     typer.Exit
         If the event cannot be posted.
     """
-    if not silence:
-        print(
-            f"Logging to lemmy instance {apc_lb_conf.lemmy.instance}",
-            end=" ... ",
-        )
-    try:
-        lemmy = login(lemmy_instance, lemmy_user, lemmy_password)
-    except LemmyError as err:
-        print(f"\nLemmyError: {err}")
-        raise typer.Exit(1) from err
-
-    if not silence:
-        print("Logued.")
-
-    if not silence:
-        print(f"Posting {event.id}: {event.slugTitle}", end=" ... ")
-
-    # We check if we must upload the image to the lemmy instance
-    view = database_obj.get_view_by_id(UUID(event.id))
-    if (
-        view is not None
-        and "extended" in view.__dict__
-        and "images" in view.__dict__
-        and "imgSrc" in event.__dict__
-        and event.imgSrc is not None
-        and (view.extended.img_url is None or not view.extended.img_url)
-        and view.images[0]
-        and view.images[0].img
-    ):
-        # We upload the image from the database to the instance and we
-        # update the url of the image in the event.
-        if not silence:
-            print("Uploading image", end=" ... ")
-
-        _suffix: str = (
-            event.imgSrc.replace("/", "_").replace("\\", "_")
-            if event.imgSrc is not None
-            else ""
-        )
-        with tempfile.NamedTemporaryFile(
-            suffix=_suffix,
-            delete=False,
-        ) as tmp_file:
-            tmp_file.write(
-                apc_lemmy_bot.database.large_binary_to_bytes(
-                    view.images[0].img,
-                ),
-            )
-        tmp_file.close()
-        img_url = ""
-        try:
-            img_url = upload_img(lemmy, tmp_file.name)
-        except LemmyError as err:
-            Path(tmp_file.name).unlink()  # the temp file should be removed
-            print(f"\nLemmyError: {err}")
-            raise typer.Exit(1) from err
-
-        Path(tmp_file.name).unlink()  # the temp file should be removed
-
-        event.base_event_img_url = ""
-        event.imgSrc = img_url
-
-    try:
-        ret = create_event_post(
-            event,
-            lemmy,
-            lemmy_community,
-            langcode=event.langcode,
-        )
-    except LemmyError as err:
-        print(f"\nLemmyError: {err}")
-        raise typer.Exit(1) from err
-
-    if not silence:
-        if ret:
-            print(f"Posted: {ret['post_view']['post']['ap_id']}")
-        else:
-            print("Posted.")
-
-    return ret
+    return post_event(
+        event,
+        lemmy_instance,
+        lemmy_user,
+        lemmy_password,
+        lemmy_community,
+        database_obj=database_obj,
+        silence=silence,
+    )
 
 
 @app.command()
@@ -278,7 +206,7 @@ def db(
             # Get the data from supabase and we store it to the database:
             if not silence:
                 d_str = date_dt.strftime("%d %B")
-                print(f"Fetching events for date {d_str}:")
+                logger.info("Fetching events for date %s", d_str)
             events = get_dated_events(
                 date=date_dt,
                 url=supabase_url,
@@ -288,15 +216,14 @@ def db(
                 force_langcode=langcode if langcode else None,
             )
             if not silence:
-                print(f"{len(events)} fetched.")
+                logger.info("%d fetched.", len(events))
             for event in events:
                 if not silence:
-                    print(
-                        (
-                            f"- {apc_lb_conf.database} {event.id}: "
-                            f"{event.slugTitle}"
-                        ),
-                        end="... ",
+                    logger.info(
+                        "- %s %s: %s...",
+                        apc_lb_conf.database,
+                        event.id,
+                        event.slugTitle,
                     )
                 database_obj.add_event(event, silence)
 
@@ -317,8 +244,9 @@ def db(
                 date_dt.day,
             )
             if not silence:
-                print(
-                    f"{0 if not views else len(views)} found in the database.",
+                logger.info(
+                    "%d found in the database.",
+                    0 if not views else len(views),
                 )
             random_event = None
             if views:
@@ -327,7 +255,9 @@ def db(
                     date_dt,
                 )
             if not random_event:
-                print("There are not events for today or all has been posted.")
+                logger.warning(
+                    "There are not events for today or all has been posted."
+                )
             else:
                 post = _create_event_post(
                     random_event,
@@ -351,8 +281,9 @@ def db(
                 date_dt.day,
             )
             if not silence:
-                print(
-                    f"{0 if not views else len(views)} found in the database.",
+                logger.info(
+                    "%d found in the database.",
+                    0 if not views else len(views),
                 )
             random_event = None
             if views:
@@ -361,18 +292,11 @@ def db(
                     date_dt,
                 )
             if not random_event:
-                print("There are not events for today or all has been posted.")
+                logger.warning(
+                    "There are not events for today or all has been posted."
+                )
             else:
-                match output_format:
-                    case "json":
-                        print(random_event.json())
-                    case "txt":
-                        print(random_event.get_content())
-                    case "none":
-                        pass
-                    case _:
-                        msg = "Non recognized -f {output_format}"
-                        raise typer.BadParameter(msg)
+                format_event(random_event, output_format)
 
         case _:
             msg = f"Error: unexpected TO '{to_}'"

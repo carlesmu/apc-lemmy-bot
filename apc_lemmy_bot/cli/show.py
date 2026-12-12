@@ -1,4 +1,6 @@
-#    Copyright (C) 2023  Carles Muñoz Gorriz <carlesmu@internautas.org>
+#    Copyright (C) 2023-2026 Carles Muñoz Gorriz <carlesmu@internautas.org>
+#
+#    SPDX-License-Identifier: AGPL-3.0-or-later
 #
 #    This program is free software: you can redistribute it and/or modify
 #    it under the terms of the GNU Affero General Public License as
@@ -10,22 +12,26 @@
 #    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 #    GNU General Public License for more details.
 #
-#    You should have received a copy of the GNU General Public License
+#    You should have received a copy of the GNU Affero General Public License
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 """apc_lemmy_bot.cli show module."""
 
 import datetime
+import logging
 from typing import Annotated
 
 import typer
 
 from apc_lemmy_bot import apc_lb_conf
+from apc_lemmy_bot.cli.formatting import format_event
 from apc_lemmy_bot.event import get_dated_events
 
 from . import app, callbacks, common
 
 __all__ = ["show"]
+
+logger = logging.getLogger(__name__)
 
 
 @app.command()
@@ -63,7 +69,7 @@ def show(
             .astimezone(None)
             .strftime("%d %B")
         )
-        print(f"Fetching events for date {d_str}:")
+        logger.info("Fetching events for date %s:", d_str)
 
     events = get_dated_events(
         date=datetime.datetime.strptime(date, "%Y-%m-%d").astimezone(None),
@@ -75,16 +81,7 @@ def show(
     )
 
     for event in events:
-        match output_format:
-            case "json":
-                print(event.json())
-            case "txt":
-                print(event.get_content())
-            case "none":
-                pass
-            case _:
-                msg = "Non recognized -f {output_format}"
-                raise typer.BadParameter(msg)
+        format_event(event, output_format)
 
     if not silence:
-        print(f"{len(events)} fetched.")
+        logger.info("%d fetched.", len(events))
