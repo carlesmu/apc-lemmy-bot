@@ -18,6 +18,7 @@
 """apc_lemmy_bot.cli show module."""
 
 import datetime
+import logging
 from typing import Annotated
 
 import typer
@@ -29,6 +30,8 @@ from apc_lemmy_bot.event import get_dated_events
 from . import app, callbacks, common
 
 __all__ = ["show"]
+
+logger = logging.getLogger(__name__)
 
 
 @app.command()
@@ -66,7 +69,7 @@ def show(
             .astimezone(None)
             .strftime("%d %B")
         )
-        print(f"Fetching events for date {d_str}:")
+        logger.info("Fetching events for date %s:", d_str)
 
     events = get_dated_events(
         date=datetime.datetime.strptime(date, "%Y-%m-%d").astimezone(None),
@@ -81,4 +84,4 @@ def show(
         format_event(event, output_format)
 
     if not silence:
-        print(f"{len(events)} fetched.")
+        logger.info("%d fetched.", len(events))

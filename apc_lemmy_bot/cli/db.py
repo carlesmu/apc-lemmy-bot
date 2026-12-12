@@ -206,7 +206,7 @@ def db(
             # Get the data from supabase and we store it to the database:
             if not silence:
                 d_str = date_dt.strftime("%d %B")
-                print(f"Fetching events for date {d_str}:")
+                logger.info("Fetching events for date %s", d_str)
             events = get_dated_events(
                 date=date_dt,
                 url=supabase_url,
@@ -216,15 +216,14 @@ def db(
                 force_langcode=langcode if langcode else None,
             )
             if not silence:
-                print(f"{len(events)} fetched.")
+                logger.info("%d fetched.", len(events))
             for event in events:
                 if not silence:
-                    print(
-                        (
-                            f"- {apc_lb_conf.database} {event.id}: "
-                            f"{event.slugTitle}"
-                        ),
-                        end="... ",
+                    logger.info(
+                        "- %s %s: %s...",
+                        apc_lb_conf.database,
+                        event.id,
+                        event.slugTitle,
                     )
                 database_obj.add_event(event, silence)
 
@@ -245,8 +244,9 @@ def db(
                 date_dt.day,
             )
             if not silence:
-                print(
-                    f"{0 if not views else len(views)} found in the database.",
+                logger.info(
+                    "%d found in the database.",
+                    0 if not views else len(views),
                 )
             random_event = None
             if views:
@@ -255,7 +255,9 @@ def db(
                     date_dt,
                 )
             if not random_event:
-                print("There are not events for today or all has been posted.")
+                logger.warning(
+                    "There are not events for today or all has been posted."
+                )
             else:
                 post = _create_event_post(
                     random_event,
@@ -279,8 +281,9 @@ def db(
                 date_dt.day,
             )
             if not silence:
-                print(
-                    f"{0 if not views else len(views)} found in the database.",
+                logger.info(
+                    "%d found in the database.",
+                    0 if not views else len(views),
                 )
             random_event = None
             if views:
@@ -289,7 +292,9 @@ def db(
                     date_dt,
                 )
             if not random_event:
-                print("There are not events for today or all has been posted.")
+                logger.warning(
+                    "There are not events for today or all has been posted."
+                )
             else:
                 format_event(random_event, output_format)
 

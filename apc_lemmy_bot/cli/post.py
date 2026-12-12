@@ -1,4 +1,4 @@
-#    Copyright (C) 2023-2025 Carles Muñoz Gorriz <carlesmu@internautas.org>
+#    Copyright (C) 2023-2026 Carles Muñoz Gorriz <carlesmu@internautas.org>
 #
 #    This program is free software: you can redistribute it and/or modify
 #    it under the terms of the GNU Affero General Public License as
@@ -10,7 +10,7 @@
 #    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 #    GNU General Public License for more details.
 #
-#    You should have received a copy of the GNU General Public License
+#    You should have received a copy of the GNU Affero General Public License
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 """apc_lemmy_bot.cli post module."""
@@ -146,10 +146,7 @@ def post(
             .astimezone(None)
             .strftime("%d %B")
         )
-        print(
-            f"Fetching events for date {d_str}",
-            end=" ... ",
-        )
+        logger.info("Fetching events for date %s ...", d_str)
 
     events = get_dated_events(
         date=datetime.datetime.strptime(date, "%Y-%m-%d").astimezone(None),
@@ -161,7 +158,7 @@ def post(
     )
 
     if not silence:
-        print(f"{len(events)} fetched.")
+        logger.info("... %d fetched.", len(events))
 
     schedule = sched.scheduler(time.monotonic, time.sleep)
     acum_delay: int = 0
