@@ -1,13 +1,23 @@
-[![License: AGPLv3+](https://img.shields.io/badge/License-AGPLv3+-blue.svg)](https://www.gu.org/licenses/agpl-3.0)
+[![License: AGPLv3+](https://img.shields.io/badge/License-AGPLv3+-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 [![Python Version from PEP 621 TOML](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fcarlesmu%2Fapc-lemmy-bot%2Fmain%2Fpyproject.toml)](#)
-[![Python](https://img.shields.io/badge/python-3.13-blue.svg)](https://www.python.org/)
-
+[![Documentation](https://img.shields.io/badge/apc--lemmy--bot-docs-blue)](https://carlesmu.github.io/apc-lemmy-bot/)
 [![Latest release](https://img.shields.io/github/v/release/carlesmu/apc-lemmy-bot)](https://github.com/carlesmu/apc-lemmy-bot/releases/latest)
 [![Release date](https://img.shields.io/github/release-date/carlesmu/apc-lemmy-bot)](https://github.com/carlesmu/apc-lemmy-bot/releases/latest)
+
+[![CI](https://github.com/carlesmu/apc-lemmy-bot/actions/workflows/python-package.yml/badge.svg?branch=main)](https://github.com/carlesmu/apc-lemmy-bot/actions/workflows/python-package.yml)
+[![Coverage](https://codecov.io/gh/carlesmu/apc-lemmy-bot/branch/main/graph/badge.svg)](https://codecov.io/gh/carlesmu/apc-lemmy-bot)
 [![GitHub commits since latest release](https://img.shields.io/github/commits-since/carlesmu/apc-lemmy-bot/latest)](https://github.com/carlesmu/apc-lemmy-bot/commits/)
 
 # apc-lemmy-bot
-Post supabase database events to a Lemmy instance.
+
+A Python CLI that reads "events" from a Supabase database and posts them
+to a Lemmy community, or shows them locally.
+
+The bot is designed for automated, scheduled execution (e.g. via cron).
+It fetches the events for a given date, formats them with Markdown, and
+publishes them to Lemmy with a configurable delay between posts. It also
+keeps a local SQLite copy of the events, so it can post from the database
+when Supabase is unavailable, or avoid posting the same event twice.
 
 ## Automated execution with cron
 
@@ -33,14 +43,19 @@ If the Supabase synchronization fails, the Lemmy synchronization is
 still attempted and may publish outdated local data.
 
 ## License
-GNU Affero General Public License 3.
+The project is licensed under the [GNU Affero General Public License v3.0
+or later](https://github.com/carlesmu/apc-lemmy-bot/blob/main/LICENSE).
 
 ## Project policies
 Please read the following documents before contributing:
 
-- [Code of Conduct](CODE_OF_CONDUCT.md) — principles and expected behaviour in all project spaces.
-- [Contributing guidelines](CONTRIBUTING.md) — contribution process, coding standards, and AI-assisted contributions.
-- [Agent instructions](AGENTS.md) — development instructions, project conventions, tooling, and workflow requirements for AI coding agents.
+- [Code of Conduct](https://github.com/carlesmu/apc-lemmy-bot/CODE_OF_CONDUCT.md)
+  — principles and expected behaviour in all project spaces.
+- [Contributing guidelines](https://github.com/carlesmu/apc-lemmy-bot/CONTRIBUTING.md)
+  — contribution process, coding standards, and AI-assisted contributions.
+- [Agent instructions](https://github.com/carlesmu/apc-lemmy-bot/blob/main/AGENTS.md)
+  — development instructions, project conventions, tooling, and workflow
+  requirements for AI coding agents.
 
 ## Development
 
@@ -87,37 +102,69 @@ sudo apt-get install -y shellcheck
 ```
 
 ### Initial clone
-Note: depending on the OS, you should use either a `Scripts` or a `bin`
-directory.
-1. Clone the repository as described.
-2. Create a virtual environment and install poetry in it with pip:
+
+Note: depending on the OS, you should use either a `Script` or a `bin`
+      directory. Also, if `poetry` is not in you system, you can call it
+      using `.venv/bin/poetry`.
+
+1. Clone the repository:
+
    ```
+   git clone https://github.com/carlesmu/apc-lemmy-bot.git
    cd apc-lemmy-bot
+   ```
+
+2. Create a virtual environment and install Poetry in it:
+
+   ```
    python -m venv .venv
    .venv/bin/pip install poetry
    ```
 
-3. We will use that `venv` for development and update the dependencies and
-   the build system:
+3. Install the dependencies:
+
    ```
-   .venv/bin/poetry install --no-root
+   poetry install --no-root
    ```
-4. We have defined three dependency groups in *pyproject.toml*:
-   - The main dependencies, needed to run `apc-lemmy-bot`, and installed in
-     step 3.
-   - The dev dependencies, useful utilities to build and maintain the package,
-     and installed in step 3.
-   - Optional IDE dependencies for `Spyder`. Sometimes they are not
-     automatically installed with poetry, if you encounter this problem,
-     you can use:
-    `.venv/bin/pip install spyder`
-5. Install the *pre-commit* hooks:
+
+   This installs the main dependencies and the `dev` group.
+
+4. The `pyproject.toml` defines four dependency groups:
+
+   - `main`: the dependencies needed to run `apc-lemmy-bot` (installed
+     in step 3).
+   - `dev`: tools to build, test and maintain the package (installed in
+     step 3).
+   - `dev.docs`: Sphinx and the documentation tools (installed with
+     `poetry install --with dev.docs`).
+   - `dev.tools`: extra tools like `fawltydeps` (installed with
+     `poetry install --with dev.tools`).
+
+5. Install the pre-commit hooks:
+
    ```
    poetry run pre-commit install
    poetry run pre-commit install-hooks
    ```
 
+### Common tasks
+
+The project defines several `taskipy` tasks:
+- Run the tests:
+  `poetry run task test`
+- Run all the linters:
+  `poetry run task lint`
+- Build the package (cx_Freeze + poetry build):
+  `poetry run task build`
+- Build the documentation (HTML + manpage):
+  `poetry run task docs`
+- Clean the build artifacts and caches:
+  `poetry run task clean`
+- Build everything (package + docs):
+  `poetry run task build-all`
+
 ### Development cycle
+
 1. Create a new branch for the change:
    ```
    git switch main
