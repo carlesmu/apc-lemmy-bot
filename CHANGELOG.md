@@ -1,3 +1,14 @@
+## v0.9.0 (2026-12-12)
+
+### Feat
+
+- **core**: add network helpers
+- **core**: add helpers to find existing Lemmy posts
+
+### Fix
+
+- **core**: avoid duplicate Lemmy posts on retry
+
 ## v0.8.2 (2026-12-08)
 
 ### Fix
