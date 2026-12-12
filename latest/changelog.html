@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHANGELOG &mdash; apc-lemmy-bot 0.8.2 documentation</title>
+  <title>CHANGELOG &mdash; apc-lemmy-bot 0.9.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=dbee5847"></script>
+      <script src="_static/documentation_options.js?v=39bb1c6d"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/js/theme.js"></script>
@@ -54,50 +54,55 @@
 <li class="toctree-l1"><a class="reference internal" href="code_of_conduct.html">CODE OF CONDUCT</a></li>
 <li class="toctree-l1"><a class="reference internal" href="license.html">LICENSE</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">CHANGELOG</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#v0-8-2-2026-12-08">v0.8.2 (2026-12-08)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#v0-9-0-2026-12-12">v0.9.0 (2026-12-12)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#feat">Feat</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#fix">Fix</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#v0-8-2-2026-12-08">v0.8.2 (2026-12-08)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id1">Fix</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#refactor">Refactor</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#v0-8-1-2026-12-07">v0.8.1 (2026-12-07)</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#id1">Fix</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id2">Refactor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id2">Fix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id3">Refactor</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#v0-8-0-2026-12-04">v0.8.0 (2026-12-04)</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#feat">Feat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id4">Feat</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#v0-7-0-2025-11-08">v0.7.0 (2025-11-08)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#v0-6-5-2025-11-08">v0.6.5 (2025-11-08)</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#id3">Fix</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id4">Refactor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id5">Fix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id6">Refactor</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#v0-6-4-2025-11-03">v0.6.4 (2025-11-03)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#v0-6-3-2025-11-03">v0.6.3 (2025-11-03)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#v0-6-2-2025-11-03">v0.6.2 (2025-11-03)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#v0-6-1-2025-11-03">v0.6.1 (2025-11-03)</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#id5">Fix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id7">Fix</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#v0-6-0-2025-11-02">v0.6.0 (2025-11-02)</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#id6">Feat</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id7">Refactor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id8">Feat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id9">Refactor</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#v0-5-8-2025-07-09">v0.5.8 (2025-07-09)</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#id8">Fix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id10">Fix</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#v0-5-7-2025-07-08">v0.5.7 (2025-07-08)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#v0-5-6-2025-07-08">v0.5.6 (2025-07-08)</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#id9">Fix</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id10">Refactor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id11">Fix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id12">Refactor</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#v0-5-5-2025-06-11">v0.5.5 (2025-06-11)</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#id11">Fix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id13">Fix</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#v0-5-4-2025-06-11">v0.5.4 (2025-06-11)</a><ul>
@@ -105,59 +110,59 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#v0-5-3-2025-06-08">v0.5.3 (2025-06-08)</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#id12">Fix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id14">Fix</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#v0-5-2-2025-06-08">v0.5.2 (2025-06-08)</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#id13">Fix</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id14">Refactor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id15">Fix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id16">Refactor</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#v0-5-1-2025-06-01">v0.5.1 (2025-06-01)</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#id15">Fix</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="#v0-5-0-2025-05-31">v0.5.0 (2025-05-31)</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#id16">Feat</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#id17">Fix</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#v0-4-5-2025-04-05">v0.4.5 (2025-04-05)</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#id18">Fix</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="#v0-4-4-2025-01-18">v0.4.4 (2025-01-18)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#v0-5-0-2025-05-31">v0.5.0 (2025-05-31)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id18">Feat</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#id19">Fix</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#v0-4-3-2025-01-16">v0.4.3 (2025-01-16)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#v0-4-5-2025-04-05">v0.4.5 (2025-04-05)</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#id20">Fix</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id21">Perf</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#v0-4-4-2025-01-18">v0.4.4 (2025-01-18)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id21">Fix</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#v0-4-3-2025-01-16">v0.4.3 (2025-01-16)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id22">Fix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id23">Perf</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#v0-4-2-2024-04-28">v0.4.2 (2024-04-28)</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#id22">Perf</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id24">Perf</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#v0-4-0-2023-08-19">v0.4.0 (2023-08-19)</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#id23">Feat</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id24">Fix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id25">Feat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id26">Fix</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#v0-3-1-2023-07-18">v0.3.1 (2023-07-18)</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#id25">Feat</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id26">Fix</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id27">Refactor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id27">Feat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id28">Fix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id29">Refactor</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#v0-2-0-2023-07-03">v0.2.0 (2023-07-03)</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#id28">Feat</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id29">Fix</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id30">Refactor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id30">Feat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id31">Fix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id32">Refactor</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#v0-1-1-2023-06-29">v0.1.1 (2023-06-29)</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#id31">Fix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id33">Fix</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#v0-1-0-2023-06-29">v0.1.0 (2023-06-29)</a></li>
@@ -195,10 +200,26 @@
              
   <section id="changelog">
 <h1>CHANGELOG<a class="headerlink" href="#changelog" title="Link to this heading"></a></h1>
-<section id="v0-8-2-2026-12-08">
-<h2>v0.8.2 (2026-12-08)<a class="headerlink" href="#v0-8-2-2026-12-08" title="Link to this heading"></a></h2>
+<section id="v0-9-0-2026-12-12">
+<h2>v0.9.0 (2026-12-12)<a class="headerlink" href="#v0-9-0-2026-12-12" title="Link to this heading"></a></h2>
+<section id="feat">
+<h3>Feat<a class="headerlink" href="#feat" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>core</strong>: add network helpers</p></li>
+<li><p><strong>core</strong>: add helpers to find existing Lemmy posts</p></li>
+</ul>
+</section>
 <section id="fix">
 <h3>Fix<a class="headerlink" href="#fix" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>core</strong>: avoid duplicate Lemmy posts on retry</p></li>
+</ul>
+</section>
+</section>
+<section id="v0-8-2-2026-12-08">
+<h2>v0.8.2 (2026-12-08)<a class="headerlink" href="#v0-8-2-2026-12-08" title="Link to this heading"></a></h2>
+<section id="id1">
+<h3>Fix<a class="headerlink" href="#id1" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><strong>core</strong>: log missing event links</p></li>
 <li><p><strong>cli</strong>: fix typos in the –lm-community help text</p></li>
@@ -215,8 +236,8 @@
 </section>
 <section id="v0-8-1-2026-12-07">
 <h2>v0.8.1 (2026-12-07)<a class="headerlink" href="#v0-8-1-2026-12-07" title="Link to this heading"></a></h2>
-<section id="id1">
-<h3>Fix<a class="headerlink" href="#id1" title="Link to this heading"></a></h3>
+<section id="id2">
+<h3>Fix<a class="headerlink" href="#id2" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><strong>core</strong>: use logging instead of warnings for runtime errors</p></li>
 <li><p><strong>core</strong>: actually update the event view</p></li>
@@ -231,8 +252,8 @@
 <li><p>quote links to be url parseable</p></li>
 </ul>
 </section>
-<section id="id2">
-<h3>Refactor<a class="headerlink" href="#id2" title="Link to this heading"></a></h3>
+<section id="id3">
+<h3>Refactor<a class="headerlink" href="#id3" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><strong>tests</strong>: add conftest.py with shared fixtures</p></li>
 <li><p>Use assignment expressions, a helper to remove a long try statement and correct typo</p></li>
@@ -241,8 +262,8 @@
 </section>
 <section id="v0-8-0-2026-12-04">
 <h2>v0.8.0 (2026-12-04)<a class="headerlink" href="#v0-8-0-2026-12-04" title="Link to this heading"></a></h2>
-<section id="feat">
-<h3>Feat<a class="headerlink" href="#feat" title="Link to this heading"></a></h3>
+<section id="id4">
+<h3>Feat<a class="headerlink" href="#id4" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><strong>event.py</strong>: improve event date handling and title generation</p></li>
 </ul>
@@ -253,8 +274,8 @@
 </section>
 <section id="v0-6-5-2025-11-08">
 <h2>v0.6.5 (2025-11-08)<a class="headerlink" href="#v0-6-5-2025-11-08" title="Link to this heading"></a></h2>
-<section id="id3">
-<h3>Fix<a class="headerlink" href="#id3" title="Link to this heading"></a></h3>
+<section id="id5">
+<h3>Fix<a class="headerlink" href="#id5" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><strong>nice_title</strong>: don’t break a paragraph with the dot of ‘ V.’</p></li>
 <li><p><strong>uuid</strong>: add a new resilient_uuid.py source code as a workaround for malformed upstream uuids</p></li>
@@ -262,8 +283,8 @@
 <li><p>add a new source file to handle UUIDs that could be malformed</p></li>
 </ul>
 </section>
-<section id="id4">
-<h3>Refactor<a class="headerlink" href="#id4" title="Link to this heading"></a></h3>
+<section id="id6">
+<h3>Refactor<a class="headerlink" href="#id6" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>use tuple instead of list</p></li>
 <li><p>improve annotations of UUID/R_UUID</p></li>
@@ -282,8 +303,8 @@
 </section>
 <section id="v0-6-1-2025-11-03">
 <h2>v0.6.1 (2025-11-03)<a class="headerlink" href="#v0-6-1-2025-11-03" title="Link to this heading"></a></h2>
-<section id="id5">
-<h3>Fix<a class="headerlink" href="#id5" title="Link to this heading"></a></h3>
+<section id="id7">
+<h3>Fix<a class="headerlink" href="#id7" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><strong>nice_title</strong>: scape some acronymous dots to compose the title</p></li>
 </ul>
@@ -291,14 +312,14 @@
 </section>
 <section id="v0-6-0-2025-11-02">
 <h2>v0.6.0 (2025-11-02)<a class="headerlink" href="#v0-6-0-2025-11-02" title="Link to this heading"></a></h2>
-<section id="id6">
-<h3>Feat<a class="headerlink" href="#id6" title="Link to this heading"></a></h3>
+<section id="id8">
+<h3>Feat<a class="headerlink" href="#id8" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><strong>lemmy-title</strong>: stop the title after the first doc+space</p></li>
 </ul>
 </section>
-<section id="id7">
-<h3>Refactor<a class="headerlink" href="#id7" title="Link to this heading"></a></h3>
+<section id="id9">
+<h3>Refactor<a class="headerlink" href="#id9" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><strong>event.py</strong>: add <strong>hash</strong> method to Event class</p></li>
 </ul>
@@ -306,8 +327,8 @@
 </section>
 <section id="v0-5-8-2025-07-09">
 <h2>v0.5.8 (2025-07-09)<a class="headerlink" href="#v0-5-8-2025-07-09" title="Link to this heading"></a></h2>
-<section id="id8">
-<h3>Fix<a class="headerlink" href="#id8" title="Link to this heading"></a></h3>
+<section id="id10">
+<h3>Fix<a class="headerlink" href="#id10" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><strong>event.py</strong>: correct tag line and link creating the post</p></li>
 </ul>
@@ -318,15 +339,15 @@
 </section>
 <section id="v0-5-6-2025-07-08">
 <h2>v0.5.6 (2025-07-08)<a class="headerlink" href="#v0-5-6-2025-07-08" title="Link to this heading"></a></h2>
-<section id="id9">
-<h3>Fix<a class="headerlink" href="#id9" title="Link to this heading"></a></h3>
+<section id="id11">
+<h3>Fix<a class="headerlink" href="#id11" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><strong>event.py</strong>: remove spaces from tags and their search link</p></li>
 <li><p><strong>s/rel.sh</strong>: execute the <code class="docutils literal notranslate"><span class="pre">gh</span></code> order when confirmed</p></li>
 </ul>
 </section>
-<section id="id10">
-<h3>Refactor<a class="headerlink" href="#id10" title="Link to this heading"></a></h3>
+<section id="id12">
+<h3>Refactor<a class="headerlink" href="#id12" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>add type parameters for generic type <code class="docutils literal notranslate"><span class="pre">dict</span></code> in annotations</p></li>
 </ul>
@@ -334,8 +355,8 @@
 </section>
 <section id="v0-5-5-2025-06-11">
 <h2>v0.5.5 (2025-06-11)<a class="headerlink" href="#v0-5-5-2025-06-11" title="Link to this heading"></a></h2>
-<section id="id11">
-<h3>Fix<a class="headerlink" href="#id11" title="Link to this heading"></a></h3>
+<section id="id13">
+<h3>Fix<a class="headerlink" href="#id13" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><strong>s/rel.sh</strong>: execute the gh cmd when confirmed and find the right files for the release</p></li>
 </ul>
@@ -352,8 +373,8 @@
 </section>
 <section id="v0-5-3-2025-06-08">
 <h2>v0.5.3 (2025-06-08)<a class="headerlink" href="#v0-5-3-2025-06-08" title="Link to this heading"></a></h2>
-<section id="id12">
-<h3>Fix<a class="headerlink" href="#id12" title="Link to this heading"></a></h3>
+<section id="id14">
+<h3>Fix<a class="headerlink" href="#id14" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>add missed ‘i’ in tags loop</p></li>
 </ul>
@@ -361,14 +382,14 @@
 </section>
 <section id="v0-5-2-2025-06-08">
 <h2>v0.5.2 (2025-06-08)<a class="headerlink" href="#v0-5-2-2025-06-08" title="Link to this heading"></a></h2>
-<section id="id13">
-<h3>Fix<a class="headerlink" href="#id13" title="Link to this heading"></a></h3>
+<section id="id15">
+<h3>Fix<a class="headerlink" href="#id15" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>restore required imports</p></li>
 </ul>
 </section>
-<section id="id14">
-<h3>Refactor<a class="headerlink" href="#id14" title="Link to this heading"></a></h3>
+<section id="id16">
+<h3>Refactor<a class="headerlink" href="#id16" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>refactor code</p></li>
 <li><p>upgrade the code with <code class="docutils literal notranslate"><span class="pre">ruff</span> <span class="pre">check</span> <span class="pre">--select</span> <span class="pre">UP</span> <span class="pre">--fix</span></code></p></li>
@@ -403,8 +424,8 @@
 </section>
 <section id="v0-5-1-2025-06-01">
 <h2>v0.5.1 (2025-06-01)<a class="headerlink" href="#v0-5-1-2025-06-01" title="Link to this heading"></a></h2>
-<section id="id15">
-<h3>Fix<a class="headerlink" href="#id15" title="Link to this heading"></a></h3>
+<section id="id17">
+<h3>Fix<a class="headerlink" href="#id17" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>add # ‘to’ the linked text in tags</p></li>
 </ul>
@@ -412,14 +433,14 @@
 </section>
 <section id="v0-5-0-2025-05-31">
 <h2>v0.5.0 (2025-05-31)<a class="headerlink" href="#v0-5-0-2025-05-31" title="Link to this heading"></a></h2>
-<section id="id16">
-<h3>Feat<a class="headerlink" href="#id16" title="Link to this heading"></a></h3>
+<section id="id18">
+<h3>Feat<a class="headerlink" href="#id18" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>add a link to the tags to search in the current instance other posts with this tag</p></li>
 </ul>
 </section>
-<section id="id17">
-<h3>Fix<a class="headerlink" href="#id17" title="Link to this heading"></a></h3>
+<section id="id19">
+<h3>Fix<a class="headerlink" href="#id19" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><strong>database</strong>: remove the uniqueness of the slugTitle index of the table events</p></li>
 </ul>
@@ -427,8 +448,8 @@
 </section>
 <section id="v0-4-5-2025-04-05">
 <h2>v0.4.5 (2025-04-05)<a class="headerlink" href="#v0-4-5-2025-04-05" title="Link to this heading"></a></h2>
-<section id="id18">
-<h3>Fix<a class="headerlink" href="#id18" title="Link to this heading"></a></h3>
+<section id="id20">
+<h3>Fix<a class="headerlink" href="#id20" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>Try 3 times to post a message</p></li>
 </ul>
@@ -436,8 +457,8 @@
 </section>
 <section id="v0-4-4-2025-01-18">
 <h2>v0.4.4 (2025-01-18)<a class="headerlink" href="#v0-4-4-2025-01-18" title="Link to this heading"></a></h2>
-<section id="id19">
-<h3>Fix<a class="headerlink" href="#id19" title="Link to this heading"></a></h3>
+<section id="id21">
+<h3>Fix<a class="headerlink" href="#id21" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>updated commitizen version_provider: “poetry” -&gt; “pep621”</p></li>
 </ul>
@@ -445,14 +466,14 @@
 </section>
 <section id="v0-4-3-2025-01-16">
 <h2>v0.4.3 (2025-01-16)<a class="headerlink" href="#v0-4-3-2025-01-16" title="Link to this heading"></a></h2>
-<section id="id20">
-<h3>Fix<a class="headerlink" href="#id20" title="Link to this heading"></a></h3>
+<section id="id22">
+<h3>Fix<a class="headerlink" href="#id22" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>Check that a image have imageSrc informed</p></li>
 </ul>
 </section>
-<section id="id21">
-<h3>Perf<a class="headerlink" href="#id21" title="Link to this heading"></a></h3>
+<section id="id23">
+<h3>Perf<a class="headerlink" href="#id23" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><strong>post-timeout</strong>: increased from 3 seconds to 10</p></li>
 </ul>
@@ -460,8 +481,8 @@
 </section>
 <section id="v0-4-2-2024-04-28">
 <h2>v0.4.2 (2024-04-28)<a class="headerlink" href="#v0-4-2-2024-04-28" title="Link to this heading"></a></h2>
-<section id="id22">
-<h3>Perf<a class="headerlink" href="#id22" title="Link to this heading"></a></h3>
+<section id="id24">
+<h3>Perf<a class="headerlink" href="#id24" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><strong>Lemmy</strong>: use raise_exceptions=True to create the Lemmy object</p></li>
 </ul>
@@ -469,15 +490,15 @@
 </section>
 <section id="v0-4-0-2023-08-19">
 <h2>v0.4.0 (2023-08-19)<a class="headerlink" href="#v0-4-0-2023-08-19" title="Link to this heading"></a></h2>
-<section id="id23">
-<h3>Feat<a class="headerlink" href="#id23" title="Link to this heading"></a></h3>
+<section id="id25">
+<h3>Feat<a class="headerlink" href="#id25" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>We can now upload images to lemmy when they are not online</p></li>
 <li><p><strong>callbacks</strong>: The supabase options are not required in all cases</p></li>
 </ul>
 </section>
-<section id="id24">
-<h3>Fix<a class="headerlink" href="#id24" title="Link to this heading"></a></h3>
+<section id="id26">
+<h3>Fix<a class="headerlink" href="#id26" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><strong>**init**</strong>: No initialize some of the config vars</p></li>
 <li><p><strong>Image</strong>: Missed f” quoted repr</p></li>
@@ -486,16 +507,16 @@
 </section>
 <section id="v0-3-1-2023-07-18">
 <h2>v0.3.1 (2023-07-18)<a class="headerlink" href="#v0-3-1-2023-07-18" title="Link to this heading"></a></h2>
-<section id="id25">
-<h3>Feat<a class="headerlink" href="#id25" title="Link to this heading"></a></h3>
+<section id="id27">
+<h3>Feat<a class="headerlink" href="#id27" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><strong>docs</strong>: create documentation using sphinx</p></li>
 <li><p><strong>local-database</strong>: added a new module and cli option to use a local database to track events</p></li>
 <li><p>added a local database config file name</p></li>
 </ul>
 </section>
-<section id="id26">
-<h3>Fix<a class="headerlink" href="#id26" title="Link to this heading"></a></h3>
+<section id="id28">
+<h3>Fix<a class="headerlink" href="#id28" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><strong>cli</strong>: added envbar for –database option and improved description</p></li>
 <li><p><strong>dependencies</strong>: added missed dependency in sqlalchemy-utils</p></li>
@@ -503,8 +524,8 @@
 <li><p><strong>langcode</strong>: corrected wrong type</p></li>
 </ul>
 </section>
-<section id="id27">
-<h3>Refactor<a class="headerlink" href="#id27" title="Link to this heading"></a></h3>
+<section id="id29">
+<h3>Refactor<a class="headerlink" href="#id29" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><strong>mypy</strong>: more typing compliant</p></li>
 <li><p>added py.typed hint file</p></li>
@@ -513,21 +534,21 @@
 </section>
 <section id="v0-2-0-2023-07-03">
 <h2>v0.2.0 (2023-07-03)<a class="headerlink" href="#v0-2-0-2023-07-03" title="Link to this heading"></a></h2>
-<section id="id28">
-<h3>Feat<a class="headerlink" href="#id28" title="Link to this heading"></a></h3>
+<section id="id30">
+<h3>Feat<a class="headerlink" href="#id30" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>Added support to langcode in the events and storing in lemmy</p></li>
 <li><p><strong>event.py</strong>: Use some markdawn in the description (citation)</p></li>
 </ul>
 </section>
-<section id="id29">
-<h3>Fix<a class="headerlink" href="#id29" title="Link to this heading"></a></h3>
+<section id="id31">
+<h3>Fix<a class="headerlink" href="#id31" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><strong>cli</strong>: corrected imports, sorted callbacks and added callback for supabase key</p></li>
 </ul>
 </section>
-<section id="id30">
-<h3>Refactor<a class="headerlink" href="#id30" title="Link to this heading"></a></h3>
+<section id="id32">
+<h3>Refactor<a class="headerlink" href="#id32" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><strong>conf</strong>: move initial values to conf estruct</p></li>
 <li><p><strong>lemmy.py</strong>: don’t use protecter member _requestor.nodeinfo</p></li>
@@ -538,8 +559,8 @@
 </section>
 <section id="v0-1-1-2023-06-29">
 <h2>v0.1.1 (2023-06-29)<a class="headerlink" href="#v0-1-1-2023-06-29" title="Link to this heading"></a></h2>
-<section id="id31">
-<h3>Fix<a class="headerlink" href="#id31" title="Link to this heading"></a></h3>
+<section id="id33">
+<h3>Fix<a class="headerlink" href="#id33" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><strong>pyproject.toml</strong>: use tags prefixed with v</p></li>
 </ul>

@@ -1,0 +1,411 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>apc_lemmy_bot.cli.callbacks &mdash; apc-lemmy-bot 0.9.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=39bb1c6d"></script>
+      <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+    <link rel="next" title="apc_lemmy_bot.cli.common" href="../common/index.html" />
+    <link rel="prev" title="apc_lemmy_bot.cli" href="../index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            apc-lemmy-bot
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">How to:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../usage.html">Command line</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../readme.html">README</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../contributing.html">CONTRIBUTING</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../code_of_conduct.html">CODE OF CONDUCT</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../license.html">LICENSE</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../changelog.html">CHANGELOG</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Generated docs:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../../index.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../../index.html">apc_lemmy_bot</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="../../index.html#submodules">Submodules</a><ul class="current">
+<li class="toctree-l4 current"><a class="reference internal" href="../index.html">apc_lemmy_bot.cli</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../database/index.html">apc_lemmy_bot.database</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../event/index.html">apc_lemmy_bot.event</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../lemmy/index.html">apc_lemmy_bot.lemmy</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../network/index.html">apc_lemmy_bot.network</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../resilient_uuid/index.html">apc_lemmy_bot.resilient_uuid</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../index.html#attributes">Attributes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../index.html#classes">Classes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../index.html#package-contents">Package Contents</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">apc-lemmy-bot</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">API Reference</a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">apc_lemmy_bot</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">apc_lemmy_bot.cli</a></li>
+      <li class="breadcrumb-item active">apc_lemmy_bot.cli.callbacks</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../../_sources/autoapi/apc_lemmy_bot/cli/callbacks/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-apc_lemmy_bot.cli.callbacks">
+<span id="apc-lemmy-bot-cli-callbacks"></span><h1>apc_lemmy_bot.cli.callbacks<a class="headerlink" href="#module-apc_lemmy_bot.cli.callbacks" title="Link to this heading"></a></h1>
+<p>apc_lemmy_bot cli.callbacks module.</p>
+<section id="functions">
+<h2>Functions<a class="headerlink" href="#functions" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.callbacks.date" title="apc_lemmy_bot.cli.callbacks.date"><code class="xref py py-obj docutils literal notranslate"><span class="pre">date</span></code></a>(input_date) → str</p></td>
+<td><p>Validate a date argument.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.callbacks.from_" title="apc_lemmy_bot.cli.callbacks.from_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_</span></code></a>(value) → str</p></td>
+<td><p>Validate the FROM argument.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.callbacks.langcode" title="apc_lemmy_bot.cli.callbacks.langcode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">langcode</span></code></a>(value) → str | None</p></td>
+<td><p>Validate the --langcode option.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.callbacks.output_format" title="apc_lemmy_bot.cli.callbacks.output_format"><code class="xref py py-obj docutils literal notranslate"><span class="pre">output_format</span></code></a>(value) → str</p></td>
+<td><p>Validate the --format option.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.callbacks.supabase_key" title="apc_lemmy_bot.cli.callbacks.supabase_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">supabase_key</span></code></a>(ctx, value) → str</p></td>
+<td><p>Validate the --sb-key option.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.callbacks.to_" title="apc_lemmy_bot.cli.callbacks.to_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">to_</span></code></a>(value) → str</p></td>
+<td><p>Validate the TO argument.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.callbacks.version" title="apc_lemmy_bot.cli.callbacks.version"><code class="xref py py-obj docutils literal notranslate"><span class="pre">version</span></code></a>(value) → None</p></td>
+<td><p>Validate the --version option and shows the version and exit.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.callbacks.url" title="apc_lemmy_bot.cli.callbacks.url"><code class="xref py py-obj docutils literal notranslate"><span class="pre">url</span></code></a>(ctx, input_url) → str</p></td>
+<td><p>Validate a valid URL.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.callbacks.silence" title="apc_lemmy_bot.cli.callbacks.silence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">silence</span></code></a>(value) → bool</p></td>
+<td><p>Validate the option --silence.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="apc_lemmy_bot.cli.callbacks.date">
+<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.callbacks.</span></span><span class="sig-name descname"><span class="pre">date</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_date</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../../../../_modules/apc_lemmy_bot/cli/callbacks.html#date"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#apc_lemmy_bot.cli.callbacks.date" title="Link to this definition"></a></dt>
+<dd><p>Validate a date argument.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>input_date</strong><span class="classifier">str</span></dt><dd><p>The date to validate, in <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span></code> format.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>str</dt><dd><p>The date in <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span></code> format.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>typer.BadParameter</dt><dd><p>If the date is not in the expected format.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="apc_lemmy_bot.cli.callbacks.from_">
+<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.callbacks.</span></span><span class="sig-name descname"><span class="pre">from_</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../../../../_modules/apc_lemmy_bot/cli/callbacks.html#from_"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#apc_lemmy_bot.cli.callbacks.from_" title="Link to this definition"></a></dt>
+<dd><p>Validate the FROM argument.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>value</strong><span class="classifier">str</span></dt><dd><p>the source of the events. Right values are: <strong>SUPABASE</strong> and
+<strong>DATABASE</strong>.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>str</dt><dd><p>The FROM argument in upper case.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>typer.BadParameter</dt><dd><p>When we cannot validate the input.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="apc_lemmy_bot.cli.callbacks.langcode">
+<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.callbacks.</span></span><span class="sig-name descname"><span class="pre">langcode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../../../_modules/apc_lemmy_bot/cli/callbacks.html#langcode"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#apc_lemmy_bot.cli.callbacks.langcode" title="Link to this definition"></a></dt>
+<dd><p>Validate the –langcode option.</p>
+<p>It should have format XX or None.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>value</strong><span class="classifier">str | None</span></dt><dd><p>The language code in ISO 639 format or None for no language code.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>str | None</dt><dd><p>The validated language code or None if that was the input.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>typer.BadParameter</dt><dd><p>When we cannot validate the language code.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="apc_lemmy_bot.cli.callbacks.output_format">
+<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.callbacks.</span></span><span class="sig-name descname"><span class="pre">output_format</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../../../../_modules/apc_lemmy_bot/cli/callbacks.html#output_format"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#apc_lemmy_bot.cli.callbacks.output_format" title="Link to this definition"></a></dt>
+<dd><p>Validate the –format option.</p>
+<p>It should be ‘json’, ‘txt’ or ‘none’.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>value</strong><span class="classifier">str</span></dt><dd><p>the format option.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>str</dt><dd><p>the output format in lower case.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>typer.BadParameter</dt><dd><p>When we cannot validate the option.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="apc_lemmy_bot.cli.callbacks.supabase_key">
+<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.callbacks.</span></span><span class="sig-name descname"><span class="pre">supabase_key</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">typer.Context</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../../../../_modules/apc_lemmy_bot/cli/callbacks.html#supabase_key"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#apc_lemmy_bot.cli.callbacks.supabase_key" title="Link to this definition"></a></dt>
+<dd><p>Validate the –sb-key option.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>ctx</strong><span class="classifier">typer.Context</span></dt><dd><p>The context of the command.</p>
+</dd>
+<dt><strong>value</strong><span class="classifier">str</span></dt><dd><p>The SUPABASE key.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>str</dt><dd><p>The SUPABASE key.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>typer.BadParameter</dt><dd><p>When we cannot validate the option.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="apc_lemmy_bot.cli.callbacks.to_">
+<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.callbacks.</span></span><span class="sig-name descname"><span class="pre">to_</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../../../../_modules/apc_lemmy_bot/cli/callbacks.html#to_"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#apc_lemmy_bot.cli.callbacks.to_" title="Link to this definition"></a></dt>
+<dd><p>Validate the TO argument.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>value</strong><span class="classifier">str</span></dt><dd><p>the destination of the events. Right values are: <strong>DATABASE</strong>,
+<strong>LEMMY</strong> or <strong>SHOW</strong></p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>str</dt><dd><p>The TO argument in upper case.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>typer.BadParameter</dt><dd><p>When we cannot validate the option.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="apc_lemmy_bot.cli.callbacks.version">
+<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.callbacks.</span></span><span class="sig-name descname"><span class="pre">version</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../../../_modules/apc_lemmy_bot/cli/callbacks.html#version"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#apc_lemmy_bot.cli.callbacks.version" title="Link to this definition"></a></dt>
+<dd><p>Validate the –version option and shows the version and exit.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>value</strong><span class="classifier">bool</span></dt><dd><p>If the version should be shown.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>typer.Exit</dt><dd><p>After the version is shown.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="apc_lemmy_bot.cli.callbacks.url">
+<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.callbacks.</span></span><span class="sig-name descname"><span class="pre">url</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">typer.Context</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../../../../_modules/apc_lemmy_bot/cli/callbacks.html#url"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#apc_lemmy_bot.cli.callbacks.url" title="Link to this definition"></a></dt>
+<dd><p>Validate a valid URL.</p>
+<p>It should have protocols ‘file’, ‘http’ or ‘https’.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>ctx</strong><span class="classifier">typer.Context</span></dt><dd><p>The option value.</p>
+</dd>
+<dt><strong>input_url: str</strong></dt><dd><p>The input url.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt><strong>value</strong><span class="classifier">str</span></dt><dd><p>The url.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>typer.BadParameter</dt><dd><p>When we cannot validate the option.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="apc_lemmy_bot.cli.callbacks.silence">
+<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.callbacks.</span></span><span class="sig-name descname"><span class="pre">silence</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../../../../_modules/apc_lemmy_bot/cli/callbacks.html#silence"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#apc_lemmy_bot.cli.callbacks.silence" title="Link to this definition"></a></dt>
+<dd><p>Validate the option –silence.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>value</strong><span class="classifier">bool</span></dt><dd><p>the option value.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt><strong>value</strong><span class="classifier">bool</span></dt><dd><p>The option value.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../index.html" class="btn btn-neutral float-left" title="apc_lemmy_bot.cli" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../common/index.html" class="btn btn-neutral float-right" title="apc_lemmy_bot.cli.common" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023-2026, Carles Muñoz Gorriz.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -119,7 +119,7 @@ Module Contents
    ..
        !! processed by numpydoc !!
 
-.. py:function:: create_event_post(event: apc_lemmy_bot.event.Event, lemmy: pythorhead.Lemmy, community: str = apc_lb_conf.lemmy.community, honeypot: str | None = None, langcode: str | None = None, retries: int = 3) -> dict[Any, Any] | None
+.. py:function:: create_event_post(event: apc_lemmy_bot.event.Event, lemmy: pythorhead.Lemmy, community: str = apc_lb_conf.lemmy.community, honeypot: str | None = None, langcode: str | None = None, retries: int = 3, check_retries: int = 3, check_delay: float = 1.0, network_error_delay: float = 2.0, retry_delay: float = 5.0, check_before_create: bool = False) -> dict[Any, Any] | None
 
    
    Create a Lemmy post using an event.
