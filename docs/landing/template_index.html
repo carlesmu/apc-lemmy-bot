@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>apc-lemmy-bot</title>
+  <style>
+    :root {
+      --fg: #1a1a1a;
+      --bg: #fafafa;
+      --link: #0366d6;
+      --muted: #6a737d;
+      --border: #e1e4e8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --fg: #e6edf3;
+        --bg: #0d1117;
+        --link: #58a6ff;
+        --muted: #8b949e;
+        --border: #30363d;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      color: var(--fg);
+      background: var(--bg);
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+    h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    p { margin: 0.5rem 0; }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .subtitle { color: var(--muted); margin-bottom: 2rem; }
+    .versions { list-style: none; padding: 0; }
+    .versions li {
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .versions li:last-child { border-bottom: none; }
+    .version-links { float: right; }
+    .version-links a { margin-left: 0.75rem; }
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <h1>apc-lemmy-bot</h1>
+  <p class="subtitle">
+    A Python CLI that posts events from a Supabase database to a
+    Lemmy community, or shows them locally.
+  </p>
+
+  <p>
+    <a href="https://github.com/carlesmu/apc-lemmy-bot">
+      View on GitHub →
+    </a>
+  </p>
+
+  <h2>Latest</h2>
+  <ul>
+    <li><a href="latest/">Documentation</a></li>
+    <li><a href="coverage/latest/">Test coverage</a></li>
+  </ul>
+
+  <h2>Versions</h2>
+  <ul class="versions">
+    <!-- VERSIONS_PLACEHOLDER -->
+  </ul>
+
+  <p class="muted">
+    Documentation and test coverage by release.
+  </p>
+</body>
+</html>

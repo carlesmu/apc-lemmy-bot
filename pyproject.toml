@@ -35,7 +35,7 @@ apc_lemmy_bot = "apc_lemmy_bot.__main__:main"
 
 
 [tool.codespell]
-skip = "*.po,poetry.lock,build,htmlcov,docs/_build"
+skip = "*.po,poetry.lock,build,htmlcov,docs/_build,*/docs/site/*"
 count = false
 quiet = 3
 
@@ -99,16 +99,17 @@ packages = [
 ]
 include = [
     { path = "docs/source", format = ["sdist"] },
-    "docs/make.bat",
-    "docs/Makefile",
+    { path = "docs/landing", format = ["sdist"] },
+    { path = "docs/make.bat", format = ["sdist"] },
+    { path = "docs/Makefile", format = ["sdist"] },
     { path = "examples", format = ["sdist"] },
     { path = "scripts", format = ["sdist"] },
     { path = "tests", format = ["sdist"] },
-    "AGENTS.md",
-    "CHANGELOG.md",
-    "CLAUDE.md",
-    "CODE_OF_CONDUCT.md",
-    "CONTRIBUTING.md",
+    { path = "AGENTS.md", format = ["sdist"] },
+    { path = "CHANGELOG.md", format = ["sdist"] },
+    { path = "CLAUDE.md", format = ["sdist"] },
+    { path = "CODE_OF_CONDUCT.md", format = ["sdist"] },
+    { path = "CONTRIBUTING.md", format = ["sdist"] },
     "LICENSE",
     "README.md",
 ]
@@ -336,10 +337,13 @@ clean = { cmd = '''
   echo "- python scripts/clean.py" && python scripts/clean.py
   ''', help = "runs scripts/clean.py" }
 build-all = {cmd = "task build && task docs", help = "builds the package and the docs"}
-docs = { cmd = "task docs-html && task docs-man", help = "creates all docs" }
+docs = { cmd = '''
+  task docs-html && task docs-man
+  ''', help = "creates all docs" }
 docs-html = { cmd = '''
-  echo "- cd docs && make html:" && cd docs && make html
-  ''', help = "creates html docs" }
+  echo "- cd docs && make html && cd .. && python scripts/build_landing.py:" &&
+  cd docs && make html && cd .. && python scripts/build_landing.py
+  ''', help = "creates html docs and landing site" }
 docs-man = { cmd = '''
   echo "- cd docs && make man:" && cd docs && make man
   ''', help = "creates manpage" }

@@ -23,7 +23,10 @@ Do not call `pytest`, `ruff`, or `mypy` directly without the `poetry run` prefix
 - Create a branch before starting: `git switch -c <type>/<short-slug>`
   (e.g. `fix/login-default`, `docs/agents-md`, `refactor/cli-common`).
 - The branch type should match the Conventional Commit type (`feat`, `fix`,
-  `docs`, `refactor`, `test`, `chore`, `perf`, `build`, `ci`).
+  `docs`, `refactor`, `test`, `style`, `perf`, `build`, `ci`).
+- Use one of these scopes: `cli`, `core`, `tests`, `docs`, `ci`,
+  `scripts`, `deps`, `config`. If the change affects several areas,
+  pick the main one.
 - Open a pull request against `main`. Use the PR description to explain
   the change and to record the AI disclosure (see below).
 - Do not merge until the CI is green and a human has reviewed the PR.
