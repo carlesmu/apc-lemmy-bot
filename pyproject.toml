@@ -22,11 +22,13 @@ classifiers = [
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
-    # Poetry 2.1.2 does not recognize the Python 3.15 classifier.
-    # Supported since Poetry 2.5.0.
+    # Poetry 2.1.2 does not recognize newer Python classifiers.
+    # Python 3.15 classifier support was added in Poetry 2.5.0.
+    # Enable these classifiers when using Poetry 2.5.0 or later.
     # "Programming Language :: Python :: 3.15",
+    # "Programming Language :: Python :: 3.16",
 ]
-requires-python = ">=3.13,<3.16"
+requires-python = ">=3.13,<3.17"
 dependencies = [
     "typer (>=0.16.0,<1.0.0)",
     "supabase (>=2.15.2,<3.0.0)",
@@ -127,7 +129,7 @@ generate-setup-file = false
 # script
 
 [tool.poetry.dependencies]
-python = ">=3.13,<3.16"
+python = ">=3.13,<3.17"
 
 [tool.poetry.group.dev.dependencies]
 codespell = "^2.4.1"

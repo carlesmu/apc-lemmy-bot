@@ -28,7 +28,7 @@ jobs:
           VERSIONS=$(grep -oP '(?<=Programming Language :: Python :: )\d\.\d+' pyproject.toml \
             | sort -u \
             | jq --raw-input . \
-            | jq --slurp 'unique + ["3.15"]' \
+            | jq --slurp . \
             | tr -d ' \n')
           echo "versions=$VERSIONS" >> "$GITHUB_OUTPUT"
   lint:
