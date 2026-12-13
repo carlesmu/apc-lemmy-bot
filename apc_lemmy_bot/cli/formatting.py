@@ -16,7 +16,7 @@
 #
 #    You should have received a copy of the GNU Affero General Public License
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""Formatting helpers for the apc_lemmy_bot CLI."""
+"""Formatting helpers for the apc_lemmy_bot ``CLI``."""
 
 import typer
 
@@ -33,12 +33,12 @@ def format_event(event: Event, fmt: str) -> None:
     ----------
     event : Event
         The event to print.
-    fmt : str
+    ``fmt`` : str
         The output format: ``json``, ``txt`` or ``none``.
 
     Raises
     ------
-    typer.BadParameter
+    ``typer.BadParameter``
         If the format is not recognized.
     """
     match fmt:

@@ -175,7 +175,7 @@ def get_head_version() -> str | None:
 
 def get_project_version() -> str:
     """
-    Get the project version from pyproject.toml.
+    Get the project version from ``pyproject.toml``.
 
     Returns
     -------

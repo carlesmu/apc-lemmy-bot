@@ -33,7 +33,7 @@ class UUID(uuid.UUID):
     A extended class of uuid.UUID.
 
     This is a proxy class for uuid.UUID that let us process malformed
-    uuids with length great than 32.
+    ``uuids`` with length great than 32.
 
     """
 

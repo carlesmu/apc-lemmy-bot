@@ -73,7 +73,7 @@ def _create_event_post(
 
     Raises
     ------
-    typer.Exit
+    ``typer.Exit``
         If the event cannot be posted.
     """
     return post_event(

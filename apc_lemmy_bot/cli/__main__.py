@@ -22,7 +22,7 @@ import typer
 
 from . import app, common, db, post, show
 
-# db, post and show required to build the typer.context
+# Import db, post and show to register their commands with the application.
 _: Any
 _ = db
 _ = post
@@ -43,7 +43,7 @@ def main(
 
 
 def run() -> None:
-    """Run apc_lemmy_bot CLI."""
+    """Run apc_lemmy_bot ``CLI``."""
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",

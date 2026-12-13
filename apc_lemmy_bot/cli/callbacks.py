@@ -13,7 +13,7 @@
 #    You should have received a copy of the GNU General Public License
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-"""apc_lemmy_bot cli.callbacks module."""
+"""apc_lemmy_bot ``cli.callbacks`` module."""
 
 import datetime
 from urllib.parse import urlparse
@@ -52,7 +52,7 @@ def date(input_date: str) -> str:
 
     Raises
     ------
-    typer.BadParameter
+    ``typer.BadParameter``
         If the date is not in the expected format.
     """
     if not input_date:
@@ -91,7 +91,7 @@ def from_(value: str) -> str:
 
     Raises
     ------
-    typer.BadParameter
+    ``typer.BadParameter``
         When we cannot validate the input.
     """
     if (val := value.upper()) in {"SUPABASE", "DATABASE"}:
@@ -102,9 +102,9 @@ def from_(value: str) -> str:
 
 def langcode(value: str | None) -> str | None:
     """
-    Validate the --langcode option.
+    Validate the ``--langcode`` option.
 
-    It should have format XX or None.
+    It should have format ``XX`` or ``None``.
 
     Parameters
     ----------
@@ -118,7 +118,7 @@ def langcode(value: str | None) -> str | None:
 
     Raises
     ------
-    typer.BadParameter
+    ``typer.BadParameter``
         When we cannot validate the language code.
     """
     if value is None:
@@ -134,7 +134,7 @@ def output_format(value: str) -> str:
     """
     Validate the --format option.
 
-    It should be 'json', 'txt' or 'none'.
+    It should be ``'json'``, ``'txt'`` or ``'none'``.
 
     Parameters
     ----------
@@ -148,7 +148,7 @@ def output_format(value: str) -> str:
 
     Raises
     ------
-    typer.BadParameter
+    ``typer.BadParameter``
         When we cannot validate the option.
     """
     if value.lower() not in {"json", "txt", "none"}:
@@ -159,11 +159,11 @@ def output_format(value: str) -> str:
 
 def supabase_key(ctx: typer.Context, value: str) -> str:
     """
-    Validate the --sb-key option.
+    Validate the ``--sb-key`` option.
 
     Parameters
     ----------
-    ctx : typer.Context
+    ``ctx`` : ``typer.Context``
         The context of the command.
     value : str
         The SUPABASE key.
@@ -175,7 +175,7 @@ def supabase_key(ctx: typer.Context, value: str) -> str:
 
     Raises
     ------
-    typer.BadParameter
+    ``typer.BadParameter``
         When we cannot validate the option.
     """
     # In the db option not originated from SUPABASE the SUPABASE parameters are
@@ -211,7 +211,7 @@ def to_(value: str) -> str:
 
     Raises
     ------
-    typer.BadParameter
+    ``typer.BadParameter``
         When we cannot validate the option.
     """
     if (val := value.upper()) in {"DATABASE", "LEMMY", "SHOW"}:
@@ -231,7 +231,7 @@ def version(value: bool) -> None:
 
     Raises
     ------
-    typer.Exit
+    ``typer.Exit``
         After the version is shown.
     """
     if value:
@@ -247,7 +247,7 @@ def url(ctx: typer.Context, input_url: str) -> str:
 
     Parameters
     ----------
-    ctx : typer.Context
+    ``ctx`` : ``typer.Context``
         The option value.
     input_url: str
         The input url.
@@ -259,7 +259,7 @@ def url(ctx: typer.Context, input_url: str) -> str:
 
     Raises
     ------
-    typer.BadParameter
+    ``typer.BadParameter``
         When we cannot validate the option.
     """
     # In the db option not originated from SUPABASE the SUPABASE parameters are

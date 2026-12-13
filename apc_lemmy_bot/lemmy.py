@@ -68,7 +68,7 @@ def upload_img(lemmy: Lemmy, file_name: str) -> str:
 
     Parameters
     ----------
-    lemmy : pythorhead.Lemmy
+    lemmy : ``pythorhead.Lemmy``
         The Lemmy instance obtained after login.
     file_name : str
         The path of the image to upload.

@@ -29,14 +29,14 @@ from . import callbacks
 
 def _env_or_conf(env_var: str, conf_value: str | None) -> str:
     """
-    Read a value from an environment variable or a config value.
+    Read a value from an environment variable or a ``config`` value.
 
     Parameters
     ----------
     env_var : str
         The name of the environment variable.
     conf_value : str or None
-        The config value to use as a fallback.
+        The ``config`` value to use as a fallback.
 
     Returns
     -------

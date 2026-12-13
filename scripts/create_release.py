@@ -17,7 +17,7 @@
 #
 #    You should have received a copy of the GNU Affero General Public License
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""Create a GitHub release from the project changelog and distribution files."""
+"""Create a GitHub release from the project ``changelog`` and distribution files."""
 
 import argparse
 import re
@@ -47,7 +47,7 @@ def _tag_version(tag: str) -> tuple[int, int, int] | None:
 
 
 def get_project_version() -> str:
-    """Read the project version from pyproject.toml.
+    """Read the project version from ``pyproject.toml``.
 
     Returns
     -------
@@ -72,7 +72,7 @@ def get_project_version() -> str:
 
 
 def get_repository_url() -> str:
-    """Read the repository URL from pyproject.toml.
+    """Read the repository URL from ``pyproject.toml``.
 
     Returns
     -------
@@ -163,7 +163,7 @@ def get_release_notes(
     current_tag: str,
     previous_tag: str | None,
 ) -> str:
-    """Extract release notes from CHANGELOG.md.
+    """Extract release notes from ``CHANGELOG.md``.
 
     Parameters
     ----------
@@ -175,12 +175,12 @@ def get_release_notes(
     Returns
     -------
     str
-        Release notes, optionally including a Full Changelog link.
+        Release notes, optionally including a ``Full Changelog`` link.
 
     Raises
     ------
     ValueError
-        If the changelog section is missing or empty.
+        If the ``changelog`` section is missing or empty.
     """
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     lines = changelog.splitlines()
@@ -253,7 +253,7 @@ def get_dist_files() -> list[Path]:
 
 
 def check_gh_available() -> None:
-    """Check that the GitHub CLI is installed."""
+    """Check that the GitHub ``CLI`` is installed."""
     subprocess.run(
         ["gh", "--version"],
         cwd=ROOT,
@@ -362,8 +362,8 @@ def main(argv: list[str] | None = None) -> int:
 
     Parameters
     ----------
-    argv : list[str] | None
-        Command-line arguments. None uses sys.argv.
+    ``argv`` : list[str] | None
+        Command-line arguments. None uses ``sys.argv``.
 
     Returns
     -------
