@@ -476,10 +476,43 @@ def test_prepare_publication_does_not_update_latest(
         assert not (site / "latest").exists()
 
 
+def test_main_skips_publication_with_untagged_head_in_ci(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """An untagged HEAD in CI must skip publication without failing."""
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setattr(build_landing, "get_head_version", lambda: None)
+
+    def unexpected_call(*_args: object) -> None:
+        msg = "Publication must be skipped."
+        raise AssertionError(msg)
+
+    monkeypatch.setattr(
+        build_landing,
+        "discover_versions",
+        unexpected_call,
+    )
+    monkeypatch.setattr(
+        build_landing,
+        "build_landing_page",
+        unexpected_call,
+    )
+    monkeypatch.setattr(
+        build_landing,
+        "prepare_publication",
+        unexpected_call,
+    )
+
+    assert build_landing.main() == 0
+    assert "skipping publication preparation" in capsys.readouterr().out
+
+
 def test_main_returns_zero(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """The main function must return zero when publication succeeds."""
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
     monkeypatch.setattr(
         build_landing,
         "discover_versions",
@@ -518,6 +551,7 @@ def test_main_returns_one_on_error(
     def raise_error() -> None:
         raise error
 
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
     monkeypatch.setattr(
         build_landing,
         "discover_versions",

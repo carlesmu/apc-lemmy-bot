@@ -370,9 +370,19 @@ def main() -> int:
     Returns
     -------
     int
-        Exit code (0 on success, 1 on error).
+        Exit code (0 on success or when publication is skipped, 1 on error).
     """
     try:
+        if (
+            os.environ.get("GITHUB_ACTIONS", "").lower() == "true"
+            and get_head_version() is None
+        ):
+            print(
+                "HEAD is not tagged with a supported version; "
+                "skipping publication preparation."
+            )
+            return 0
+
         tags, current_version, head_is_tagged = discover_versions()
 
         build_landing_page(tags)
