@@ -102,11 +102,13 @@ jobs:
       - name: Run tests
         run: poetry run task test
       - name: Upload coverage to Codecov
-        if: matrix.os == 'ubuntu-latest'
         uses: codecov/codecov-action@v7
         with:
           files: build/coverage.xml
+          flags: python-${{ matrix.python-version }}-${{ matrix.os }}
           token: ${{ secrets.CODECOV_TOKEN }}
+          disable_search: true
+          fail_ci_if_error: true
 
   docs:
     name: Docs
