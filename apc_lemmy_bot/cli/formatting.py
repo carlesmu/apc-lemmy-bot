@@ -33,7 +33,7 @@ def format_event(event: Event, fmt: str) -> None:
     ----------
     event : Event
         The event to print.
-    ``fmt`` : str
+    fmt : str
         The output format: ``json``, ``txt`` or ``none``.
 
     Raises

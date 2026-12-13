@@ -159,13 +159,13 @@ def output_format(value: str) -> str:
     return value.lower()
 
 
-def supabase_key(ctx: typer.Context, value: str) -> str:
+def supabase_key(context: typer.Context, value: str) -> str:
     """
     Validate the ``--sb-key`` option.
 
     Parameters
     ----------
-    ``ctx`` : ``typer.Context``
+    context : ``typer.Context``
         The context of the command.
     value : str
         The SUPABASE key.
@@ -183,9 +183,9 @@ def supabase_key(ctx: typer.Context, value: str) -> str:
     # In the db option not originated from SUPABASE the SUPABASE parameters are
     # optional:
     if (
-        ctx.info_name == "db"  # pylint: disable=R2004  # magic-value-comparison
+        context.info_name == "db"  # pylint: disable=R2004  # magic-value-comparison
         # pylint: disable=R2004  # magic-value-comparison
-        and ctx.params["from_"] != "SUPABASE"
+        and context.params["from_"] != "SUPABASE"
         and not value
     ):
         return value
@@ -241,7 +241,7 @@ def version(value: bool) -> None:
         raise typer.Exit()
 
 
-def url(ctx: typer.Context, input_url: str) -> str:
+def url(context: typer.Context, input_url: str) -> str:
     """
     Validate a valid URL.
 
@@ -249,7 +249,7 @@ def url(ctx: typer.Context, input_url: str) -> str:
 
     Parameters
     ----------
-    ``ctx`` : ``typer.Context``
+    context : ``typer.Context``
         The option value.
     input_url: str
         The input url.
@@ -267,9 +267,9 @@ def url(ctx: typer.Context, input_url: str) -> str:
     # In the db option not originated from SUPABASE the SUPABASE parameters are
     # optional:
     if (
-        ctx.info_name == "db"  # pylint: disable=R2004  # magic-value-comparison
+        context.info_name == "db"  # pylint: disable=R2004  # magic-value-comparison
         # pylint: disable=R2004  # magic-value-comparison
-        and ctx.params["from_"] != "SUPABASE"
+        and context.params["from_"] != "SUPABASE"
         and not input_url
     ):
         return input_url
