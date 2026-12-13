@@ -22,11 +22,8 @@ Do not call `pytest`, `ruff`, or `mypy` directly without the `poetry run` prefix
 - Never commit directly to `main`.
 - Create a branch before starting: `git switch -c <type>/<short-slug>`
   (e.g. `fix/login-default`, `docs/agents-md`, `refactor/cli-common`).
-- The branch type should match the Conventional Commit type (`feat`, `fix`,
-  `docs`, `refactor`, `test`, `style`, `perf`, `build`, `ci`).
-- Use one of these scopes: `cli`, `core`, `tests`, `docs`, `ci`,
-  `scripts`, `deps`, `config`. If the change affects several areas,
-  pick the main one.
+- Follow the commit types, scopes, and branch naming conventions defined
+  in [CONTRIBUTING.md](CONTRIBUTING.md).
 - Open a pull request against `main`. Use the PR description to explain
   the change and to record the AI disclosure (see below).
 - Do not merge until the CI is green and a human has reviewed the PR.
@@ -51,10 +48,9 @@ not in the commit. The trailer is only the machine-readable summary.
 ## Conventions
 
 - English only (code, comments, commits, docs, changelog).
-- Commit messages: Conventional Commits, created with `cz commit`.
-- Commit scopes: use one of `cli`, `core`, `tests`, `docs`, `ci`,
-  `scripts`, `deps`, `config`. If the change touches several areas,
-  pick the main one or omit the scope.
+- Commit messages: follow the conventions defined in
+  [CONTRIBUTING.md](CONTRIBUTING.md) and create them with
+  `poetry run cz commit`.
 - Type annotations are required; mypy must pass.
 - Docstrings: NumPy style (`pydocstyle --convention=numpy`).
 - Use `ruff format`; line length is defined in `[tool.ruff]`.
