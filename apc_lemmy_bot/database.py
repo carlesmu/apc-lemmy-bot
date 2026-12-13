@@ -704,10 +704,6 @@ class Database:
         silence : bool, optional
             Show information in std output. The default is True.
 
-        Returns
-        -------
-        None
-
         """
 
         def _ignore() -> None:
