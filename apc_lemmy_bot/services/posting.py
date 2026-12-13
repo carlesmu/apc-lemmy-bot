@@ -16,7 +16,7 @@
 #
 #    You should have received a copy of the GNU Affero General Public License
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""Shared posting logic for the apc_lemmy_bot CLI."""
+"""Shared posting logic for the apc_lemmy_bot ``CLI``."""
 
 import logging
 import tempfile
@@ -78,7 +78,7 @@ def post_event(
 
     Raises
     ------
-    typer.Exit
+    ``typer.Exit``
         If the event cannot be posted.
     """
     if not silence:

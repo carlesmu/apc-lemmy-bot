@@ -36,11 +36,11 @@ logger = logging.getLogger(__name__)
 
 @app.command()
 def show(
-    date: common.arg_date = common.val_date,
-    supabase_url: common.opt_supabase_url = common.val_supabase_url,
-    supabase_key: common.opt_supabase_key = common.val_supabase_key,
-    base_event_url: common.opt_base_event_url = common.val_base_event_url,
-    base_event_img_url: common.opt_base_event_img_url = common.val_base_event_img_url,
+    date: common.ArgDate = common.val_date,
+    supabase_url: common.OptSupabaseUrl = common.val_supabase_url,
+    supabase_key: common.OptSupabaseKey = common.val_supabase_key,
+    base_event_url: common.OptBaseEventUrl = common.val_base_event_url,
+    base_event_img_url: common.OptBaseEventImgUrl = common.val_base_event_img_url,
     output_format: Annotated[
         str,
         typer.Option(
@@ -51,9 +51,9 @@ def show(
             callback=callbacks.output_format,
         ),
     ] = "txt",
-    langcode: common.opt_langcode = common.val_langcode,
-    silence: common.opt_silence = common.val_silence,
-    version: common.opt_version = common.val_version,
+    langcode: common.OptLangcode = common.val_langcode,
+    silence: common.OptSilence = common.SILENCE,
+    version: common.OptVersion = common.VERSION,
 ) -> None:
     """Show a day's events stored in a supabase database."""
     _ = version  # unused variable required for the command line

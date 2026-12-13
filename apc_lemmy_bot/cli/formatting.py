@@ -16,7 +16,7 @@
 #
 #    You should have received a copy of the GNU Affero General Public License
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""Formatting helpers for the apc_lemmy_bot CLI."""
+"""Formatting helpers for the apc_lemmy_bot ``CLI``."""
 
 import typer
 
@@ -25,7 +25,7 @@ from apc_lemmy_bot.event import Event
 __all__ = ["format_event"]
 
 
-def format_event(event: Event, fmt: str) -> None:
+def format_event(event: Event, output_format: str) -> None:
     """
     Print an event in the given format.
 
@@ -33,15 +33,15 @@ def format_event(event: Event, fmt: str) -> None:
     ----------
     event : Event
         The event to print.
-    fmt : str
+    output_format : str
         The output format: ``json``, ``txt`` or ``none``.
 
     Raises
     ------
-    typer.BadParameter
-        If the format is not recognized.
+    ``typer.BadParameter``
+        If the output format is not recognized.
     """
-    match fmt:
+    match output_format:
         case "json":
             print(event.json())
         case "txt":
@@ -49,5 +49,5 @@ def format_event(event: Event, fmt: str) -> None:
         case "none":
             pass
         case _:
-            msg = f"Unrecognized format {fmt!r}"
+            msg = f"Unrecognized format {output_format!r}"
             raise typer.BadParameter(msg)

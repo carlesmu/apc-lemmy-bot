@@ -71,11 +71,11 @@ def test_val_langcode_default() -> None:
     assert common.val_langcode == ""
 
 
-def test_val_silence_default() -> None:
+def test_silence_default() -> None:
     """The default silence is False."""
-    assert common.val_silence is False
+    assert common.SILENCE is False
 
 
-def test_val_version_default() -> None:
+def test_version_default() -> None:
     """The default version is False."""
-    assert common.val_version is False
+    assert common.VERSION is False

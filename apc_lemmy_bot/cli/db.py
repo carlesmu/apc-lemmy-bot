@@ -10,7 +10,7 @@
 #    This program is distributed in the hope that it will be useful,
 #    but WITHOUT ANY WARRANTY; without even the implied warranty of
 #    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-#    GNU General Public License for more details.
+#    GNU Affero General Public License for more details.
 #
 #    You should have received a copy of the GNU Affero General Public License
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
@@ -73,7 +73,7 @@ def _create_event_post(
 
     Raises
     ------
-    typer.Exit
+    ``typer.Exit``
         If the event cannot be posted.
     """
     return post_event(
@@ -105,7 +105,7 @@ def db(
             help="Where we store the events ['DATABASE'|'LEMMY'|'SHOW']",
         ),
     ] = "SHOW",
-    date: common.arg_date = common.val_date,
+    date: common.ArgDate = common.val_date,
     database: Annotated[
         str,
         typer.Option(
@@ -116,10 +116,10 @@ def db(
             envvar="APC_LOCAL_DATABASE",
         ),
     ] = common.val_local_database,
-    supabase_url: common.opt_supabase_url = common.val_supabase_url,
-    supabase_key: common.opt_supabase_key = common.val_supabase_key,
-    base_event_url: common.opt_base_event_url = common.val_base_event_url,
-    base_event_img_url: common.opt_base_event_img_url = common.val_base_event_img_url,
+    supabase_url: common.OptSupabaseUrl = common.val_supabase_url,
+    supabase_key: common.OptSupabaseKey = common.val_supabase_key,
+    base_event_url: common.OptBaseEventUrl = common.val_base_event_url,
+    base_event_img_url: common.OptBaseEventImgUrl = common.val_base_event_img_url,
     lemmy_user: Annotated[
         str,
         typer.Option(
@@ -171,9 +171,9 @@ def db(
             callback=callbacks.output_format,
         ),
     ] = "txt",
-    langcode: common.opt_langcode = common.val_langcode,
-    silence: common.opt_silence = common.val_silence,
-    version: common.opt_version = common.val_version,
+    langcode: common.OptLangcode = common.val_langcode,
+    silence: common.OptSilence = common.SILENCE,
+    version: common.OptVersion = common.VERSION,
 ) -> None:
     """Store events in the database or post or show them."""
     _ = version  # unused variable required for the command line

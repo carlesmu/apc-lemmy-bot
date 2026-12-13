@@ -10,7 +10,7 @@
 #    This program is distributed in the hope that it will be useful,
 #    but WITHOUT ANY WARRANTY; without even the implied warranty of
 #    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-#    GNU General Public License for more details.
+#    GNU Affero General Public License for more details.
 #
 #    You should have received a copy of the GNU Affero General Public License
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
@@ -68,7 +68,7 @@ def upload_img(lemmy: Lemmy, file_name: str) -> str:
 
     Parameters
     ----------
-    lemmy : pythorhead.Lemmy
+    lemmy : ``pythorhead.Lemmy``
         The Lemmy instance obtained after login.
     file_name : str
         The path of the image to upload.
