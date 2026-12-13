@@ -29,6 +29,7 @@ _DIRECTORIES = (
     "build",
     "dist",
     "docs/build",
+    "docs/site",
     "htmlcov",
 )
 
