@@ -86,106 +86,63 @@ jobs:
       - name: Build HTML documentation
         run: poetry run task docs-html
 
-      - name: Prepare publication
+      - name: Remove coverage .gitignore files
         shell: bash
         run: |
           set -euo pipefail
 
-          mkdir -p "site/versions/$VERSION"
-          mkdir -p "site/coverage/$VERSION"
+          COVERAGE_DIR="docs/site/coverage"
 
-          cp -a docs/build/html/. "site/versions/$VERSION/"
-          cp -a build/htmlcov/. "site/coverage/$VERSION/"
-          rm -f "site/coverage/$VERSION/.gitignore"
-
-          LATEST_TAG=$(
-            git tag --list 'v[0-9]*' |
-              grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' |
-              sed 's/^v//' |
-              sort -V |
-              tail -n1
-          )
-
-          echo "Building version: $VERSION"
-          echo "Latest available tag: $LATEST_TAG"
-
-          if [[ "$VERSION" == "$LATEST_TAG" ]]; then
-            rm -rf site/latest
-            mkdir -p site/latest site/coverage/latest
-
-            cp -a "site/versions/$VERSION/." site/latest/
-            cp -a "site/coverage/$VERSION/." site/coverage/latest/
-            rm -f "site/coverage/latest/.gitignore"
+          if [[ ! -d "$COVERAGE_DIR" ]]; then
+            echo "::error::Coverage directory not found: $COVERAGE_DIR"
+            exit 1
           fi
 
-          {
-            cat <<'HTML'
-          <!DOCTYPE html>
-          <html lang="en">
-          <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>APC Lemmy Bot - Documentation</title>
-          </head>
-          <body>
-            <h1>APC Lemmy Bot</h1>
-            <p>Documentation and test coverage by release.</p>
-            <h2>Latest</h2>
-            <ul>
-              <li><a href="latest/">Documentation</a></li>
-              <li><a href="coverage/latest/">Test coverage</a></li>
-            </ul>
-            <h2>Versions</h2>
-            <ul>
-          HTML
+          echo "Removing coverage .gitignore files:"
+          find "$COVERAGE_DIR" -type f -name .gitignore -print -delete
 
-            while IFS= read -r tag; do
-              version="${tag#v}"
-              oldest=$(printf '%s\n' "$version" "0.8.0" | sort -V | head -n1)
-
-              if [[ "$oldest" == "0.8.0" ]]; then
-                printf '      <li>%s - <a href="versions/%s/">Docs</a> | <a href="coverage/%s/">Coverage</a></li>\n' \
-                  "$tag" "$version" "$version"
-              fi
-            done < <(
-              git tag --list 'v*' |
-                grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' |
-                sort -Vr
-            )
-
-            cat <<'HTML'
-            </ul>
-          </body>
-          </html>
-          HTML
-          } > site/index.html
+          if find "$COVERAGE_DIR" -type f -name .gitignore \
+            -print -quit | grep -q .; then
+            echo "::error::Unexpected coverage .gitignore found"
+            exit 1
+          fi
 
       - name: Verify publication contents
         shell: bash
         run: |
+          set -euo pipefail
+
+          echo "Documentation source:"
+          test -f docs/build/html/index.html
+          ls -lah docs/build/html/
+
           echo "Coverage source:"
+          test -f build/htmlcov/index.html
           ls -lah build/htmlcov/
 
-          echo "Coverage destination:"
-          ls -lah site/coverage/$VERSION/
+          echo "Landing page:"
+          test -f docs/site/index.html
 
-          echo "Git ignored files:"
-          git check-ignore -v site/coverage/$VERSION/index.html || true
+          echo "Versioned documentation:"
+          test -f "docs/site/versions/$VERSION/index.html"
 
-          echo "Coverage .gitignore:"
-          if [[ -f "site/coverage/$VERSION/.gitignore" ]]; then
-            echo "Unexpected coverage .gitignore:"
-            cat "site/coverage/$VERSION/.gitignore"
+          echo "Versioned coverage:"
+          test -f "docs/site/coverage/$VERSION/index.html"
+
+          echo "Checking coverage .gitignore files:"
+          if find docs/site/coverage -type f -name .gitignore \
+            -print -quit | grep -q .; then
+            echo "::error::Unexpected coverage .gitignore found"
             exit 1
-          else
-            echo "No coverage .gitignore found."
           fi
+
+          echo "Publication contents verified."
 
       - name: Publish to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
-          publish_dir: ./site
+          publish_dir: ./docs/site
           keep_files: true
           enable_jekyll: false
