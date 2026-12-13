@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CONTRIBUTING &mdash; apc-lemmy-bot 0.9.0 documentation</title>
+  <title>CONTRIBUTING &mdash; apc-lemmy-bot 0.9.1 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=39bb1c6d"></script>
+      <script src="_static/documentation_options.js?v=9dc39874"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/js/theme.js"></script>
@@ -55,6 +55,12 @@
 <li class="toctree-l3"><a class="reference internal" href="#human-responsibility">Human responsibility</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#disclosing-ai-llm-assistance">Disclosing AI/LLM assistance</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#development-workflow">Development workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#commit-messages">Commit messages</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#commit-types">Commit types</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#commit-scopes">Commit scopes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#branch-names">Branch names</a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="#code-style">Code style</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#license">License</a></li>
 </ul>
@@ -146,6 +152,57 @@ how to record the human review.</p>
 including how to set up the development environment, how to create a
 branch and commit with <code class="docutils literal notranslate"><span class="pre">cz</span> <span class="pre">commit</span></code>, how to add the <code class="docutils literal notranslate"><span class="pre">Assisted-by:</span></code>
 trailer, and how to open a pull request.</p>
+</section>
+<section id="commit-messages">
+<h3>Commit messages<a class="headerlink" href="#commit-messages" title="Link to this heading"></a></h3>
+<p>This project follows
+<a class="reference external" href="https://www.conventionalcommits.org/">Conventional Commits</a>
+and uses Commitizen (<code class="docutils literal notranslate"><span class="pre">poetry</span> <span class="pre">run</span> <span class="pre">cz</span> <span class="pre">commit</span></code>) to create commit messages.</p>
+<section id="commit-types">
+<h4>Commit types<a class="headerlink" href="#commit-types" title="Link to this heading"></a></h4>
+<p>Use one of the following types:</p>
+<ul class="simple">
+<li><p><strong>``feat``</strong>: introduce a new feature or capability in the application
+itself.</p></li>
+<li><p><strong>``fix``</strong>: correct a bug in the application’s existing functionality
+or behaviour.</p></li>
+<li><p><strong>``docs``</strong>: add or update documentation.</p></li>
+<li><p><strong>``style``</strong>: make code style changes that do not affect behaviour.</p></li>
+<li><p><strong>``refactor``</strong>: restructure code without changing its external behaviour.</p></li>
+<li><p><strong>``perf``</strong>: improve application performance.</p></li>
+<li><p><strong>``test``</strong>: add, update, or correct tests.</p></li>
+<li><p><strong>``build``</strong>: change the build system, packaging, or build dependencies.</p></li>
+<li><p><strong>``ci``</strong>: change CI workflows, automation, or deployment pipelines.</p></li>
+</ul>
+<p><strong>Important:</strong> <code class="docutils literal notranslate"><span class="pre">feat</span></code> and <code class="docutils literal notranslate"><span class="pre">fix</span></code> are reserved exclusively for changes
+to the application itself. They must not be used for documentation,
+tests, CI, build configuration, packaging, or other project
+infrastructure, even when those changes add capabilities or fix
+problems in those areas.</p>
+<p>Choose the type according to the primary purpose of the change.</p>
+</section>
+<section id="commit-scopes">
+<h4>Commit scopes<a class="headerlink" href="#commit-scopes" title="Link to this heading"></a></h4>
+<p>Use one of these scopes:</p>
+<ul class="simple">
+<li><p><strong>``cli``</strong>: command-line interface.</p></li>
+<li><p><strong>``core``</strong>: application core functionality.</p></li>
+<li><p><strong>``tests``</strong>: tests.</p></li>
+<li><p><strong>``docs``</strong>: documentation.</p></li>
+<li><p><strong>``ci``</strong>: continuous integration and deployment.</p></li>
+<li><p><strong>``scripts``</strong>: project maintenance scripts.</p></li>
+<li><p><strong>``deps``</strong>: dependencies.</p></li>
+<li><p><strong>``config``</strong>: project configuration.</p></li>
+</ul>
+<p>If a change affects several areas, choose the scope that best
+represents its primary purpose.</p>
+</section>
+<section id="branch-names">
+<h4>Branch names<a class="headerlink" href="#branch-names" title="Link to this heading"></a></h4>
+<p>Use the commit type as the branch prefix, followed by a short
+description separated by a hyphen (for example, <code class="docutils literal notranslate"><span class="pre">fix/login-default</span></code>,
+<code class="docutils literal notranslate"><span class="pre">docs/agents-md</span></code>, or <code class="docutils literal notranslate"><span class="pre">ci/publish-docs</span></code>).</p>
+</section>
 </section>
 <section id="code-style">
 <h3>Code style<a class="headerlink" href="#code-style" title="Link to this heading"></a></h3>

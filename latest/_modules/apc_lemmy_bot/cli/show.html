@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>apc_lemmy_bot.cli.show &mdash; apc-lemmy-bot 0.9.0 documentation</title>
+  <title>apc_lemmy_bot.cli.show &mdash; apc-lemmy-bot 0.9.1 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
@@ -13,7 +13,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=39bb1c6d"></script>
+      <script src="../../../_static/documentation_options.js?v=9dc39874"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/js/theme.js"></script>
@@ -83,7 +83,9 @@
            <div itemprop="articleBody">
              
   <h1>Source code for apc_lemmy_bot.cli.show</h1><div class="highlight"><pre>
-<span></span><span class="c1">#    Copyright (C) 2023  Carles Muñoz Gorriz &lt;carlesmu@internautas.org&gt;</span>
+<span></span><span class="c1">#    Copyright (C) 2023-2026 Carles Muñoz Gorriz &lt;carlesmu@internautas.org&gt;</span>
+<span class="c1">#</span>
+<span class="c1">#    SPDX-License-Identifier: AGPL-3.0-or-later</span>
 <span class="c1">#</span>
 <span class="c1">#    This program is free software: you can redistribute it and/or modify</span>
 <span class="c1">#    it under the terms of the GNU Affero General Public License as</span>
@@ -95,22 +97,26 @@
 <span class="c1">#    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span>
 <span class="c1">#    GNU General Public License for more details.</span>
 <span class="c1">#</span>
-<span class="c1">#    You should have received a copy of the GNU General Public License</span>
+<span class="c1">#    You should have received a copy of the GNU Affero General Public License</span>
 <span class="c1">#    along with this program.  If not, see &lt;http://www.gnu.org/licenses/&gt;.</span>
 
 <span class="sd">"""apc_lemmy_bot.cli show module."""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">typer</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">apc_lemmy_bot</span><span class="w"> </span><span class="kn">import</span> <span class="n">apc_lb_conf</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apc_lemmy_bot.cli.formatting</span><span class="w"> </span><span class="kn">import</span> <span class="n">format_event</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">apc_lemmy_bot.event</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_dated_events</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">app</span><span class="p">,</span> <span class="n">callbacks</span><span class="p">,</span> <span class="n">common</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"show"</span><span class="p">]</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="show">
@@ -150,7 +156,7 @@
             <span class="o">.</span><span class="n">astimezone</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
             <span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"</span><span class="si">%d</span><span class="s2"> %B"</span><span class="p">)</span>
         <span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Fetching events for date </span><span class="si">{</span><span class="n">d_str</span><span class="si">}</span><span class="s2">:"</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Fetching events for date </span><span class="si">%s</span><span class="s2">:"</span><span class="p">,</span> <span class="n">d_str</span><span class="p">)</span>
 
     <span class="n">events</span> <span class="o">=</span> <span class="n">get_dated_events</span><span class="p">(</span>
         <span class="n">date</span><span class="o">=</span><span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">strptime</span><span class="p">(</span><span class="n">date</span><span class="p">,</span> <span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">)</span><span class="o">.</span><span class="n">astimezone</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span>
@@ -162,19 +168,10 @@
     <span class="p">)</span>
 
     <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">events</span><span class="p">:</span>
-        <span class="k">match</span> <span class="n">output_format</span><span class="p">:</span>
-            <span class="k">case</span> <span class="s2">"json"</span><span class="p">:</span>
-                <span class="nb">print</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">json</span><span class="p">())</span>
-            <span class="k">case</span> <span class="s2">"txt"</span><span class="p">:</span>
-                <span class="nb">print</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">get_content</span><span class="p">())</span>
-            <span class="k">case</span> <span class="s2">"none"</span><span class="p">:</span>
-                <span class="k">pass</span>
-            <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
-                <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Non recognized -f </span><span class="si">{output_format}</span><span class="s2">"</span>
-                <span class="k">raise</span> <span class="n">typer</span><span class="o">.</span><span class="n">BadParameter</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="n">format_event</span><span class="p">(</span><span class="n">event</span><span class="p">,</span> <span class="n">output_format</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="ow">not</span> <span class="n">silence</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">events</span><span class="p">)</span><span class="si">}</span><span class="s2"> fetched."</span><span class="p">)</span></div>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"</span><span class="si">%d</span><span class="s2"> fetched."</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">events</span><span class="p">))</span></div>
 
 </pre></div>
 

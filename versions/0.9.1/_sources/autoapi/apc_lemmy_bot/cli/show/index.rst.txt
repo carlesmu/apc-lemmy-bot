@@ -1,0 +1,47 @@
+apc_lemmy_bot.cli.show
+======================
+
+.. py:module:: apc_lemmy_bot.cli.show
+
+.. autoapi-nested-parse::
+
+   apc_lemmy_bot.cli show module.
+
+   ..
+       !! processed by numpydoc !!
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.cli.show.show
+
+
+Module Contents
+---------------
+
+.. py:function:: show(date: apc_lemmy_bot.cli.common.arg_date = common.val_date, supabase_url: apc_lemmy_bot.cli.common.opt_supabase_url = common.val_supabase_url, supabase_key: apc_lemmy_bot.cli.common.opt_supabase_key = common.val_supabase_key, base_event_url: apc_lemmy_bot.cli.common.opt_base_event_url = common.val_base_event_url, base_event_img_url: apc_lemmy_bot.cli.common.opt_base_event_img_url = common.val_base_event_img_url, output_format: Annotated[str, typer.Option('--format', '-f', help='Output format [json | txt | none]. Only useful with SHOW', show_default=True, callback=callbacks.output_format)] = 'txt', langcode: apc_lemmy_bot.cli.common.opt_langcode = common.val_langcode, silence: apc_lemmy_bot.cli.common.opt_silence = common.val_silence, version: apc_lemmy_bot.cli.common.opt_version = common.val_version) -> None
+
+   
+   Show a day's events stored in a supabase database.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+

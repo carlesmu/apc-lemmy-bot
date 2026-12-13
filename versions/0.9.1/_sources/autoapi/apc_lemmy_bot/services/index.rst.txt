@@ -1,0 +1,38 @@
+apc_lemmy_bot.services
+======================
+
+.. py:module:: apc_lemmy_bot.services
+
+.. autoapi-nested-parse::
+
+   
+   Shared services for apc_lemmy_bot.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   /autoapi/apc_lemmy_bot/services/posting/index
+
+

@@ -1,0 +1,57 @@
+apc_lemmy_bot.resilient_uuid
+============================
+
+.. py:module:: apc_lemmy_bot.resilient_uuid
+
+.. autoapi-nested-parse::
+
+   apc_lemmy_bot resilient_uid module.
+
+   .. versionchanged:: 0.7.0
+      Added.
+
+   @author: Carles Muñoz Gorriz <carlesmu@internautas.org>
+
+   ..
+       !! processed by numpydoc !!
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.resilient_uuid.UUID
+
+
+Module Contents
+---------------
+
+.. py:class:: UUID(hex: str | None = None, bytes: UUID.__init__.bytes | None = None, bytes_le: UUID.__init__.bytes | None = None, fields: tuple[UUID.__init__.int, UUID.__init__.int, UUID.__init__.int, UUID.__init__.int, UUID.__init__.int, UUID.__init__.int] | None = None, int: UUID.__init__.int | None = None, version: UUID.__init__.int | None = None, *, is_safe: uuid.SafeUUID = uuid.SafeUUID.unknown)
+
+   Bases: :py:obj:`uuid.UUID`
+
+
+   
+   A extended class of uuid.UUID.
+
+   This is a proxy class for uuid.UUID that let us process malformed
+   uuids with length great than 32.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+

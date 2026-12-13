@@ -1,0 +1,350 @@
+apc_lemmy_bot.cli.callbacks
+===========================
+
+.. py:module:: apc_lemmy_bot.cli.callbacks
+
+.. autoapi-nested-parse::
+
+   apc_lemmy_bot cli.callbacks module.
+
+   ..
+       !! processed by numpydoc !!
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.cli.callbacks.date
+   apc_lemmy_bot.cli.callbacks.from_
+   apc_lemmy_bot.cli.callbacks.langcode
+   apc_lemmy_bot.cli.callbacks.output_format
+   apc_lemmy_bot.cli.callbacks.supabase_key
+   apc_lemmy_bot.cli.callbacks.to_
+   apc_lemmy_bot.cli.callbacks.version
+   apc_lemmy_bot.cli.callbacks.url
+   apc_lemmy_bot.cli.callbacks.silence
+
+
+Module Contents
+---------------
+
+.. py:function:: date(input_date: str) -> str
+
+   
+   Validate a date argument.
+
+
+   :Parameters:
+
+       **input_date** : str
+           The date to validate, in ``YYYY-MM-DD`` format.
+
+
+
+   :Returns:
+
+       str
+           The date in ``YYYY-MM-DD`` format.
+
+
+
+
+   :Raises:
+
+       typer.BadParameter
+           If the date is not in the expected format.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: from_(value: str) -> str
+
+   
+   Validate the FROM argument.
+
+
+   :Parameters:
+
+       **value** : str
+           the source of the events. Right values are: **SUPABASE** and
+           **DATABASE**.
+
+
+
+   :Returns:
+
+       str
+           The FROM argument in upper case.
+
+
+
+
+   :Raises:
+
+       typer.BadParameter
+           When we cannot validate the input.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: langcode(value: str | None) -> str | None
+
+   
+   Validate the --langcode option.
+
+   It should have format XX or None.
+
+   :Parameters:
+
+       **value** : str | None
+           The language code in ISO 639 format or None for no language code.
+
+
+
+   :Returns:
+
+       str | None
+           The validated language code or None if that was the input.
+
+
+
+
+   :Raises:
+
+       typer.BadParameter
+           When we cannot validate the language code.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: output_format(value: str) -> str
+
+   
+   Validate the --format option.
+
+   It should be 'json', 'txt' or 'none'.
+
+   :Parameters:
+
+       **value** : str
+           the format option.
+
+
+
+   :Returns:
+
+       str
+           the output format in lower case.
+
+
+
+
+   :Raises:
+
+       typer.BadParameter
+           When we cannot validate the option.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: supabase_key(ctx: typer.Context, value: str) -> str
+
+   
+   Validate the --sb-key option.
+
+
+   :Parameters:
+
+       **ctx** : typer.Context
+           The context of the command.
+
+       **value** : str
+           The SUPABASE key.
+
+
+
+   :Returns:
+
+       str
+           The SUPABASE key.
+
+
+
+
+   :Raises:
+
+       typer.BadParameter
+           When we cannot validate the option.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: to_(value: str) -> str
+
+   
+   Validate the TO argument.
+
+
+   :Parameters:
+
+       **value** : str
+           the destination of the events. Right values are: **DATABASE**,
+           **LEMMY** or **SHOW**
+
+
+
+   :Returns:
+
+       str
+           The TO argument in upper case.
+
+
+
+
+   :Raises:
+
+       typer.BadParameter
+           When we cannot validate the option.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: version(value: bool) -> None
+
+   
+   Validate the --version option and shows the version and exit.
+
+
+   :Parameters:
+
+       **value** : bool
+           If the version should be shown.
+
+
+
+
+
+
+
+   :Raises:
+
+       typer.Exit
+           After the version is shown.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: url(ctx: typer.Context, input_url: str) -> str
+
+   
+   Validate a valid URL.
+
+   It should have protocols 'file', 'http' or 'https'.
+
+   :Parameters:
+
+       **ctx** : typer.Context
+           The option value.
+
+       **input_url: str**
+           The input url.
+
+
+
+   :Returns:
+
+       **value** : str
+           The url.
+
+
+
+
+   :Raises:
+
+       typer.BadParameter
+           When we cannot validate the option.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: silence(value: bool) -> bool
+
+   
+   Validate the option --silence.
+
+
+   :Parameters:
+
+       **value** : bool
+           the option value.
+
+
+
+   :Returns:
+
+       **value** : bool
+           The option value.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+

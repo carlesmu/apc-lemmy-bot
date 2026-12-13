@@ -39,6 +39,7 @@ Submodules
    /autoapi/apc_lemmy_bot/lemmy/index
    /autoapi/apc_lemmy_bot/network/index
    /autoapi/apc_lemmy_bot/resilient_uuid/index
+   /autoapi/apc_lemmy_bot/services/index
 
 
 Attributes

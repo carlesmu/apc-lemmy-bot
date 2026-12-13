@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>README &mdash; apc-lemmy-bot 0.9.0 documentation</title>
+  <title>README &mdash; apc-lemmy-bot 0.9.1 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=39bb1c6d"></script>
+      <script src="_static/documentation_options.js?v=9dc39874"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/js/theme.js"></script>
@@ -58,6 +58,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#main-dependencies">Main dependencies</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#development-dependencies">Development dependencies</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#initial-clone">Initial clone</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#common-tasks">Common tasks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#development-cycle">Development cycle</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#release-a-new-version">Release a new version</a></li>
 </ul>
@@ -102,21 +103,31 @@
              
   <section id="readme">
 <h1>README<a class="headerlink" href="#readme" title="Link to this heading"></a></h1>
-<a class="reference external image-reference" href="https://www.gu.org/licenses/agpl-3.0"><img alt="License: GPLv3+" src="https://img.shields.io/badge/License-AGPLv3+-blue.svg" />
+<a class="reference external image-reference" href="https://www.gnu.org/licenses/agpl-3.0"><img alt="License: AGPLv3+" src="https://img.shields.io/badge/License-AGPLv3+-blue.svg" />
 </a>
 <a class="reference external image-reference" href="#"><img alt="Python Version from PEP 621 TOML" src="https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fcarlesmu%2Fapc-lemmy-bot%2Fmain%2Fpyproject.toml" />
 </a>
-<a class="reference external image-reference" href="https://www.python.org/"><img alt="Python" src="https://img.shields.io/badge/python-3.13-blue.svg" />
+<a class="reference external image-reference" href="https://carlesmu.github.io/apc-lemmy-bot/"><img alt="Documentation" src="https://img.shields.io/badge/apc--lemmy--bot-docs-blue" />
 </a>
-<a class="reference external image-reference" href="https://github.com/carlesmu/apc-lemmy-bot/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/carlesmu/apc-lemmy-bot" />
+<a class="reference external image-reference" href="https://github.com/carlesmu/apc-lemmy-bot/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/carlesmu/apc-lemmy-bot" />
 </a>
-<a class="reference external image-reference" href="#"><img alt="GitHub Release Date" src="https://img.shields.io/github/release-date/carlesmu/apc-lemmy-bot" />
+<a class="reference external image-reference" href="https://github.com/carlesmu/apc-lemmy-bot/releases/latest"><img alt="Release date" src="https://img.shields.io/github/release-date/carlesmu/apc-lemmy-bot" />
+</a>
+<a class="reference external image-reference" href="https://github.com/carlesmu/apc-lemmy-bot/actions/workflows/python-package.yml"><img alt="CI" src="https://github.com/carlesmu/apc-lemmy-bot/actions/workflows/python-package.yml/badge.svg?branch=main" />
+</a>
+<a class="reference external image-reference" href="https://codecov.io/gh/carlesmu/apc-lemmy-bot"><img alt="Coverage" src="https://codecov.io/gh/carlesmu/apc-lemmy-bot/branch/main/graph/badge.svg" />
 </a>
 <a class="reference external image-reference" href="https://github.com/carlesmu/apc-lemmy-bot/commits/"><img alt="GitHub commits since latest release" src="https://img.shields.io/github/commits-since/carlesmu/apc-lemmy-bot/latest" />
 </a>
 <section id="apc-lemmy-bot">
 <h2>apc-lemmy-bot<a class="headerlink" href="#apc-lemmy-bot" title="Link to this heading"></a></h2>
-<p>Post supabase database events to a Lemmy instance.</p>
+<p>A Python CLI that reads “events” from a Supabase database and posts them
+to a Lemmy community, or shows them locally.</p>
+<p>The bot is designed for automated, scheduled execution (e.g. via cron).
+It fetches the events for a given date, formats them with Markdown, and
+publishes them to Lemmy. It also keeps a local SQLite copy of the events,
+so it can post from the database when Supabase is unavailable, or avoid
+posting the same event twice.</p>
 <section id="automated-execution-with-cron">
 <h3>Automated execution with cron<a class="headerlink" href="#automated-execution-with-cron" title="Link to this heading"></a></h3>
 <p>The <code class="docutils literal notranslate"><span class="pre">examples/</span></code> directory contains standalone execution scripts and
@@ -141,15 +152,20 @@ still attempted and may publish outdated local data.</p>
 </section>
 <section id="license">
 <h3>License<a class="headerlink" href="#license" title="Link to this heading"></a></h3>
-<p>GNU Affero General Public License 3.</p>
+<p>The project is licensed under the <a class="reference external" href="https://github.com/carlesmu/apc-lemmy-bot/blob/main/LICENSE">GNU Affero General Public License v3.0
+or later</a>.</p>
 </section>
 <section id="project-policies">
 <h3>Project policies<a class="headerlink" href="#project-policies" title="Link to this heading"></a></h3>
 <p>Please read the following documents before contributing:</p>
 <ul class="simple">
-<li><p><a class="reference external" href="CODE_OF_CONDUCT.md">Code of Conduct</a> — principles and expected behaviour in all project spaces.</p></li>
-<li><p><a class="reference external" href="CONTRIBUTING.md">Contributing guidelines</a> — contribution process, coding standards, and AI-assisted contributions.</p></li>
-<li><p><a class="reference external" href="AGENTS.md">Agent instructions</a> — development instructions, project conventions, tooling, and workflow requirements for AI coding agents.</p></li>
+<li><p><a class="reference external" href="https://github.com/carlesmu/apc-lemmy-bot/CODE_OF_CONDUCT.md">Code of Conduct</a>
+— principles and expected behaviour in all project spaces.</p></li>
+<li><p><a class="reference external" href="https://github.com/carlesmu/apc-lemmy-bot/CONTRIBUTING.md">Contributing guidelines</a>
+— contribution process, coding standards, and AI-assisted contributions.</p></li>
+<li><p><a class="reference external" href="https://github.com/carlesmu/apc-lemmy-bot/blob/main/AGENTS.md">Agent instructions</a>
+— development instructions, project conventions, tooling, and workflow
+requirements for AI coding agents.</p></li>
 </ul>
 </section>
 <section id="development">
@@ -202,40 +218,65 @@ On Debian/Ubuntu, install it with:</p>
 </section>
 <section id="initial-clone">
 <h4>Initial clone<a class="headerlink" href="#initial-clone" title="Link to this heading"></a></h4>
-<p>Note: depending of the OS, you should use or a <code class="docutils literal notranslate"><span class="pre">Script</span></code> or a <code class="docutils literal notranslate"><span class="pre">bin</span></code> directory.</p>
+<p>Note: depending on the OS, you should use either a <code class="docutils literal notranslate"><span class="pre">Script</span></code> or a <code class="docutils literal notranslate"><span class="pre">bin</span></code>
+directory. Also, if <code class="docutils literal notranslate"><span class="pre">poetry</span></code> is not in you system, you can call it
+using <code class="docutils literal notranslate"><span class="pre">.venv/bin/poetry</span></code>.</p>
 <ol class="arabic">
-<li><p>Clone the rep as stated</p></li>
-<li><p>Create a virtual environment environment and install poetry in it with pip:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">cd</span> <span class="n">apc</span><span class="o">-</span><span class="n">lemmy</span><span class="o">-</span><span class="n">bot</span>
-<span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">venv</span> <span class="o">.</span><span class="n">venv</span>
+<li><p>Clone the repository:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">clone</span> <span class="n">https</span><span class="p">:</span><span class="o">//</span><span class="n">github</span><span class="o">.</span><span class="n">com</span><span class="o">/</span><span class="n">carlesmu</span><span class="o">/</span><span class="n">apc</span><span class="o">-</span><span class="n">lemmy</span><span class="o">-</span><span class="n">bot</span><span class="o">.</span><span class="n">git</span>
+<span class="n">cd</span> <span class="n">apc</span><span class="o">-</span><span class="n">lemmy</span><span class="o">-</span><span class="n">bot</span>
+</pre></div>
+</div>
+</li>
+<li><p>Create a virtual environment and install Poetry in it:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">venv</span> <span class="o">.</span><span class="n">venv</span>
 <span class="o">.</span><span class="n">venv</span><span class="o">/</span><span class="nb">bin</span><span class="o">/</span><span class="n">pip</span> <span class="n">install</span> <span class="n">poetry</span>
 </pre></div>
 </div>
 </li>
-<li><p>We will use that <code class="docutils literal notranslate"><span class="pre">venv</span></code> for development and update the dependencies and
-the build system:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">.</span><span class="n">venv</span><span class="o">/</span><span class="nb">bin</span><span class="o">/</span><span class="n">poetry</span> <span class="n">install</span> <span class="o">--</span><span class="n">no</span><span class="o">-</span><span class="n">root</span>
+<li><p>Install the dependencies:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">poetry</span> <span class="n">install</span> <span class="o">--</span><span class="n">no</span><span class="o">-</span><span class="n">root</span>
 </pre></div>
 </div>
+<p>This installs the main dependencies and the <code class="docutils literal notranslate"><span class="pre">dev</span></code> group.</p>
 </li>
-<li><p>We have defined in our pyproject 3 groups:</p>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> defines four dependency groups:</p>
 <ul class="simple">
-<li><p>The main dependencies, needed to run <code class="docutils literal notranslate"><span class="pre">apc-lemmy-bot</span></code>, and installed in
-step 3.</p></li>
-<li><p>The dev dependencies, useful utilities to build and maintain the package,
-and installed in step 3.</p></li>
-<li><p>an optional IDE dependencies for <code class="docutils literal notranslate"><span class="pre">spyder</span></code>. Some times they are not
-autoupload with poetry, ig you are stuck with this problem, you can use:
-<code class="docutils literal notranslate"><span class="pre">.venv/bin/pip</span> <span class="pre">install</span> <span class="pre">spyder</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">main</span></code>: the dependencies needed to run <code class="docutils literal notranslate"><span class="pre">apc-lemmy-bot</span></code> (installed
+in step 3).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dev</span></code>: tools to build, test and maintain the package (installed in
+step 3).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dev.docs</span></code>: Sphinx and the documentation tools (installed with
+<code class="docutils literal notranslate"><span class="pre">poetry</span> <span class="pre">install</span> <span class="pre">--with</span> <span class="pre">dev.docs</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dev.tools</span></code>: extra tools like <code class="docutils literal notranslate"><span class="pre">fawltydeps</span></code> (installed with
+<code class="docutils literal notranslate"><span class="pre">poetry</span> <span class="pre">install</span> <span class="pre">--with</span> <span class="pre">dev.tools</span></code>).</p></li>
 </ul>
 </li>
-<li><p>Install the precommit hooks:</p>
+<li><p>Install the pre-commit hooks:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">poetry</span> <span class="n">run</span> <span class="n">pre</span><span class="o">-</span><span class="n">commit</span> <span class="n">install</span>
 <span class="n">poetry</span> <span class="n">run</span> <span class="n">pre</span><span class="o">-</span><span class="n">commit</span> <span class="n">install</span><span class="o">-</span><span class="n">hooks</span>
 </pre></div>
 </div>
 </li>
 </ol>
+</section>
+<section id="common-tasks">
+<h4>Common tasks<a class="headerlink" href="#common-tasks" title="Link to this heading"></a></h4>
+<p>The project defines several <code class="docutils literal notranslate"><span class="pre">taskipy</span></code> tasks:</p>
+<ul class="simple">
+<li><p>Run the tests:
+<code class="docutils literal notranslate"><span class="pre">poetry</span> <span class="pre">run</span> <span class="pre">task</span> <span class="pre">test</span></code></p></li>
+<li><p>Run all the linters:
+<code class="docutils literal notranslate"><span class="pre">poetry</span> <span class="pre">run</span> <span class="pre">task</span> <span class="pre">lint</span></code></p></li>
+<li><p>Build the package (cx_Freeze + poetry build):
+<code class="docutils literal notranslate"><span class="pre">poetry</span> <span class="pre">run</span> <span class="pre">task</span> <span class="pre">build</span></code></p></li>
+<li><p>Build the documentation (HTML + manpage):
+<code class="docutils literal notranslate"><span class="pre">poetry</span> <span class="pre">run</span> <span class="pre">task</span> <span class="pre">docs</span></code></p></li>
+<li><p>Clean the build artifacts and caches:
+<code class="docutils literal notranslate"><span class="pre">poetry</span> <span class="pre">run</span> <span class="pre">task</span> <span class="pre">clean</span></code></p></li>
+<li><p>Build everything (package + docs):
+<code class="docutils literal notranslate"><span class="pre">poetry</span> <span class="pre">run</span> <span class="pre">task</span> <span class="pre">build-all</span></code></p></li>
+</ul>
 </section>
 <section id="development-cycle">
 <h4>Development cycle<a class="headerlink" href="#development-cycle" title="Link to this heading"></a></h4>
@@ -246,11 +287,12 @@ autoupload with poetry, ig you are stuck with this problem, you can use:
 <span class="n">git</span> <span class="n">switch</span> <span class="o">-</span><span class="n">c</span> <span class="o">&lt;</span><span class="nb">type</span><span class="o">&gt;/&lt;</span><span class="n">short</span><span class="o">-</span><span class="n">slug</span><span class="o">&gt;</span>
 </pre></div>
 </div>
-<p>Use a Conventional Commit type as the branch prefix (<code class="docutils literal notranslate"><span class="pre">feat</span></code>, <code class="docutils literal notranslate"><span class="pre">fix</span></code>,
-<code class="docutils literal notranslate"><span class="pre">docs</span></code>, <code class="docutils literal notranslate"><span class="pre">refactor</span></code>, <code class="docutils literal notranslate"><span class="pre">test</span></code>, <code class="docutils literal notranslate"><span class="pre">chore</span></code>, <code class="docutils literal notranslate"><span class="pre">perf</span></code>, <code class="docutils literal notranslate"><span class="pre">build</span></code>, <code class="docutils literal notranslate"><span class="pre">ci</span></code>).</p>
+<p>Follow the branch naming conventions defined in
+<a class="reference external" href="CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
 </li>
 <li><p>Optimize/modify/test changes. Run the test suite with:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">poetry</span> <span class="n">run</span> <span class="n">ruff</span> <span class="nb">format</span>
+<span class="n">poetry</span> <span class="n">run</span> <span class="n">task</span> <span class="n">lint</span>
 <span class="n">poetry</span> <span class="n">run</span> <span class="n">task</span> <span class="n">test</span>
 </pre></div>
 </div>
@@ -261,9 +303,8 @@ autoupload with poetry, ig you are stuck with this problem, you can use:
 <span class="n">poetry</span> <span class="n">run</span> <span class="n">cz</span> <span class="n">commit</span>
 </pre></div>
 </div>
-<p>Use one of these scopes: <code class="docutils literal notranslate"><span class="pre">cli</span></code>, <code class="docutils literal notranslate"><span class="pre">core</span></code>, <code class="docutils literal notranslate"><span class="pre">tests</span></code>, <code class="docutils literal notranslate"><span class="pre">docs</span></code>, <code class="docutils literal notranslate"><span class="pre">ci</span></code>,
-<code class="docutils literal notranslate"><span class="pre">scripts</span></code>, <code class="docutils literal notranslate"><span class="pre">deps</span></code>, <code class="docutils literal notranslate"><span class="pre">config</span></code>. If the change touches several areas,
-pick the main one or omit the scope.</p>
+<p>Follow the commit message conventions defined in
+<a class="reference external" href="CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
 </li>
 <li><p>If the commit was produced with the help of a generative AI tool,
 add the <code class="docutils literal notranslate"><span class="pre">Assisted-by:</span></code> trailer:</p>
@@ -279,8 +320,8 @@ for the authoritative <code class="docutils literal notranslate"><span class="pr
 </pre></div>
 </div>
 </li>
-<li><p>Open a pull request against <code class="docutils literal notranslate"><span class="pre">main</span></code> and get it merged once the CI is
-green and the change has been reviewed.</p></li>
+<li><p>Open a pull request against <code class="docutils literal notranslate"><span class="pre">main</span></code> and get it merged once the CI passes
+and the change has been reviewed.</p></li>
 <li><p>Delete the branch after the PR is merged.</p></li>
 </ol>
 </section>
@@ -301,13 +342,6 @@ changelog, creates a commit and a tag:</p>
 </pre></div>
 </div>
 </li>
-<li><p>Extract the release notes for the new version from <code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code>.
-The <code class="docutils literal notranslate"><span class="pre">awk</span></code> command prints the first <code class="docutils literal notranslate"><span class="pre">##</span> <span class="pre">v...</span></code> section and stops at
-the next one:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">awk</span> <span class="s1">'/^## v/{if (found) exit; found=1} found'</span> <span class="n">CHANGELOG</span><span class="o">.</span><span class="n">md</span> <span class="o">&gt;</span> <span class="o">/</span><span class="n">tmp</span><span class="o">/</span><span class="n">release_notes</span><span class="o">.</span><span class="n">md</span>
-</pre></div>
-</div>
-</li>
 <li><p>Push the commit and the tag:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">push</span>
 <span class="n">git</span> <span class="n">push</span> <span class="o">--</span><span class="n">tags</span>
@@ -319,16 +353,22 @@ the next one:</p>
 </pre></div>
 </div>
 </li>
-<li><p>Create the GitHub release with the release notes and the dist
-files:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">gh</span> <span class="n">release</span> <span class="n">create</span> <span class="s2">"v$(poetry run cz version -p)"</span> \
-   <span class="o">--</span><span class="n">title</span> <span class="s2">"v$(poetry run cz version -p)"</span> \
-   <span class="o">-</span><span class="n">F</span> <span class="o">/</span><span class="n">tmp</span><span class="o">/</span><span class="n">release_notes</span><span class="o">.</span><span class="n">md</span> \
-   <span class="n">dist</span><span class="o">/*</span>
+<li><p>Validate the release without creating it:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">poetry</span> <span class="n">run</span> <span class="n">task</span> <span class="n">release</span> <span class="o">--</span> <span class="o">--</span><span class="n">dry</span><span class="o">-</span><span class="n">run</span>
+</pre></div>
+</div>
+</li>
+<li><p>Create the GitHub release:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">poetry</span> <span class="n">run</span> <span class="n">task</span> <span class="n">release</span>
 </pre></div>
 </div>
 </li>
 </ol>
+<p>The release script extracts the release notes from <code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code>,
+uploads the distribution files from <code class="docutils literal notranslate"><span class="pre">dist/</span></code> and adds a <strong>Full Changelog</strong>
+link comparing the current release with the previous version tag.</p>
+<p>The script requires <code class="docutils literal notranslate"><span class="pre">HEAD</span></code> to be tagged with the version defined in
+<code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>, and the GitHub release must not already exist.</p>
 </section>
 </section>
 </section>
