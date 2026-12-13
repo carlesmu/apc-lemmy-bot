@@ -172,7 +172,7 @@ The project defines several `taskipy` tasks:
    git switch -c <type>/<short-slug>
    ```
    Use a Conventional Commit type as the branch prefix (`feat`, `fix`,
-   `docs`, `refactor`, `test`, `chore`, `perf`, `build`, `ci`).
+   `docs`, `refactor`, `test`, `style`, `perf`, `build`, `ci`).
 2. Optimize/modify/test changes. Run the test suite with:
    ```
    poetry run ruff format
@@ -187,7 +187,7 @@ The project defines several `taskipy` tasks:
    ```
    Use one of these scopes: `cli`, `core`, `tests`, `docs`, `ci`,
    `scripts`, `deps`, `config`. If the change affects several areas,
-   pick the main one or omit the scope.
+   pick the main one.
 4. If the commit was produced with the help of a generative AI tool,
    add the `Assisted-by:` trailer:
    ```
