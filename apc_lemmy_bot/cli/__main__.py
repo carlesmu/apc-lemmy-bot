@@ -20,8 +20,6 @@
 import logging
 from typing import Any
 
-import typer
-
 from . import app, common, db, post, show
 
 # Import db, post and show to register their commands with the application.
@@ -33,7 +31,6 @@ _ = show
 
 @app.callback()
 def main(
-    ctx: typer.Context,
     version: common.OptVersion = common.VERSION,
 ) -> None:
     """
@@ -42,6 +39,7 @@ def main(
     You can show additional command help information running, by example,
     'apc_lemmy_bot post --help'
     """
+    _ = version
 
 
 def run() -> None:
