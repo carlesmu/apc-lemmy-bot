@@ -32,10 +32,10 @@ UUID_MAX_LENGTH = 32
 
 class UUID(uuid.UUID):
     """
-    A extended class of uuid.UUID.
+    An extended class of uuid.UUID.
 
-    This is a proxy class for uuid.UUID that let us process malformed
-    ``uuids`` with length great than 32.
+    This is a proxy class for uuid.UUID that lets us process malformed
+    ``uuids`` with a length greater than 32.
 
     """
 
