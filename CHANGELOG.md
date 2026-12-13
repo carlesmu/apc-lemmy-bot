@@ -1,3 +1,11 @@
+## v0.9.1 (2026-12-13)
+
+### Refactor
+
+- **cli**: replace print with logger
+- **cli**: extract post_event service
+- **cli**: extract format_event helper
+
 ## v0.9.0 (2026-12-12)
 
 ### Feat
