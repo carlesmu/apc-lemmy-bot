@@ -51,7 +51,7 @@ val_date: str = (
     .astimezone(None)
     .strftime("%Y-%m-%d")
 )
-arg_date = Annotated[
+ArgDate = Annotated[
     str,
     typer.Argument(
         help="The date to look for ephemerides [Format: YYYY-MM-DD].",
@@ -63,7 +63,7 @@ arg_date = Annotated[
 val_supabase_url: str = _env_or_conf(
     "APC_SUPABASE_URL", apc_lb_conf.supabase.url
 )
-opt_supabase_url = Annotated[
+OptSupabaseUrl = Annotated[
     str,
     typer.Option(
         "--sb-url",
@@ -79,7 +79,7 @@ opt_supabase_url = Annotated[
 val_supabase_key: str = _env_or_conf(
     "APC_SUPABASE_KEY", apc_lb_conf.supabase.key
 )
-opt_supabase_key = Annotated[
+OptSupabaseKey = Annotated[
     str,
     typer.Option(
         "--sb-key",
@@ -95,7 +95,7 @@ opt_supabase_key = Annotated[
 val_base_event_url: str = _env_or_conf(
     "APC_BASE_EVENT_URL", apc_lb_conf.supabase.base_event_url
 )
-opt_base_event_url = Annotated[
+OptBaseEventUrl = Annotated[
     str,
     typer.Option(
         "--ev-url",
@@ -110,7 +110,7 @@ opt_base_event_url = Annotated[
 val_base_event_img_url: str = _env_or_conf(
     "APC_BASE_EVENT_IMG_URL", apc_lb_conf.supabase.base_event_img_url
 )
-opt_base_event_img_url = Annotated[
+OptBaseEventImgUrl = Annotated[
     str,
     typer.Option(
         "--ev-img-url",
@@ -141,7 +141,7 @@ val_lemmy_instance: str = _env_or_conf(
 )
 
 val_langcode: str = _env_or_conf("APC_LANGCODE", None)
-opt_langcode = Annotated[
+OptLangcode = Annotated[
     str,
     typer.Option(
         "--langcode",
@@ -153,7 +153,7 @@ opt_langcode = Annotated[
 ]
 
 val_silence: bool = False
-opt_silence = Annotated[
+OptSilence = Annotated[
     bool,
     typer.Option(
         "--silence",
@@ -165,7 +165,7 @@ opt_silence = Annotated[
 ]
 
 val_version: bool = False
-opt_version = Annotated[
+OptVersion = Annotated[
     bool,
     typer.Option(
         "--version",

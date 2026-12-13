@@ -32,7 +32,7 @@ _ = show
 @app.callback()
 def main(
     ctx: typer.Context,
-    version: common.opt_version = common.val_version,
+    version: common.OptVersion = common.val_version,
 ) -> None:
     """
     Post supabase events to a Lemmy instance or show them.
