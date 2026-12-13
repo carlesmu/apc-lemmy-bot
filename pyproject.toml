@@ -35,7 +35,7 @@ apc_lemmy_bot = "apc_lemmy_bot.__main__:main"
 
 
 [tool.codespell]
-skip = "*.po,poetry.lock,build,htmlcov,docs/_build"
+skip = "*.po,poetry.lock,build,htmlcov,docs/_build,*/docs/site/*"
 count = false
 quiet = 3
 
