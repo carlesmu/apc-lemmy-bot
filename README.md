@@ -222,15 +222,7 @@ The project defines several `taskipy` tasks:
    poetry run cz bump
    ```
 
-3. Extract the release notes for the new version from `CHANGELOG.md`.
-   The `awk` command prints the first `## v...` section and stops at
-   the next one:
-
-   ```
-   awk '/^## v/{if (found) exit; found=1} found' CHANGELOG.md > /tmp/release_notes.md
-   ```
-
-4. Push the commit and the tag:
+3. Push the commit and the tag:
 
    ```
    git push
@@ -243,12 +235,21 @@ The project defines several `taskipy` tasks:
    poetry run task build
    ```
 
-6. Create the GitHub release with the release notes and the dist
-files:
+5. Validate the release without creating it:
 
    ```
-   gh release create "v$(poetry run cz version -p)" \
-      --title "v$(poetry run cz version -p)" \
-      -F /tmp/release_notes.md \
-      dist/*
+   poetry run task release -- --dry-run
    ```
+
+6. Create the GitHub release:
+
+   ```
+   poetry run task release
+   ```
+
+The release script extracts the release notes from `CHANGELOG.md`,
+uploads the distribution files from `dist/` and adds a **Full Changelog**
+link comparing the current release with the previous version tag.
+
+The script requires `HEAD` to be tagged with the version defined in
+`pyproject.toml`, and the GitHub release must not already exist.
