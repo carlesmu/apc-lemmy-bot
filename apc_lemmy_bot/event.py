@@ -325,7 +325,7 @@ class Event:
         """
         if not self.description:
             return ""
-        # Normalise line endings so the rest of the function can assume \n.
+        # Normalize line endings so the rest of the function can assume \n.
         nice_desc = self.description.replace("\r\n", "\n").replace("\r", "\n")
         # Replace asterisks * with heavy asterisk ✱
         nice_desc = nice_desc.replace("*", "✱")

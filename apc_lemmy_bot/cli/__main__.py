@@ -1,4 +1,6 @@
-#    Copyright (C) 2023  Carles Muñoz Gorriz <carlesmu@internautas.org>
+#    Copyright (C) 2023-2026 Carles Muñoz Gorriz <carlesmu@internautas.org>
+#
+#    SPDX-License-Identifier: AGPL-3.0-or-later
 #
 #    This program is free software: you can redistribute it and/or modify
 #    it under the terms of the GNU Affero General Public License as
@@ -8,9 +10,9 @@
 #    This program is distributed in the hope that it will be useful,
 #    but WITHOUT ANY WARRANTY; without even the implied warranty of
 #    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-#    GNU General Public License for more details.
+#    GNU Affero General Public License for more details.
 #
-#    You should have received a copy of the GNU General Public License
+#    You should have received a copy of the GNU Affero General Public License
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 """apc_lemmy_bot.cli __main__ module."""
@@ -18,11 +20,9 @@
 import logging
 from typing import Any
 
-import typer
-
 from . import app, common, db, post, show
 
-# db, post and show required to build the typer.context
+# Import db, post and show to register their commands with the application.
 _: Any
 _ = db
 _ = post
@@ -31,8 +31,7 @@ _ = show
 
 @app.callback()
 def main(
-    ctx: typer.Context,
-    version: common.opt_version = common.val_version,
+    version: common.OptVersion = common.VERSION,
 ) -> None:
     """
     Post supabase events to a Lemmy instance or show them.
@@ -40,10 +39,11 @@ def main(
     You can show additional command help information running, by example,
     'apc_lemmy_bot post --help'
     """
+    _ = version
 
 
 def run() -> None:
-    """Run apc_lemmy_bot CLI."""
+    """Run apc_lemmy_bot ``CLI``."""
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",

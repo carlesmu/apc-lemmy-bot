@@ -1,4 +1,6 @@
-#    Copyright (C) 2023-2025 Carles Muñoz Gorriz <carlesmu@internautas.org>
+#    Copyright (C) 2023-2026 Carles Muñoz Gorriz <carlesmu@internautas.org>
+#
+#    SPDX-License-Identifier: AGPL-3.0-or-later
 #
 #    This program is free software: you can redistribute it and/or modify
 #    it under the terms of the GNU Affero General Public License as
@@ -8,9 +10,9 @@
 #    This program is distributed in the hope that it will be useful,
 #    but WITHOUT ANY WARRANTY; without even the implied warranty of
 #    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-#    GNU General Public License for more details.
+#    GNU Affero General Public License for more details.
 #
-#    You should have received a copy of the GNU General Public License
+#    You should have received a copy of the GNU Affero General Public License
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 """apc_lemmy_bot database module."""
 
@@ -29,7 +31,7 @@ from apc_lemmy_bot.event import Event
 
 # Changing to the new UUID, returns this error (we maintain the uuid import for
 # the SQLAlchemy definitions):
-# > sqlalchemy.orm.exc.MappedAnnotationError: Could not locate SQLAlchemy Core
+# > ``sqlalchemy.orm.exc.MappedAnnotationError``: Could not locate SQLAlchemy Core
 # > type for Python type <class 'apc_lemmy_bot.resilient_uuid.UUID'> inside the
 # > 'id_uuid' attribute Mapped annotation
 from apc_lemmy_bot.resilient_uuid import UUID as R_UUID
@@ -325,7 +327,7 @@ class Database:
 
         Parameters
         ----------
-        session : sqlalchemy.orm.Session
+        session : ``sqlalchemy.orm.Session``
             An active session.
         """
         last_change = session.execute(
@@ -384,7 +386,7 @@ class Database:
 
         Parameters
         ----------
-        req : urllib.request.Request
+        ``req`` : ``urllib.request.Request``
             The request to open.
 
         Returns
@@ -455,7 +457,7 @@ class Database:
             )
 
             # Some times we get this error:
-            # urllib.error.URLError: <urlopen error
+            # ``urllib.error.URLError``: < ``urlopen`` error
             # [SSL:CERTIFICATE_VERIFY_FAILED]
             # certificate verify failed: unable to get local issuer certificate
             try:
@@ -643,7 +645,7 @@ class Database:
         ----------
         id_uuid : R_UUID or uuid.UUID
             The UUID to look for.
-        session : sqlalchemy.orm.Session or None, optional
+        session : ``sqlalchemy.orm.Session`` or None, optional
             The SQLAlchemy session. The default is ``None``.
 
         Returns
@@ -667,7 +669,7 @@ class Database:
 
             # TODO:
             # Without this, I get:
-            # sqlalchemy.orm.exc.DetachedInstanceError:
+            # ``sqlalchemy.orm.exc.DetachedInstanceError``:
             # Parent instance <Events at 0x7f08f99b4c90> is not bound to a
             # Session; lazy load operation of attribute 'images' cannot proceed
             # (Background on this error at: https://sqlalche.me/e/20/bhk3)
@@ -701,10 +703,6 @@ class Database:
             The event to be added.
         silence : bool, optional
             Show information in std output. The default is True.
-
-        Returns
-        -------
-        None
 
         """
 
@@ -747,7 +745,7 @@ def large_binary_to_bytes(val: bytes | sa.LargeBinary) -> bytes:
 
     Parameters
     ----------
-    val : bytes or sqlalchemy.LargeBinary
+    val : bytes or ``sqlalchemy.LargeBinary``
         The large binary.
 
     Returns
