@@ -152,7 +152,7 @@ OptLangcode = Annotated[
     ),
 ]
 
-val_silence: bool = False
+SILENCE: bool = False
 OptSilence = Annotated[
     bool,
     typer.Option(
@@ -164,7 +164,7 @@ OptSilence = Annotated[
     ),
 ]
 
-val_version: bool = False
+VERSION: bool = False
 OptVersion = Annotated[
     bool,
     typer.Option(

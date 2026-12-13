@@ -52,8 +52,8 @@ def show(
         ),
     ] = "txt",
     langcode: common.OptLangcode = common.val_langcode,
-    silence: common.OptSilence = common.val_silence,
-    version: common.OptVersion = common.val_version,
+    silence: common.OptSilence = common.SILENCE,
+    version: common.OptVersion = common.VERSION,
 ) -> None:
     """Show a day's events stored in a supabase database."""
     _ = version  # unused variable required for the command line

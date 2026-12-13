@@ -124,8 +124,8 @@ def post(
         ),
     ] = apc_lb_conf.delay,
     langcode: common.OptLangcode = common.val_langcode,
-    silence: common.OptSilence = common.val_silence,
-    version: common.OptVersion = common.val_version,
+    silence: common.OptSilence = common.SILENCE,
+    version: common.OptVersion = common.VERSION,
 ) -> None:
     """Post a day's events in a lemmy community."""
     _ = version  # unused variable required for the command line
