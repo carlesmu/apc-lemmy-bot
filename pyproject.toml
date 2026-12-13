@@ -15,6 +15,7 @@ authors = [
 ]
 license = "AGPL-3.0-or-later"
 readme = "README.md"
+urls = { Repository = "https://github.com/carlesmu/apc-lemmy-bot" }
 keywords = ["lemmy"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -382,3 +383,4 @@ lintf-src = {cmd = "pylint --enable-all-extensions", help = "runs pylint in a fi
 lintf-doc = {cmd = "pydocstyle --convention=numpy", help = "runs pydocstyle in a file (argument)"}
 lintf-mypy = {cmd = "mypy", help = "runs mypy in a file (argument)"}
 test = {cmd = "mkdir -p build && pytest", help = "make the tests and show coverage"}
+release = {cmd = "./scripts/create_release.py", help = "creates a GitHub release"}

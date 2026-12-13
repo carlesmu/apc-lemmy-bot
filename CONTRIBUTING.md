@@ -54,6 +54,58 @@ including how to set up the development environment, how to create a
 branch and commit with `cz commit`, how to add the `Assisted-by:`
 trailer, and how to open a pull request.
 
+## Commit messages
+
+This project follows
+[Conventional Commits](https://www.conventionalcommits.org/)
+and uses Commitizen (`poetry run cz commit`) to create commit messages.
+
+### Commit types
+
+Use one of the following types:
+
+- **`feat`**: introduce a new feature or capability in the application
+  itself.
+- **`fix`**: correct a bug in the application's existing functionality
+  or behaviour.
+- **`docs`**: add or update documentation.
+- **`style`**: make code style changes that do not affect behaviour.
+- **`refactor`**: restructure code without changing its external behaviour.
+- **`perf`**: improve application performance.
+- **`test`**: add, update, or correct tests.
+- **`build`**: change the build system, packaging, or build dependencies.
+- **`ci`**: change CI workflows, automation, or deployment pipelines.
+
+**Important:** `feat` and `fix` are reserved exclusively for changes
+to the application itself. They must not be used for documentation,
+tests, CI, build configuration, packaging, or other project
+infrastructure, even when those changes add capabilities or fix
+problems in those areas.
+
+Choose the type according to the primary purpose of the change.
+
+### Commit scopes
+
+Use one of these scopes:
+
+- **`cli`**: command-line interface.
+- **`core`**: application core functionality.
+- **`tests`**: tests.
+- **`docs`**: documentation.
+- **`ci`**: continuous integration and deployment.
+- **`scripts`**: project maintenance scripts.
+- **`deps`**: dependencies.
+- **`config`**: project configuration.
+
+If a change affects several areas, choose the scope that best
+represents its primary purpose.
+
+### Branch names
+
+Use the commit type as the branch prefix, followed by a short
+description separated by a hyphen (for example, `fix/login-default`,
+`docs/agents-md`, or `ci/publish-docs`).
+
 ## Code style
 
 - Comments and user-facing messages in English.
