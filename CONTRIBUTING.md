@@ -68,18 +68,18 @@ Use one of the following types:
   itself.
 - **`fix`**: correct a bug in the application's existing functionality
   or behaviour.
+- **`refactor`**: restructure code without changing its external behaviour.
 - **`docs`**: add or update documentation.
 - **`style`**: make code style changes that do not affect behaviour.
-- **`refactor`**: restructure code without changing its external behaviour.
 - **`perf`**: improve application performance.
 - **`test`**: add, update, or correct tests.
 - **`build`**: change the build system, packaging, or build dependencies.
 - **`ci`**: change CI workflows, automation, or deployment pipelines.
 
-**Important:** `feat` and `fix` are reserved exclusively for changes
-to the application itself. They must not be used for documentation,
-tests, CI, build configuration, packaging, or other project
-infrastructure, even when those changes add capabilities or fix
+**Important:** `feat`, `fix` and `refactor` are reserved exclusively
+for changes to the application itself. They must not be used for
+documentation, tests, CI, build configuration, packaging, or other
+project infrastructure, even when those changes add capabilities or fix
 problems in those areas.
 
 Choose the type according to the primary purpose of the change.
