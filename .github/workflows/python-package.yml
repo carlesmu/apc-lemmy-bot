@@ -55,7 +55,7 @@ jobs:
         run: poetry run task lint
 
   test:
-    name: Test (${{ matrix.os }})
+    name: Test (Python ${{ matrix.python-version }}, ${{ matrix.os }})
     needs: setup
     runs-on: ${{ matrix.os }}
     defaults:
@@ -71,6 +71,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Show Python version
+        run: |
+          python --version
+          python -c "import sys; print(sys.executable); print(sys.version)"
       - name: Install Poetry
         uses: snok/install-poetry@v1
         with:
