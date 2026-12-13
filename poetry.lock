@@ -132,7 +132,7 @@ description = "Backport of compression.zstd"
 optional = false
 python-versions = "<3.14,>=3.10"
 groups = ["dev"]
-markers = "platform_machine == \"x86_64\" or platform_machine == \"i686\" or platform_machine == \"aarch64\" or platform_machine == \"armv7l\" or platform_machine == \"ppc64le\" or platform_machine == \"s390x\" or sys_platform != \"linux\" or platform_machine != \"x86_64\" and platform_machine != \"i686\" and platform_machine != \"aarch64\" and platform_machine != \"armv7l\" and platform_machine != \"ppc64le\" and platform_machine != \"s390x\""
+markers = "(platform_machine == \"x86_64\" or platform_machine == \"i686\" or platform_machine == \"aarch64\" or platform_machine == \"armv7l\" or platform_machine == \"ppc64le\" or platform_machine == \"s390x\" or sys_platform != \"linux\" or platform_machine != \"x86_64\" and platform_machine != \"i686\" and platform_machine != \"aarch64\" and platform_machine != \"armv7l\" and platform_machine != \"ppc64le\" and platform_machine != \"s390x\") and python_version == \"3.13\""
 files = [
     {file = "backports_zstd-1.8.1-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:2c6c6c04fe5ca1d7a40e44e6f4ffe90b2b825f924e9554491b806bcc8b8b5fb5"},
     {file = "backports_zstd-1.8.1-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:752e643cdc97f9fe43aefe986be61493cb4921ba4da9f5ccf3294dfee7c4ca57"},
@@ -5520,5 +5520,5 @@ type = ["pytest-mypy (>=1.0.1) ; platform_python_implementation != \"PyPy\""]
 
 [metadata]
 lock-version = "2.1"
-python-versions = ">=3.13,<3.14"
-content-hash = "a464258c2da87069785e54c74d70fc8e00952769684864c1e229f6b215fc91e4"
+python-versions = ">=3.13,<3.15"
+content-hash = "ff8e340028c3ae4fb7665ae43b1aededc18bf850cd4bdf2381df5a003e67947f"
