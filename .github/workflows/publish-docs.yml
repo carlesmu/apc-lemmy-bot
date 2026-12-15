@@ -59,7 +59,16 @@ jobs:
             exit 1
           fi
 
-          git rev-parse "$TAG^{commit}" >/dev/null
+          RELEASE_COMMIT=$(git rev-parse "$TAG^{commit}")
+
+          git fetch --no-tags origin main
+          MAIN_COMMIT=$(git rev-parse 'FETCH_HEAD^{commit}')
+
+          if ! git merge-base --is-ancestor \
+            "$RELEASE_COMMIT" "$MAIN_COMMIT"; then
+            echo "::error::Tag $TAG does not point to a commit on main"
+            exit 1
+          fi
 
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
