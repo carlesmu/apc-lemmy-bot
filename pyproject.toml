@@ -24,7 +24,10 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
     # Poetry 2.1.2 does not recognize newer Python classifiers.
     # Python 3.15 classifier support was added in Poetry 2.5.0.
-    # Enable these classifiers when using Poetry 2.5.0 or later.
+    # Upcoming Python versions are tested in the
+    # experimental/python-versions branch. The CI workflow
+    # detects these commented classifiers and includes their
+    # versions in its test matrix.
     # "Programming Language :: Python :: 3.15",
     # "Programming Language :: Python :: 3.16",
 ]
