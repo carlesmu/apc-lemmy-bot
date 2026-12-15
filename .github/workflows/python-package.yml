@@ -20,17 +20,49 @@ jobs:
       python-versions: ${{ steps.read-versions.outputs.versions }}
     steps:
       - uses: actions/checkout@v7
-      - name: Install jq
-        run: sudo apt-get update && sudo apt-get install -y jq
       - name: Read Python versions from pyproject.toml
         id: read-versions
         run: |
-          VERSIONS=$(grep -oP '(?<=Programming Language :: Python :: )\d\.\d+' pyproject.toml \
-            | sort -u \
-            | jq --raw-input . \
-            | jq --slurp . \
-            | tr -d ' \n')
-          echo "versions=$VERSIONS" >> "$GITHUB_OUTPUT"
+          python3 - <<'PYTHON'
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          pattern = re.compile(
+              r'^\s*(?:#\s*)?"?Programming Language :: Python :: '
+              r'(\d+\.\d+)"?,?\s*(?:#.*)?$'
+          )
+
+          lines = Path("pyproject.toml").read_text(
+              encoding="utf-8"
+          ).splitlines()
+
+          versions = set()
+          for line in lines:
+              match = pattern.match(line)
+              if match:
+                  versions.add(match.group(1))
+
+          if not versions:
+              print("::error::No Python classifiers found")
+              raise SystemExit(1)
+
+          ordered = sorted(
+              versions,
+              key=lambda version: tuple(
+                  int(part) for part in version.split(".")
+              ),
+          )
+
+          print(f"Detected Python versions: {', '.join(ordered)}")
+
+          output_file = Path(os.environ["GITHUB_OUTPUT"])
+          with output_file.open("a", encoding="utf-8") as output:
+              output.write(
+                  f"versions={json.dumps(ordered, separators=(',', ':'))}\n"
+              )
+          PYTHON
   lint:
     name: Lint (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
