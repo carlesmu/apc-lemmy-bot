@@ -14,25 +14,23 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Git tag to publish (for example, v0.8.2)"
+        description: "Git tag to publish (format: vMAJOR.MINOR.PATCH)"
         required: true
-        default: "v0.8.2"
         type: string
-
-permissions:
-  contents: write
 
 concurrency:
   group: github-pages
   cancel-in-progress: false
 
 jobs:
-  publish:
-    name: Build and publish
+  build:
+    name: Build documentation and coverage
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     env:
-      POETRY_VERSION: "2.1.3"
+      POETRY_VERSION: "2.1.2"
       TAG: ${{ inputs.tag || github.ref_name }}
 
     steps:
@@ -60,7 +58,16 @@ jobs:
             exit 1
           fi
 
-          git rev-parse "$TAG^{commit}" >/dev/null
+          RELEASE_COMMIT=$(git rev-parse "$TAG^{commit}")
+
+          git fetch --no-tags origin main
+          MAIN_COMMIT=$(git rev-parse 'FETCH_HEAD^{commit}')
+
+          if ! git merge-base --is-ancestor \
+            "$RELEASE_COMMIT" "$MAIN_COMMIT"; then
+            echo "::error::Tag $TAG does not point to a commit on main"
+            exit 1
+          fi
 
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
@@ -143,6 +150,28 @@ jobs:
           fi
 
           echo "Publication contents verified."
+
+      - name: Upload publication artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: documentation-site
+          path: docs/site/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Publish to GitHub Pages
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download publication artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: documentation-site
+          path: docs/site
 
       - name: Publish to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4

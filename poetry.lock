@@ -5597,4 +5597,4 @@ type = ["pytest-mypy (>=1.0.1) ; platform_python_implementation != \"PyPy\""]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.13,<3.14"
-content-hash = "cff7bfc00bf3799ec20c1474c38f3d486ba97186ed82ddc592cdacaebb1da670"
+content-hash = "936ff9d3a2f56e816183a0d6e4180ca3fc8d8570de089f82c1d29955c3528e29"
