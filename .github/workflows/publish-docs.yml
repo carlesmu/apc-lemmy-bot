@@ -18,17 +18,16 @@ on:
         required: true
         type: string
 
-permissions:
-  contents: write
-
 concurrency:
   group: github-pages
   cancel-in-progress: false
 
 jobs:
-  publish:
-    name: Build and publish
+  build:
+    name: Build documentation and coverage
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     env:
       POETRY_VERSION: "2.1.2"
@@ -151,6 +150,28 @@ jobs:
           fi
 
           echo "Publication contents verified."
+
+      - name: Upload publication artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: documentation-site
+          path: docs/site/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Publish to GitHub Pages
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download publication artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: documentation-site
+          path: docs/site
 
       - name: Publish to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
