@@ -610,7 +610,7 @@ class Database:
 
         for view in views:
             posted_recent = False
-            # hasattr is for backward compatibility with old schemas where
+            # hasattr is for backward compatibility with old schema where
             # the `posted` relationship did not exist.
             if hasattr(view, "posted") and len(view.posted) > 0:
                 for posted in view.posted:

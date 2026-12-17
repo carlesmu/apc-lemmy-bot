@@ -212,13 +212,13 @@ def test_selectin_loads_relations_in_one_query(
     sa.event.listen(database.engine, "before_cursor_execute", count_query)
     try:
         with saorm.sessionmaker(database.engine)() as session:
-            events = session.scalars(sa.select(Events)).all()
-            for event in events:
-                _ = event.images
-                _ = event.links
-                _ = event.tags
-                _ = event.extended
-                _ = event.posted
+            event_views = session.scalars(sa.select(Events)).all()
+            for event_view in event_views:
+                _ = event_view.images
+                _ = event_view.links
+                _ = event_view.tags
+                _ = event_view.extended
+                _ = event_view.posted
     finally:
         sa.event.remove(database.engine, "before_cursor_execute", count_query)
 

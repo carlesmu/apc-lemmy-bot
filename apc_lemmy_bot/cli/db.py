@@ -157,6 +157,96 @@ def _handle_from(
             raise typer.BadParameter(msg)
 
 
+def _handle_to_lemmy(
+    database_obj: apc_lemmy_bot.database.Database,
+    date_dt: datetime.datetime,
+    silence: bool,
+) -> None:
+    """
+    Post a random event to Lemmy and mark it as posted.
+
+    Parameters
+    ----------
+    database_obj : Database
+        The database object where the events are stored.
+    date_dt : datetime.datetime
+        The date to look for events.
+    silence : bool
+        Whether to suppress the log messages.
+
+    Notes
+    -----
+    The Lemmy settings are read from the global ``apc_lb_conf``
+    object, which must be set before calling this function.
+    """
+    views = database_obj.get_views_by_month_day(date_dt.month, date_dt.day)
+    if not silence:
+        logger.info(
+            "%d found in the database.",
+            0 if not views else len(views),
+        )
+    random_event = None
+    if views:
+        random_event = database_obj.get_random_dated_event(views, date_dt)
+    if not random_event:
+        logger.warning(
+            "There are not events for today or all has been posted."
+        )
+        return
+    post = _create_event_post(
+        random_event,
+        silence,
+        apc_lb_conf.lemmy.instance,
+        apc_lb_conf.lemmy.user,
+        apc_lb_conf.lemmy.password,
+        apc_lb_conf.lemmy.community,
+        database_obj,
+    )
+    url_ = (
+        f"{post['post_view']['post']['ap_id']}"
+        if post
+        else f"url:{random_event.id}"
+    )
+    database_obj.update_posted_event(UUID(random_event.id), url_)
+
+
+def _handle_to_show(
+    database_obj: apc_lemmy_bot.database.Database,
+    date_dt: datetime.datetime,
+    output_format: str,
+    silence: bool,
+) -> None:
+    """
+    Show a random event in the requested format.
+
+    Parameters
+    ----------
+    database_obj : Database
+        The database object where the events are stored.
+    date_dt : datetime.datetime
+        The date to look for events.
+    output_format : str
+        The output format: ``json``, ``txt`` or ``none``.
+    silence : bool
+        Whether to suppress the log messages.
+    """
+    views = database_obj.get_views_by_month_day(date_dt.month, date_dt.day)
+    if not silence:
+        logger.info(
+            "%d found in the database.",
+            0 if not views else len(views),
+        )
+    random_event = None
+    if views:
+        random_event = database_obj.get_random_dated_event(views, date_dt)
+    if not random_event:
+        logger.warning(
+            "There are not events for today or all has been posted."
+        )
+        return
+    format_event(random_event, output_format)
+
+
 def _handle_to(
     database_obj: apc_lemmy_bot.database.Database,
     to_: str,
@@ -187,78 +277,16 @@ def _handle_to(
 
     Raises
     ------
-    typer.BadParameter
+    ``typer.BadParameter``
         If ``to_`` is not one of the expected values.
-
-    Notes
-    -----
-    The Lemmy settings are read from the global ``apc_lb_conf``
-    object, which must be set before calling this function.
     """
     match to_:
         case "DATABASE":
             pass
-
         case "LEMMY":
-            views = database_obj.get_views_by_month_day(
-                date_dt.month,
-                date_dt.day,
-            )
-            if not silence:
-                logger.info(
-                    "%d found in the database.",
-                    0 if not views else len(views),
-                )
-            random_event = None
-            if views:
-                random_event = database_obj.get_random_dated_event(
-                    views,
-                    date_dt,
-                )
-            if not random_event:
-                logger.warning(
-                    "There are not events for today or all has been posted."
-                )
-            else:
-                post = _create_event_post(
-                    random_event,
-                    silence,
-                    apc_lb_conf.lemmy.instance,
-                    apc_lb_conf.lemmy.user,
-                    apc_lb_conf.lemmy.password,
-                    apc_lb_conf.lemmy.community,
-                    database_obj,
-                )
-                url_ = (
-                    f"{post['post_view']['post']['ap_id']}"
-                    if post
-                    else f"url:{random_event.id}"
-                )
-                database_obj.update_posted_event(UUID(random_event.id), url_)
-
+            _handle_to_lemmy(database_obj, date_dt, silence)
         case "SHOW":
-            views = database_obj.get_views_by_month_day(
-                date_dt.month,
-                date_dt.day,
-            )
-            if not silence:
-                logger.info(
-                    "%d found in the database.",
-                    0 if not views else len(views),
-                )
-            random_event = None
-            if views:
-                random_event = database_obj.get_random_dated_event(
-                    views,
-                    date_dt,
-                )
-            if not random_event:
-                logger.warning(
-                    "There are not events for today or all has been posted."
-                )
-            else:
-                format_event(random_event, output_format)
-
+            _handle_to_show(database_obj, date_dt, output_format, silence)
         case _:
             msg = f"Error: unexpected TO '{to_}'"
             raise typer.BadParameter(msg)
