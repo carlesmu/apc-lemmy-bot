@@ -19,6 +19,7 @@
 import datetime
 import random
 import urllib.request
+from types import TracebackType
 from typing import cast
 from uuid import UUID
 
@@ -312,6 +313,19 @@ class Database:
         if not database_exists(self.database_url):
             self.create_database()
 
+    def __enter__(self) -> "Database":
+        """Return the database object for use in a context manager."""
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        """Dispose the engine when exiting the context manager."""
+        self.engine.dispose()
+
     def create_database(self) -> None:
         """Create the database."""
         self.metadata.create_all(self.engine)
@@ -585,9 +599,9 @@ class Database:
         date : datetime.datetime
             The date requested.
 
-        Return
-        ------
-        Optional[Event]
+        Returns
+        -------
+        Event or None
             A random event from the list, or None.
 
         """
@@ -596,6 +610,8 @@ class Database:
 
         for view in views:
             posted_recent = False
+            # hasattr is for backward compatibility with old schemas where
+            # the `posted` relationship did not exist.
             if hasattr(view, "posted") and len(view.posted) > 0:
                 for posted in view.posted:
                     if (
@@ -603,7 +619,7 @@ class Database:
                         >= (date - datetime.timedelta(days=100)).date()
                     ):
                         posted_recent = True
-                        continue
+                        break
             else:
                 not_posted.append(view)
 
@@ -622,7 +638,7 @@ class Database:
         timestamp = datetime.datetime.now(tz=datetime.UTC)
 
         if view is None:
-            msg = f"View/row not found f{id_uuid}"
+            msg = f"View/row not found for {id_uuid}"
             raise DatabaseError(msg)
 
         with saorm.sessionmaker(self.engine)() as session:

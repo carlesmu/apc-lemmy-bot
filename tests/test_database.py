@@ -18,6 +18,7 @@
 
 import time
 from collections.abc import Callable
+from pathlib import Path
 from uuid import UUID
 
 import pytest
@@ -224,3 +225,11 @@ def test_selectin_loads_relations_in_one_query(
     # With selectin: 1 (events) + 5 (one per relation) = 6 queries.
     # Without selectin (lazy): 1 (events) + 5 * 3 (per object) = 16.
     assert query_count["n"] < 15, f"Too many queries: {query_count['n']}"
+
+
+def test_database_context_manager(tmp_path: Path) -> None:
+    """``Database`` can be used as a context manager."""
+    db_path = tmp_path / "test.db"
+    with Database(database_url=f"sqlite:///{db_path}", echo=False) as db:
+        assert db is not None
+        assert db.engine is not None

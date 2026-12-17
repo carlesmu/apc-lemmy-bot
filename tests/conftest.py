@@ -79,8 +79,5 @@ def event() -> Event:
 def database(tmp_path: Path) -> Iterator[Database]:
     """Return a fresh Database backed by a temporary file."""
     db_path = tmp_path / "test.db"
-    db = Database(database_url=f"sqlite:///{db_path}", echo=False)
-    try:
+    with Database(database_url=f"sqlite:///{db_path}", echo=False) as db:
         yield db
-    finally:
-        db.engine.dispose()
