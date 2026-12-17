@@ -26,6 +26,7 @@ import sqlalchemy.orm as saorm
 
 from apc_lemmy_bot.database import (
     Database,
+    Events,
     Info,
     large_binary_to_bytes,
 )
@@ -186,3 +187,40 @@ def test_get_view_by_id_loads_all_relations(
     assert view.tags is not None
     assert view.extended is not None
     assert view.posted is not None
+
+
+def test_selectin_loads_relations_in_one_query(
+    database: Database,
+    event_factory: Callable[..., Event],
+) -> None:
+    """Loading multiple events must not cause N+1 relation queries."""
+    # Create 3 events with the same date.
+    for i in range(3):
+        event = event_factory(
+            id=f"00000000-0000-0000-0000-00000000000{i}",
+            title=f"Test {i}",
+        )
+        database.add_event(event, silence=True)
+
+    # Count queries.
+    query_count = {"n": 0}
+
+    def count_query(*_args: object, **_kwargs: object) -> None:
+        query_count["n"] += 1
+
+    sa.event.listen(database.engine, "before_cursor_execute", count_query)
+    try:
+        with saorm.sessionmaker(database.engine)() as session:
+            events = session.scalars(sa.select(Events)).all()
+            for event in events:
+                _ = event.images
+                _ = event.links
+                _ = event.tags
+                _ = event.extended
+                _ = event.posted
+    finally:
+        sa.event.remove(database.engine, "before_cursor_execute", count_query)
+
+    # With selectin: 1 (events) + 5 (one per relation) = 6 queries.
+    # Without selectin (lazy): 1 (events) + 5 * 3 (per object) = 16.
+    assert query_count["n"] < 15, f"Too many queries: {query_count['n']}"

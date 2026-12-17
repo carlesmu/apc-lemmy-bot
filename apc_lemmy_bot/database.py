@@ -113,30 +113,35 @@ class Events(Base):  # pylint: disable=R0903  # Too few public methods
         primaryjoin="and_(Events.id_int==Images.event_id_int,"
         "Events.id_uuid==Images.event_id_uuid)",
         backref="event",
+        lazy="selectin",
     )
 
     links: saorm.Mapped[list["Links"]] = saorm.relationship(
         primaryjoin="and_(Events.id_int==Links.event_id_int,"
         "Events.id_uuid==Links.event_id_uuid)",
         backref="event",
+        lazy="selectin",
     )
 
     tags: saorm.Mapped[list["Tags"]] = saorm.relationship(
         primaryjoin="and_(Events.id_int==Tags.event_id_int,"
         "Events.id_uuid==Tags.event_id_uuid)",
         backref="event",
+        lazy="selectin",
     )
 
     extended: saorm.Mapped["EventsExtended"] = saorm.relationship(
         primaryjoin="and_(Events.id_int==EventsExtended.event_id_int,"
         "Events.id_uuid==EventsExtended.event_id_uuid)",
         backref="event",
+        lazy="selectin",
     )
 
     posted: saorm.Mapped[list["EventsPosted"]] = saorm.relationship(
         primaryjoin="and_(Events.id_int==EventsPosted.event_id_int,"
         "Events.id_uuid==EventsPosted.event_id_uuid)",
         backref="event",
+        lazy="selectin",
     )
 
     def __repr__(self) -> str:
@@ -666,19 +671,6 @@ class Database:
                 return None
             if not view:
                 return None
-
-            # TODO:
-            # Without this, I get:
-            # ``sqlalchemy.orm.exc.DetachedInstanceError``:
-            # Parent instance <Events at 0x7f08f99b4c90> is not bound to a
-            # Session; lazy load operation of attribute 'images' cannot proceed
-            # (Background on this error at: https://sqlalche.me/e/20/bhk3)
-            _ = view
-            _ = (view.images,)
-            _ = (view.links,)
-            _ = (view.tags,)
-            _ = (view.extended,)
-            _ = view.posted
             return view
 
         if session is None:
