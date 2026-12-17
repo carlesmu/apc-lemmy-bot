@@ -87,6 +87,211 @@ def _create_event_post(
     )
 
 
+def _handle_from(
+    database_obj: apc_lemmy_bot.database.Database,
+    from_: str,
+    date_dt: datetime.datetime,
+    langcode: str,
+    silence: bool,
+) -> None:
+    """
+    Fetch the events for ``date_dt`` from the requested source.
+
+    Reads the events from Supabase (and stores them in the local
+    database) or from the local database, depending on ``from_``.
+
+    Parameters
+    ----------
+    database_obj : Database
+        The database object where the events are stored.
+    from_ : str
+        The source of the events: ``"SUPABASE"`` or ``"DATABASE"``.
+    date_dt : datetime.datetime
+        The date to look for events.
+    langcode : str
+        The ISO 639-2 language code forced for the events. An empty
+        string means "use the value from the event".
+    silence : bool
+        Whether to suppress the log messages.
+
+    Raises
+    ------
+    typer.BadParameter
+        If ``from_`` is not one of the expected values.
+
+    Notes
+    -----
+    The Supabase settings are read from the global ``apc_lb_conf``
+    object, which must be set before calling this function.
+    """
+    match from_:
+        case "SUPABASE":
+            if not silence:
+                d_str = date_dt.strftime("%d %B")
+                logger.info("Fetching events for date %s", d_str)
+            events = get_dated_events(
+                date=date_dt,
+                url=apc_lb_conf.supabase.url,
+                key=apc_lb_conf.supabase.key,
+                base_event_url=apc_lb_conf.supabase.base_event_url,
+                base_event_img_url=apc_lb_conf.supabase.base_event_img_url,
+                force_langcode=langcode if langcode else None,
+            )
+            if not silence:
+                logger.info("%d fetched.", len(events))
+            for event in events:
+                if not silence:
+                    logger.info(
+                        "- %s %s: %s...",
+                        apc_lb_conf.database,
+                        event.id,
+                        event.slugTitle,
+                    )
+                database_obj.add_event(event, silence)
+
+        case "DATABASE":
+            pass
+
+        case _:
+            msg = f"Error: unexpected FROM '{from_}'"
+            raise typer.BadParameter(msg)
+
+
+def _handle_to_lemmy(
+    database_obj: apc_lemmy_bot.database.Database,
+    date_dt: datetime.datetime,
+    silence: bool,
+) -> None:
+    """
+    Post a random event to Lemmy and mark it as posted.
+
+    Parameters
+    ----------
+    database_obj : Database
+        The database object where the events are stored.
+    date_dt : datetime.datetime
+        The date to look for events.
+    silence : bool
+        Whether to suppress the log messages.
+
+    Notes
+    -----
+    The Lemmy settings are read from the global ``apc_lb_conf``
+    object, which must be set before calling this function.
+    """
+    views = database_obj.get_views_by_month_day(date_dt.month, date_dt.day)
+    if not silence:
+        logger.info(
+            "%d found in the database.",
+            0 if not views else len(views),
+        )
+    random_event = None
+    if views:
+        random_event = database_obj.get_random_dated_event(views, date_dt)
+    if not random_event:
+        logger.warning(
+            "There are not events for today or all has been posted."
+        )
+        return
+    post = _create_event_post(
+        random_event,
+        silence,
+        apc_lb_conf.lemmy.instance,
+        apc_lb_conf.lemmy.user,
+        apc_lb_conf.lemmy.password,
+        apc_lb_conf.lemmy.community,
+        database_obj,
+    )
+    url_ = (
+        f"{post['post_view']['post']['ap_id']}"
+        if post
+        else f"url:{random_event.id}"
+    )
+    database_obj.update_posted_event(UUID(random_event.id), url_)
+
+
+def _handle_to_show(
+    database_obj: apc_lemmy_bot.database.Database,
+    date_dt: datetime.datetime,
+    output_format: str,
+    silence: bool,
+) -> None:
+    """
+    Show a random event in the requested format.
+
+    Parameters
+    ----------
+    database_obj : Database
+        The database object where the events are stored.
+    date_dt : datetime.datetime
+        The date to look for events.
+    output_format : str
+        The output format: ``json``, ``txt`` or ``none``.
+    silence : bool
+        Whether to suppress the log messages.
+    """
+    views = database_obj.get_views_by_month_day(date_dt.month, date_dt.day)
+    if not silence:
+        logger.info(
+            "%d found in the database.",
+            0 if not views else len(views),
+        )
+    random_event = None
+    if views:
+        random_event = database_obj.get_random_dated_event(views, date_dt)
+    if not random_event:
+        logger.warning(
+            "There are not events for today or all has been posted."
+        )
+        return
+    format_event(random_event, output_format)
+
+
+def _handle_to(
+    database_obj: apc_lemmy_bot.database.Database,
+    to_: str,
+    date_dt: datetime.datetime,
+    output_format: str,
+    silence: bool,
+) -> None:
+    """
+    Post or show a random event for ``date_dt``.
+
+    Depending on ``to_``, the function does nothing, posts a random
+    event to Lemmy (and marks it as posted in the database), or shows
+    it in the requested format.
+
+    Parameters
+    ----------
+    database_obj : Database
+        The database object where the events are stored.
+    to_ : str
+        The destination: ``"DATABASE"``, ``"LEMMY"`` or ``"SHOW"``.
+    date_dt : datetime.datetime
+        The date to look for events.
+    output_format : str
+        The output format used when ``to_`` is ``"SHOW"``: ``"json"``,
+        ``"txt"`` or ``"none"``.
+    silence : bool
+        Whether to suppress the log messages.
+
+    Raises
+    ------
+    ``typer.BadParameter``
+        If ``to_`` is not one of the expected values.
+    """
+    match to_:
+        case "DATABASE":
+            pass
+        case "LEMMY":
+            _handle_to_lemmy(database_obj, date_dt, silence)
+        case "SHOW":
+            _handle_to_show(database_obj, date_dt, output_format, silence)
+        case _:
+            msg = f"Error: unexpected TO '{to_}'"
+            raise typer.BadParameter(msg)
+
+
 @app.command()
 def db(
     from_: Annotated[
@@ -194,110 +399,10 @@ def db(
     apc_lb_conf.lemmy.community = lemmy_community
     apc_lb_conf.database = database
 
-    database_obj = apc_lemmy_bot.database.Database(
+    with apc_lemmy_bot.database.Database(
         database_url=apc_lb_conf.database,
         echo=False,
-    )
-
-    date_dt = datetime.datetime.strptime(date, "%Y-%m-%d").astimezone(None)
-
-    match from_:
-        case "SUPABASE":
-            # Get the data from supabase and we store it to the database:
-            if not silence:
-                d_str = date_dt.strftime("%d %B")
-                logger.info("Fetching events for date %s", d_str)
-            events = get_dated_events(
-                date=date_dt,
-                url=supabase_url,
-                key=supabase_key,
-                base_event_url=base_event_url,
-                base_event_img_url=base_event_img_url,
-                force_langcode=langcode if langcode else None,
-            )
-            if not silence:
-                logger.info("%d fetched.", len(events))
-            for event in events:
-                if not silence:
-                    logger.info(
-                        "- %s %s: %s...",
-                        apc_lb_conf.database,
-                        event.id,
-                        event.slugTitle,
-                    )
-                database_obj.add_event(event, silence)
-
-        case "DATABASE":
-            pass
-
-        case _:
-            msg = f"Error: unexpected FROM '{from_}'"
-            raise typer.BadParameter(msg)
-
-    match to_:
-        case "DATABASE":
-            pass
-
-        case "LEMMY":
-            views = database_obj.get_views_by_month_day(
-                date_dt.month,
-                date_dt.day,
-            )
-            if not silence:
-                logger.info(
-                    "%d found in the database.",
-                    0 if not views else len(views),
-                )
-            random_event = None
-            if views:
-                random_event = database_obj.get_random_dated_event(
-                    views,
-                    date_dt,
-                )
-            if not random_event:
-                logger.warning(
-                    "There are not events for today or all has been posted."
-                )
-            else:
-                post = _create_event_post(
-                    random_event,
-                    silence,
-                    lemmy_instance,
-                    lemmy_user,
-                    lemmy_password,
-                    lemmy_community,
-                    database_obj,
-                )
-                url_ = (
-                    f"{post['post_view']['post']['ap_id']}"
-                    if post
-                    else f"url:{random_event.id}"
-                )
-                database_obj.update_posted_event(UUID(random_event.id), url_)
-
-        case "SHOW":
-            views = database_obj.get_views_by_month_day(
-                date_dt.month,
-                date_dt.day,
-            )
-            if not silence:
-                logger.info(
-                    "%d found in the database.",
-                    0 if not views else len(views),
-                )
-            random_event = None
-            if views:
-                random_event = database_obj.get_random_dated_event(
-                    views,
-                    date_dt,
-                )
-            if not random_event:
-                logger.warning(
-                    "There are not events for today or all has been posted."
-                )
-            else:
-                format_event(random_event, output_format)
-
-        case _:
-            msg = f"Error: unexpected TO '{to_}'"
-            raise typer.BadParameter(msg)
+    ) as database_obj:
+        date_dt = datetime.datetime.strptime(date, "%Y-%m-%d").astimezone(None)
+        _handle_from(database_obj, from_, date_dt, langcode, silence)
+        _handle_to(database_obj, to_, date_dt, output_format, silence)

@@ -39,7 +39,7 @@ apc_lemmy_bot = "apc_lemmy_bot.__main__:main"
 skip = "*.po,poetry.lock,build,htmlcov,docs/_build,*/docs/site/*"
 count = false
 quiet = 3
-
+ignore-words-list = "selectin"
 
 [tool.commitizen]
 # See: https://commitizen-tools.github.io/commitizen/
