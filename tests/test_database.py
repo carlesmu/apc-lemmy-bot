@@ -18,12 +18,17 @@
 
 import time
 from collections.abc import Callable
+from uuid import UUID
 
 import pytest
 import sqlalchemy as sa
 import sqlalchemy.orm as saorm
 
-from apc_lemmy_bot.database import Database, Info, large_binary_to_bytes
+from apc_lemmy_bot.database import (
+    Database,
+    Info,
+    large_binary_to_bytes,
+)
 from apc_lemmy_bot.event import Event
 from apc_lemmy_bot.resilient_uuid import UUID as R_UUID
 
@@ -162,3 +167,22 @@ def test_update_event_view_updates_last_change(
         )
 
     assert last_change_after > last_change_before
+
+
+def test_get_view_by_id_loads_all_relations(
+    database: Database,
+    event_factory: Callable[..., Event],
+) -> None:
+    """``get_view_by_id`` must return a view with all relations accessible."""
+    event = event_factory(title="Test")
+    database.add_event(event, silence=True)
+
+    view = database.get_view_by_id(UUID(event.id))
+    assert view is not None
+    # Access every relation to verify they are loaded without
+    # DetachedInstanceError.
+    assert view.images is not None
+    assert view.links is not None
+    assert view.tags is not None
+    assert view.extended is not None
+    assert view.posted is not None
