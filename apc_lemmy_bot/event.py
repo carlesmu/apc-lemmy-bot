@@ -359,7 +359,7 @@ class Event:
         str
             The event content.
 
-        .. versionchanged:: 5.5.1
+        .. versionchanged:: 0.5.1
            Remove spaces from tags and their search link.
 
         """
