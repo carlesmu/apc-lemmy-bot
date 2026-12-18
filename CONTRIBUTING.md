@@ -49,10 +49,181 @@ how to record the human review.
 
 ## Development workflow
 
-See the [README.md](README.md) for the full development workflow,
-including how to set up the development environment, how to create a
-branch and commit with `cz commit`, how to add the `Assisted-by:`
-trailer, and how to open a pull request.
+### Main dependencies
+
+- [python3](https://www.python.org/):
+  [python source](https://github.com/python/).
+- [supabase](https://supabase.com/docs/reference/python/introduction):
+  [supabase-py source](https://github.com/supabase-community/supabase-py).
+- pythorhead:
+  [pythorhead source](https://github.com/db0/pythorhead).
+- [typing-extension](https://typing-extensions.readthedocs.io/):
+  [typing-extension source](https://github.com/python/typing_extensions).
+- [sqlalchemy](https://www.sqlalchemy.org/):
+  [sqlalchemy source](https://github.com/sqlalchemy/sqlalchemy).
+- sqlalchemy-utils:
+  [sqlalchemy-utils source](https://github.com/kvesteri/sqlalchemy-utils).
+
+### Development dependencies
+
+- [commitizen](https://commitizen-tools.github.io/commitizen/):
+  [commitizen source](https://github.com/commitizen-tools/commitizen).
+- [mypy](https://www.mypy-lang.org/):
+  [mypy source](https://github.com/python/mypy).
+- [poetry](https://python-poetry.org/):
+  [poetry source](https://github.com/python-poetry/poetry).
+- [pre-commit](https://pre-commit.com/):
+  [pre-commit source](https://github.com/pre-commit/pre-commit).
+- [pydocstyle](http://www.pydocstyle.org/):
+  [pydocstyle source](https://github.com/PyCQA/pydocstyle).
+- [pylint](https://pylint.org/):
+  [pylint source](https://github.com/pylint-dev/pylint).
+- [ruff](https://docs.astral.sh/ruff/):
+  [ruff source](https://github.com/astral-sh/ruff).
+- [ShellCheck](https://www.shellcheck.net/):
+  [ShellCheck source](https://github.com/koalaman/shellcheck).
+- [taskipy](https://github.com/taskipy/taskipy):
+  [taskipy source](https://github.com/taskipy/taskipy).
+
+`ShellCheck` must be installed separately in the system to run the
+complete lint task (`poetry run task lint`). On Debian/Ubuntu, install
+it with:
+
+    sudo apt-get install -y shellcheck
+
+### Initial clone
+
+Note: depending on the OS, you should use either a `Script` or a `bin`
+directory. Also, if `poetry` is not in your system, you can call it
+using `.venv/bin/poetry`.
+
+1. Clone the repository:
+
+       git clone https://github.com/carlesmu/apc-lemmy-bot.git
+       cd apc-lemmy-bot
+
+2. Create a virtual environment and install Poetry in it:
+
+       python -m venv .venv
+       .venv/bin/pip install poetry
+
+3. Install the dependencies:
+
+       poetry install --no-root
+
+   This installs the main dependencies and the `dev` group.
+
+4. The `pyproject.toml` defines four dependency groups:
+
+   - `main`: the dependencies needed to run `apc-lemmy-bot` (installed
+     in step 3).
+   - `dev`: tools to build, test and maintain the package (installed in
+     step 3).
+   - `dev.docs`: Sphinx and the documentation tools (installed with
+     `poetry install --with dev.docs`).
+   - `dev.tools`: extra tools like `fawltydeps` (installed with
+     `poetry install --with dev.tools`).
+
+5. Install the pre-commit hooks:
+
+       poetry run pre-commit install
+       poetry run pre-commit install-hooks
+
+### Common tasks
+
+The project defines several `taskipy` tasks:
+
+- Run the tests: `poetry run task test`
+- Run all the linters: `poetry run task lint`
+- Build the package (cx_Freeze + poetry build): `poetry run task build`
+- Build the documentation (HTML + manpage): `poetry run task docs`
+- Clean the build artifacts and caches: `poetry run task clean`
+- Build everything (package + docs): `poetry run task build-all`
+
+### Development cycle
+
+1. Create a new branch for the change:
+
+       git switch main
+       git pull
+       git switch -c <type>/<short-slug>
+
+   Follow the branch naming conventions defined below.
+
+2. Optimize/modify/test changes. Run the test suite with:
+
+       poetry run ruff format
+       poetry run task lint
+       poetry run task test
+
+   Add or update tests in `tests/` if your change affects behaviour.
+
+3. Add changes and commit them:
+
+       git add [files]
+       poetry run cz commit
+
+   Follow the commit message conventions below.
+
+4. If the commit was produced with the help of a generative AI tool,
+   add the `Assisted-by:` trailer:
+
+       git commit --amend --no-edit \
+         --trailer "Assisted-by: <Tool Name> [<Model Version>] (<Date>) [<URL>]"
+
+   See [AGENTS.md](AGENTS.md) for the full AI disclosure policy and the
+   "Disclosing AI/LLM assistance" section above for the trailer format.
+
+5. If you want to add this change to the changelog, generate it:
+
+       poetry run cz changelog --incremental
+
+6. Open a pull request against `main` and get it merged once the CI
+   passes and the change has been reviewed.
+
+7. Delete the branch after the PR is merged.
+
+### Release a new version
+
+1. Make sure `main` is up to date and clean:
+
+       git switch main
+       git pull
+       git status
+
+2. Bump the version. This updates the version in `pyproject.toml`,
+   `apc_lemmy_bot/__init__.py` and `docs/source/conf.py`, generates the
+   changelog, creates a commit and a tag:
+
+       poetry run cz bump
+
+3. Push the commit and the tag:
+
+       git push
+       git push --tags
+
+4. Clean the build artifacts:
+
+       poetry run task clean
+
+5. Build the distribution:
+
+       poetry run task build
+
+6. Validate the release without creating it:
+
+       poetry run task release -- --dry-run
+
+7. Create the GitHub release:
+
+       poetry run task release
+
+The release script extracts the release notes from `CHANGELOG.md`,
+uploads the distribution files from `dist/` and adds a **Full Changelog**
+link comparing the current release with the previous version tag.
+
+The script requires `HEAD` to be tagged with the version defined in
+`pyproject.toml`, and the GitHub release must not already exist.
 
 ## Commit messages
 
