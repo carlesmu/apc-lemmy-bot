@@ -21,4 +21,5 @@ typer
 url
 uuid
 versionchanged
+whitespace
 www
