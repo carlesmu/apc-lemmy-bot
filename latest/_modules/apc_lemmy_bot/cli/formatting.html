@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>apc_lemmy_bot.cli.formatting &mdash; apc-lemmy-bot 0.9.1 documentation</title>
+  <title>apc_lemmy_bot.cli.formatting &mdash; apc-lemmy-bot 0.10.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
@@ -13,7 +13,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=9dc39874"></script>
+      <script src="../../../_static/documentation_options.js?v=82662543"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/js/theme.js"></script>
@@ -101,7 +101,7 @@
 <span class="c1">#</span>
 <span class="c1">#    You should have received a copy of the GNU Affero General Public License</span>
 <span class="c1">#    along with this program.  If not, see &lt;http://www.gnu.org/licenses/&gt;.</span>
-<span class="sd">"""Formatting helpers for the apc_lemmy_bot CLI."""</span>
+<span class="sd">"""Formatting helpers for the apc_lemmy_bot ``CLI``."""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">typer</span>
 
@@ -112,7 +112,7 @@
 
 <div class="viewcode-block" id="format_event">
 <a class="viewcode-back" href="../../../autoapi/apc_lemmy_bot/cli/formatting/index.html#apc_lemmy_bot.cli.formatting.format_event">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">format_event</span><span class="p">(</span><span class="n">event</span><span class="p">:</span> <span class="n">Event</span><span class="p">,</span> <span class="n">fmt</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">format_event</span><span class="p">(</span><span class="n">event</span><span class="p">:</span> <span class="n">Event</span><span class="p">,</span> <span class="n">output_format</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Print an event in the given format.</span>
 
@@ -120,15 +120,15 @@
 <span class="sd">    ----------</span>
 <span class="sd">    event : Event</span>
 <span class="sd">        The event to print.</span>
-<span class="sd">    fmt : str</span>
+<span class="sd">    output_format : str</span>
 <span class="sd">        The output format: ``json``, ``txt`` or ``none``.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
-<span class="sd">    typer.BadParameter</span>
-<span class="sd">        If the format is not recognized.</span>
+<span class="sd">    ``typer.BadParameter``</span>
+<span class="sd">        If the output format is not recognized.</span>
 <span class="sd">    """</span>
-    <span class="k">match</span> <span class="n">fmt</span><span class="p">:</span>
+    <span class="k">match</span> <span class="n">output_format</span><span class="p">:</span>
         <span class="k">case</span> <span class="s2">"json"</span><span class="p">:</span>
             <span class="nb">print</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">json</span><span class="p">())</span>
         <span class="k">case</span> <span class="s2">"txt"</span><span class="p">:</span>
@@ -136,7 +136,7 @@
         <span class="k">case</span> <span class="s2">"none"</span><span class="p">:</span>
             <span class="k">pass</span>
         <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
-            <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Unrecognized format </span><span class="si">{</span><span class="n">fmt</span><span class="si">!r}</span><span class="s2">"</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Unrecognized format </span><span class="si">{</span><span class="n">output_format</span><span class="si">!r}</span><span class="s2">"</span>
             <span class="k">raise</span> <span class="n">typer</span><span class="o">.</span><span class="n">BadParameter</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span></div>
 
 </pre></div>

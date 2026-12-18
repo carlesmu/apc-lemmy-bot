@@ -135,14 +135,10 @@ Module Contents
 
    .. py:attribute:: base_event_url
       :type:  str
-      :value: None
-
 
 
    .. py:attribute:: base_event_img_url
       :type:  str
-      :value: None
-
 
 
    .. py:method:: json() -> str
@@ -315,8 +311,13 @@ Module Contents
           str
               The event content.
 
-          .. versionchanged:: 5.5.1
+          .. versionchanged:: 0.5.6
               Remove spaces from tags and their search link.
+
+          .. versionchanged:: 0.10.0
+              When ``NSFW`` is true, place the image description inside the
+              spoiler block together with the image. Omit the description when
+              ``imgAltText`` is empty or consists only of whitespace.
 
 
 

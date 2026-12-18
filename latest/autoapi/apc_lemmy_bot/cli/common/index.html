@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>apc_lemmy_bot.cli.common &mdash; apc-lemmy-bot 0.9.1 documentation</title>
+  <title>apc_lemmy_bot.cli.common &mdash; apc-lemmy-bot 0.10.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
@@ -14,7 +14,7 @@
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=9dc39874"></script>
+      <script src="../../../../_static/documentation_options.js?v=82662543"></script>
       <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../../_static/js/theme.js"></script>
@@ -115,31 +115,31 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.val_date" title="apc_lemmy_bot.cli.common.val_date"><code class="xref py py-obj docutils literal notranslate"><span class="pre">val_date</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.arg_date" title="apc_lemmy_bot.cli.common.arg_date"><code class="xref py py-obj docutils literal notranslate"><span class="pre">arg_date</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.ArgDate" title="apc_lemmy_bot.cli.common.ArgDate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArgDate</span></code></a></p></td>
 <td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.val_supabase_url" title="apc_lemmy_bot.cli.common.val_supabase_url"><code class="xref py py-obj docutils literal notranslate"><span class="pre">val_supabase_url</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.opt_supabase_url" title="apc_lemmy_bot.cli.common.opt_supabase_url"><code class="xref py py-obj docutils literal notranslate"><span class="pre">opt_supabase_url</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.OptSupabaseUrl" title="apc_lemmy_bot.cli.common.OptSupabaseUrl"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OptSupabaseUrl</span></code></a></p></td>
 <td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.val_supabase_key" title="apc_lemmy_bot.cli.common.val_supabase_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">val_supabase_key</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.opt_supabase_key" title="apc_lemmy_bot.cli.common.opt_supabase_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">opt_supabase_key</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.OptSupabaseKey" title="apc_lemmy_bot.cli.common.OptSupabaseKey"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OptSupabaseKey</span></code></a></p></td>
 <td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.val_base_event_url" title="apc_lemmy_bot.cli.common.val_base_event_url"><code class="xref py py-obj docutils literal notranslate"><span class="pre">val_base_event_url</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.opt_base_event_url" title="apc_lemmy_bot.cli.common.opt_base_event_url"><code class="xref py py-obj docutils literal notranslate"><span class="pre">opt_base_event_url</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.OptBaseEventUrl" title="apc_lemmy_bot.cli.common.OptBaseEventUrl"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OptBaseEventUrl</span></code></a></p></td>
 <td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.val_base_event_img_url" title="apc_lemmy_bot.cli.common.val_base_event_img_url"><code class="xref py py-obj docutils literal notranslate"><span class="pre">val_base_event_img_url</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.opt_base_event_img_url" title="apc_lemmy_bot.cli.common.opt_base_event_img_url"><code class="xref py py-obj docutils literal notranslate"><span class="pre">opt_base_event_img_url</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.OptBaseEventImgUrl" title="apc_lemmy_bot.cli.common.OptBaseEventImgUrl"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OptBaseEventImgUrl</span></code></a></p></td>
 <td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.val_local_database" title="apc_lemmy_bot.cli.common.val_local_database"><code class="xref py py-obj docutils literal notranslate"><span class="pre">val_local_database</span></code></a></p></td>
@@ -160,19 +160,19 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.val_langcode" title="apc_lemmy_bot.cli.common.val_langcode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">val_langcode</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.opt_langcode" title="apc_lemmy_bot.cli.common.opt_langcode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">opt_langcode</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.OptLangcode" title="apc_lemmy_bot.cli.common.OptLangcode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OptLangcode</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.val_silence" title="apc_lemmy_bot.cli.common.val_silence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">val_silence</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.SILENCE" title="apc_lemmy_bot.cli.common.SILENCE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SILENCE</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.opt_silence" title="apc_lemmy_bot.cli.common.opt_silence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">opt_silence</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.OptSilence" title="apc_lemmy_bot.cli.common.OptSilence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OptSilence</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.val_version" title="apc_lemmy_bot.cli.common.val_version"><code class="xref py py-obj docutils literal notranslate"><span class="pre">val_version</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.VERSION" title="apc_lemmy_bot.cli.common.VERSION"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VERSION</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.opt_version" title="apc_lemmy_bot.cli.common.opt_version"><code class="xref py py-obj docutils literal notranslate"><span class="pre">opt_version</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.common.OptVersion" title="apc_lemmy_bot.cli.common.OptVersion"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OptVersion</span></code></a></p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -186,8 +186,8 @@
 <dd></dd></dl>
 
 <dl class="py data">
-<dt class="sig sig-object py" id="apc_lemmy_bot.cli.common.arg_date">
-<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.common.</span></span><span class="sig-name descname"><span class="pre">arg_date</span></span><a class="headerlink" href="#apc_lemmy_bot.cli.common.arg_date" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="apc_lemmy_bot.cli.common.ArgDate">
+<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.common.</span></span><span class="sig-name descname"><span class="pre">ArgDate</span></span><a class="headerlink" href="#apc_lemmy_bot.cli.common.ArgDate" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py data">
@@ -196,8 +196,8 @@
 <dd></dd></dl>
 
 <dl class="py data">
-<dt class="sig sig-object py" id="apc_lemmy_bot.cli.common.opt_supabase_url">
-<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.common.</span></span><span class="sig-name descname"><span class="pre">opt_supabase_url</span></span><a class="headerlink" href="#apc_lemmy_bot.cli.common.opt_supabase_url" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="apc_lemmy_bot.cli.common.OptSupabaseUrl">
+<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.common.</span></span><span class="sig-name descname"><span class="pre">OptSupabaseUrl</span></span><a class="headerlink" href="#apc_lemmy_bot.cli.common.OptSupabaseUrl" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py data">
@@ -206,8 +206,8 @@
 <dd></dd></dl>
 
 <dl class="py data">
-<dt class="sig sig-object py" id="apc_lemmy_bot.cli.common.opt_supabase_key">
-<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.common.</span></span><span class="sig-name descname"><span class="pre">opt_supabase_key</span></span><a class="headerlink" href="#apc_lemmy_bot.cli.common.opt_supabase_key" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="apc_lemmy_bot.cli.common.OptSupabaseKey">
+<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.common.</span></span><span class="sig-name descname"><span class="pre">OptSupabaseKey</span></span><a class="headerlink" href="#apc_lemmy_bot.cli.common.OptSupabaseKey" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py data">
@@ -216,8 +216,8 @@
 <dd></dd></dl>
 
 <dl class="py data">
-<dt class="sig sig-object py" id="apc_lemmy_bot.cli.common.opt_base_event_url">
-<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.common.</span></span><span class="sig-name descname"><span class="pre">opt_base_event_url</span></span><a class="headerlink" href="#apc_lemmy_bot.cli.common.opt_base_event_url" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="apc_lemmy_bot.cli.common.OptBaseEventUrl">
+<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.common.</span></span><span class="sig-name descname"><span class="pre">OptBaseEventUrl</span></span><a class="headerlink" href="#apc_lemmy_bot.cli.common.OptBaseEventUrl" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py data">
@@ -226,8 +226,8 @@
 <dd></dd></dl>
 
 <dl class="py data">
-<dt class="sig sig-object py" id="apc_lemmy_bot.cli.common.opt_base_event_img_url">
-<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.common.</span></span><span class="sig-name descname"><span class="pre">opt_base_event_img_url</span></span><a class="headerlink" href="#apc_lemmy_bot.cli.common.opt_base_event_img_url" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="apc_lemmy_bot.cli.common.OptBaseEventImgUrl">
+<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.common.</span></span><span class="sig-name descname"><span class="pre">OptBaseEventImgUrl</span></span><a class="headerlink" href="#apc_lemmy_bot.cli.common.OptBaseEventImgUrl" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py data">
@@ -261,28 +261,28 @@
 <dd></dd></dl>
 
 <dl class="py data">
-<dt class="sig sig-object py" id="apc_lemmy_bot.cli.common.opt_langcode">
-<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.common.</span></span><span class="sig-name descname"><span class="pre">opt_langcode</span></span><a class="headerlink" href="#apc_lemmy_bot.cli.common.opt_langcode" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="apc_lemmy_bot.cli.common.OptLangcode">
+<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.common.</span></span><span class="sig-name descname"><span class="pre">OptLangcode</span></span><a class="headerlink" href="#apc_lemmy_bot.cli.common.OptLangcode" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py data">
-<dt class="sig sig-object py" id="apc_lemmy_bot.cli.common.val_silence">
-<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.common.</span></span><span class="sig-name descname"><span class="pre">val_silence</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></em><a class="headerlink" href="#apc_lemmy_bot.cli.common.val_silence" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="apc_lemmy_bot.cli.common.SILENCE">
+<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.common.</span></span><span class="sig-name descname"><span class="pre">SILENCE</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></em><a class="headerlink" href="#apc_lemmy_bot.cli.common.SILENCE" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py data">
-<dt class="sig sig-object py" id="apc_lemmy_bot.cli.common.opt_silence">
-<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.common.</span></span><span class="sig-name descname"><span class="pre">opt_silence</span></span><a class="headerlink" href="#apc_lemmy_bot.cli.common.opt_silence" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="apc_lemmy_bot.cli.common.OptSilence">
+<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.common.</span></span><span class="sig-name descname"><span class="pre">OptSilence</span></span><a class="headerlink" href="#apc_lemmy_bot.cli.common.OptSilence" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py data">
-<dt class="sig sig-object py" id="apc_lemmy_bot.cli.common.val_version">
-<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.common.</span></span><span class="sig-name descname"><span class="pre">val_version</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></em><a class="headerlink" href="#apc_lemmy_bot.cli.common.val_version" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="apc_lemmy_bot.cli.common.VERSION">
+<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.common.</span></span><span class="sig-name descname"><span class="pre">VERSION</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></em><a class="headerlink" href="#apc_lemmy_bot.cli.common.VERSION" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py data">
-<dt class="sig sig-object py" id="apc_lemmy_bot.cli.common.opt_version">
-<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.common.</span></span><span class="sig-name descname"><span class="pre">opt_version</span></span><a class="headerlink" href="#apc_lemmy_bot.cli.common.opt_version" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="apc_lemmy_bot.cli.common.OptVersion">
+<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.common.</span></span><span class="sig-name descname"><span class="pre">OptVersion</span></span><a class="headerlink" href="#apc_lemmy_bot.cli.common.OptVersion" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 </section>

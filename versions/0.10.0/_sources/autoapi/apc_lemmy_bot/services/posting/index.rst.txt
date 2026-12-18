@@ -1,0 +1,78 @@
+apc_lemmy_bot.services.posting
+==============================
+
+.. py:module:: apc_lemmy_bot.services.posting
+
+.. autoapi-nested-parse::
+
+   Shared posting logic for the apc_lemmy_bot ``CLI``.
+
+   ..
+       !! processed by numpydoc !!
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.services.posting.post_event
+
+
+Module Contents
+---------------
+
+.. py:function:: post_event(event: apc_lemmy_bot.event.Event, lemmy_instance: str, lemmy_user: str, lemmy_password: str, lemmy_community: str, database_obj: apc_lemmy_bot.database.Database | None = None, silence: bool = False) -> dict[Any, Any] | None
+
+   
+   Post an event to a Lemmy instance.
+
+
+   :Parameters:
+
+       **event** : Event
+           The event to post.
+
+       **lemmy_instance** : str
+           The Lemmy instance URL.
+
+       **lemmy_user** : str
+           The Lemmy user.
+
+       **lemmy_password** : str
+           The Lemmy user's password.
+
+       **lemmy_community** : str
+           The community where the post will be created.
+
+       **database_obj** : Database or None, optional
+           The database object, if the event has images to upload. The
+           default is ``None``.
+
+       **silence** : bool, optional
+           Whether to suppress output. The default is ``False``.
+
+
+
+   :Returns:
+
+       dict or None
+           The post data if successful, ``None`` otherwise.
+
+
+
+
+   :Raises:
+
+       ``typer.Exit``
+           If the event cannot be posted.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+

@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>apc_lemmy_bot.cli.callbacks &mdash; apc-lemmy-bot 0.9.1 documentation</title>
+  <title>apc_lemmy_bot.cli.callbacks &mdash; apc-lemmy-bot 0.10.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
@@ -14,7 +14,7 @@
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=9dc39874"></script>
+      <script src="../../../../_static/documentation_options.js?v=82662543"></script>
       <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../../_static/js/theme.js"></script>
@@ -107,7 +107,7 @@
              
   <section id="module-apc_lemmy_bot.cli.callbacks">
 <span id="apc-lemmy-bot-cli-callbacks"></span><h1>apc_lemmy_bot.cli.callbacks<a class="headerlink" href="#module-apc_lemmy_bot.cli.callbacks" title="Link to this heading"></a></h1>
-<p>apc_lemmy_bot cli.callbacks module.</p>
+<p>apc_lemmy_bot <code class="docutils literal notranslate"><span class="pre">cli.callbacks</span></code> module.</p>
 <section id="functions">
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading"></a></h2>
 <table class="autosummary longtable docutils align-default">
@@ -119,13 +119,13 @@
 <td><p>Validate the FROM argument.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.callbacks.langcode" title="apc_lemmy_bot.cli.callbacks.langcode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">langcode</span></code></a>(value) → str | None</p></td>
-<td><p>Validate the --langcode option.</p></td>
+<td><p>Validate the <code class="docutils literal notranslate"><span class="pre">--langcode</span></code> option.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.callbacks.output_format" title="apc_lemmy_bot.cli.callbacks.output_format"><code class="xref py py-obj docutils literal notranslate"><span class="pre">output_format</span></code></a>(value) → str</p></td>
 <td><p>Validate the --format option.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.callbacks.supabase_key" title="apc_lemmy_bot.cli.callbacks.supabase_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">supabase_key</span></code></a>(ctx, value) → str</p></td>
-<td><p>Validate the --sb-key option.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.callbacks.supabase_key" title="apc_lemmy_bot.cli.callbacks.supabase_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">supabase_key</span></code></a>(context, value) → str</p></td>
+<td><p>Validate the <code class="docutils literal notranslate"><span class="pre">--sb-key</span></code> option.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.callbacks.to_" title="apc_lemmy_bot.cli.callbacks.to_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">to_</span></code></a>(value) → str</p></td>
 <td><p>Validate the TO argument.</p></td>
@@ -133,7 +133,7 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.callbacks.version" title="apc_lemmy_bot.cli.callbacks.version"><code class="xref py py-obj docutils literal notranslate"><span class="pre">version</span></code></a>(value) → None</p></td>
 <td><p>Validate the --version option and shows the version and exit.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.callbacks.url" title="apc_lemmy_bot.cli.callbacks.url"><code class="xref py py-obj docutils literal notranslate"><span class="pre">url</span></code></a>(ctx, input_url) → str</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.callbacks.url" title="apc_lemmy_bot.cli.callbacks.url"><code class="xref py py-obj docutils literal notranslate"><span class="pre">url</span></code></a>(context, input_url) → str</p></td>
 <td><p>Validate a valid URL.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#apc_lemmy_bot.cli.callbacks.silence" title="apc_lemmy_bot.cli.callbacks.silence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">silence</span></code></a>(value) → bool</p></td>
@@ -163,7 +163,7 @@
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
-<dt>typer.BadParameter</dt><dd><p>If the date is not in the expected format.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">typer.BadParameter</span></code></dt><dd><p>If the date is not in the expected format.</p>
 </dd>
 </dl>
 </dd>
@@ -190,7 +190,7 @@
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
-<dt>typer.BadParameter</dt><dd><p>When we cannot validate the input.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">typer.BadParameter</span></code></dt><dd><p>When we cannot validate the input.</p>
 </dd>
 </dl>
 </dd>
@@ -200,8 +200,8 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="apc_lemmy_bot.cli.callbacks.langcode">
 <span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.callbacks.</span></span><span class="sig-name descname"><span class="pre">langcode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../../../_modules/apc_lemmy_bot/cli/callbacks.html#langcode"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#apc_lemmy_bot.cli.callbacks.langcode" title="Link to this definition"></a></dt>
-<dd><p>Validate the –langcode option.</p>
-<p>It should have format XX or None.</p>
+<dd><p>Validate the <code class="docutils literal notranslate"><span class="pre">--langcode</span></code> option.</p>
+<p>It should have format <code class="docutils literal notranslate"><span class="pre">XX</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
@@ -217,7 +217,7 @@
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
-<dt>typer.BadParameter</dt><dd><p>When we cannot validate the language code.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">typer.BadParameter</span></code></dt><dd><p>When we cannot validate the language code.</p>
 </dd>
 </dl>
 </dd>
@@ -228,7 +228,7 @@
 <dt class="sig sig-object py" id="apc_lemmy_bot.cli.callbacks.output_format">
 <span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.callbacks.</span></span><span class="sig-name descname"><span class="pre">output_format</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../../../../_modules/apc_lemmy_bot/cli/callbacks.html#output_format"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#apc_lemmy_bot.cli.callbacks.output_format" title="Link to this definition"></a></dt>
 <dd><p>Validate the –format option.</p>
-<p>It should be ‘json’, ‘txt’ or ‘none’.</p>
+<p>It should be <code class="docutils literal notranslate"><span class="pre">'json'</span></code>, <code class="docutils literal notranslate"><span class="pre">'txt'</span></code> or <code class="docutils literal notranslate"><span class="pre">'none'</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
@@ -244,7 +244,7 @@
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
-<dt>typer.BadParameter</dt><dd><p>When we cannot validate the option.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">typer.BadParameter</span></code></dt><dd><p>When we cannot validate the option.</p>
 </dd>
 </dl>
 </dd>
@@ -253,12 +253,12 @@
 
 <dl class="py function">
 <dt class="sig sig-object py" id="apc_lemmy_bot.cli.callbacks.supabase_key">
-<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.callbacks.</span></span><span class="sig-name descname"><span class="pre">supabase_key</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">typer.Context</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../../../../_modules/apc_lemmy_bot/cli/callbacks.html#supabase_key"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#apc_lemmy_bot.cli.callbacks.supabase_key" title="Link to this definition"></a></dt>
-<dd><p>Validate the –sb-key option.</p>
-<dl class="field-list simple">
+<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.callbacks.</span></span><span class="sig-name descname"><span class="pre">supabase_key</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">typer.Context</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../../../../_modules/apc_lemmy_bot/cli/callbacks.html#supabase_key"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#apc_lemmy_bot.cli.callbacks.supabase_key" title="Link to this definition"></a></dt>
+<dd><p>Validate the <code class="docutils literal notranslate"><span class="pre">--sb-key</span></code> option.</p>
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><dl class="simple">
-<dt><strong>ctx</strong><span class="classifier">typer.Context</span></dt><dd><p>The context of the command.</p>
+<dd class="field-odd"><dl>
+<dt><strong>context</strong><span class="classifier"><code class="docutils literal notranslate"><span class="pre">typer.Context</span></code></span></dt><dd><p>The context of the command.</p>
 </dd>
 <dt><strong>value</strong><span class="classifier">str</span></dt><dd><p>The SUPABASE key.</p>
 </dd>
@@ -272,7 +272,7 @@
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
-<dt>typer.BadParameter</dt><dd><p>When we cannot validate the option.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">typer.BadParameter</span></code></dt><dd><p>When we cannot validate the option.</p>
 </dd>
 </dl>
 </dd>
@@ -299,7 +299,7 @@
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
-<dt>typer.BadParameter</dt><dd><p>When we cannot validate the option.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">typer.BadParameter</span></code></dt><dd><p>When we cannot validate the option.</p>
 </dd>
 </dl>
 </dd>
@@ -319,7 +319,7 @@
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><dl class="simple">
-<dt>typer.Exit</dt><dd><p>After the version is shown.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">typer.Exit</span></code></dt><dd><p>After the version is shown.</p>
 </dd>
 </dl>
 </dd>
@@ -328,13 +328,13 @@
 
 <dl class="py function">
 <dt class="sig sig-object py" id="apc_lemmy_bot.cli.callbacks.url">
-<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.callbacks.</span></span><span class="sig-name descname"><span class="pre">url</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">typer.Context</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../../../../_modules/apc_lemmy_bot/cli/callbacks.html#url"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#apc_lemmy_bot.cli.callbacks.url" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.cli.callbacks.</span></span><span class="sig-name descname"><span class="pre">url</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">typer.Context</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../../../../_modules/apc_lemmy_bot/cli/callbacks.html#url"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#apc_lemmy_bot.cli.callbacks.url" title="Link to this definition"></a></dt>
 <dd><p>Validate a valid URL.</p>
 <p>It should have protocols ‘file’, ‘http’ or ‘https’.</p>
-<dl class="field-list simple">
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><dl class="simple">
-<dt><strong>ctx</strong><span class="classifier">typer.Context</span></dt><dd><p>The option value.</p>
+<dd class="field-odd"><dl>
+<dt><strong>context</strong><span class="classifier"><code class="docutils literal notranslate"><span class="pre">typer.Context</span></code></span></dt><dd><p>The option value.</p>
 </dd>
 <dt><strong>input_url: str</strong></dt><dd><p>The input url.</p>
 </dd>
@@ -348,7 +348,7 @@
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
-<dt>typer.BadParameter</dt><dd><p>When we cannot validate the option.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">typer.BadParameter</span></code></dt><dd><p>When we cannot validate the option.</p>
 </dd>
 </dl>
 </dd>

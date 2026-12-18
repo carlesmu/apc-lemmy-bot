@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>apc_lemmy_bot.event &mdash; apc-lemmy-bot 0.9.1 documentation</title>
+  <title>apc_lemmy_bot.event &mdash; apc-lemmy-bot 0.10.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
@@ -13,7 +13,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=9dc39874"></script>
+      <script src="../../_static/documentation_options.js?v=82662543"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -426,7 +426,7 @@
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">description</span><span class="p">:</span>
             <span class="k">return</span> <span class="s2">""</span>
-        <span class="c1"># Normalise line endings so the rest of the function can assume \n.</span>
+        <span class="c1"># Normalize line endings so the rest of the function can assume \n.</span>
         <span class="n">nice_desc</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">description</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"</span><span class="se">\r\n</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"</span><span class="se">\r</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
         <span class="c1"># Replace asterisks * with heavy asterisk ✱</span>
         <span class="n">nice_desc</span> <span class="o">=</span> <span class="n">nice_desc</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"*"</span><span class="p">,</span> <span class="s2">"✱"</span><span class="p">)</span>
@@ -463,8 +463,13 @@
 <span class="sd">        str</span>
 <span class="sd">            The event content.</span>
 
-<span class="sd">        .. versionchanged:: 5.5.1</span>
+<span class="sd">        .. versionchanged:: 0.5.6</span>
 <span class="sd">           Remove spaces from tags and their search link.</span>
+
+<span class="sd">        .. versionchanged:: 0.10.0</span>
+<span class="sd">           When ``NSFW`` is true, place the image description inside the</span>
+<span class="sd">           spoiler block together with the image. Omit the description when</span>
+<span class="sd">           ``imgAltText`` is empty or consists only of whitespace.</span>
 
 <span class="sd">        """</span>
         <span class="n">ret</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"## </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">title</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">"</span>
@@ -473,13 +478,14 @@
             <span class="n">ret</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"### </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">date</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'</span><span class="si">%a</span><span class="s1"> %b </span><span class="si">%d</span><span class="s1">, %Y'</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
 
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_image_url</span><span class="p">()</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">alt</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">imgAltText</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">imgAltText</span> <span class="k">else</span> <span class="s2">""</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">NSFW</span><span class="p">:</span>
                 <span class="n">ret</span> <span class="o">+=</span> <span class="s2">"::: spoiler Image (NSFW):</span><span class="se">\n</span><span class="s2">"</span>
             <span class="n">ret</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"![Image](</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">get_image_url</span><span class="p">()</span><span class="si">}</span><span class="s2">)</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="k">if</span> <span class="n">alt</span><span class="p">:</span>
+                <span class="n">ret</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Image: *</span><span class="si">{</span><span class="n">alt</span><span class="si">}</span><span class="s2">*</span><span class="se">\n</span><span class="s2">"</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">NSFW</span><span class="p">:</span>
                 <span class="n">ret</span> <span class="o">+=</span> <span class="s2">":::</span><span class="se">\n</span><span class="s2">"</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">imgAltText</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">ret</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Image: *</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">imgAltText</span><span class="si">}</span><span class="s2">*</span><span class="se">\n</span><span class="s2">"</span>
             <span class="n">ret</span> <span class="o">+=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">---</span><span class="se">\n</span><span class="s2">"</span>
 
         <span class="n">ret</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">nice_description</span><span class="p">()</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n\n</span><span class="s2">---</span><span class="se">\n</span><span class="s2">"</span>

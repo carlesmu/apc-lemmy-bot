@@ -89,7 +89,7 @@ Module Contents
 
    :Parameters:
 
-       **lemmy** : pythorhead.Lemmy
+       **lemmy** : ``pythorhead.Lemmy``
            The Lemmy instance obtained after login.
 
        **file_name** : str

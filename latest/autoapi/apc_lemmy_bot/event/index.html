@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>apc_lemmy_bot.event &mdash; apc-lemmy-bot 0.9.1 documentation</title>
+  <title>apc_lemmy_bot.event &mdash; apc-lemmy-bot 0.10.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
@@ -14,7 +14,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=9dc39874"></script>
+      <script src="../../../_static/documentation_options.js?v=82662543"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/js/theme.js"></script>
@@ -201,12 +201,12 @@
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="apc_lemmy_bot.event.Event.base_event_url">
-<span class="sig-name descname"><span class="pre">base_event_url</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#apc_lemmy_bot.event.Event.base_event_url" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">base_event_url</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></em><a class="headerlink" href="#apc_lemmy_bot.event.Event.base_event_url" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="apc_lemmy_bot.event.Event.base_event_img_url">
-<span class="sig-name descname"><span class="pre">base_event_img_url</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#apc_lemmy_bot.event.Event.base_event_img_url" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">base_event_img_url</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></em><a class="headerlink" href="#apc_lemmy_bot.event.Event.base_event_img_url" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py method">
@@ -309,7 +309,12 @@ title and description when <code class="docutils literal notranslate"><span clas
 </dd>
 </dl>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in version 5.5.1: </span>Remove spaces from tags and their search link.</p>
+<p><span class="versionmodified changed">Changed in version 0.5.6: </span>Remove spaces from tags and their search link.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 0.10.0: </span>When <code class="docutils literal notranslate"><span class="pre">NSFW</span></code> is true, place the image description inside the
+spoiler block together with the image. Omit the description when
+<code class="docutils literal notranslate"><span class="pre">imgAltText</span></code> is empty or consists only of whitespace.</p>
 </div>
 </dd>
 </dl>

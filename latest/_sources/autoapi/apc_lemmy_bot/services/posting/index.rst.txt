@@ -5,7 +5,7 @@ apc_lemmy_bot.services.posting
 
 .. autoapi-nested-parse::
 
-   Shared posting logic for the apc_lemmy_bot CLI.
+   Shared posting logic for the apc_lemmy_bot ``CLI``.
 
    ..
        !! processed by numpydoc !!
@@ -64,7 +64,7 @@ Module Contents
 
    :Raises:
 
-       typer.Exit
+       ``typer.Exit``
            If the event cannot be posted.
 
 

@@ -715,6 +715,54 @@ Module Contents
       :type:  sqlalchemy.MetaData
 
 
+   .. py:method:: __enter__() -> Database
+
+      
+      Return the database object for use in a context manager.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
+   .. py:method:: __exit__(exc_type: type[BaseException] | None, exc_value: BaseException | None, traceback: types.TracebackType | None) -> None
+
+      
+      Dispose the engine when exiting the context manager.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ..
+          !! processed by numpydoc !!
+
+
    .. py:method:: create_database() -> None
 
       
@@ -779,6 +827,10 @@ Module Contents
 
 
 
+      :Returns:
+
+          Event or None
+              A random event from the list, or None.
 
 
 
@@ -829,7 +881,7 @@ Module Contents
           **id_uuid** : R_UUID or uuid.UUID
               The UUID to look for.
 
-          **session** : sqlalchemy.orm.Session or None, optional
+          **session** : ``sqlalchemy.orm.Session`` or None, optional
               The SQLAlchemy session. The default is ``None``.
 
 
@@ -871,10 +923,6 @@ Module Contents
 
 
 
-      :Returns:
-
-          None
-              ..
 
 
 
@@ -898,7 +946,7 @@ Module Contents
 
    :Parameters:
 
-       **val** : bytes or sqlalchemy.LargeBinary
+       **val** : bytes or ``sqlalchemy.LargeBinary``
            The large binary.
 
 

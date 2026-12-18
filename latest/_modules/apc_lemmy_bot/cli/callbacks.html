@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>apc_lemmy_bot.cli.callbacks &mdash; apc-lemmy-bot 0.9.1 documentation</title>
+  <title>apc_lemmy_bot.cli.callbacks &mdash; apc-lemmy-bot 0.10.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
@@ -13,7 +13,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=9dc39874"></script>
+      <script src="../../../_static/documentation_options.js?v=82662543"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/js/theme.js"></script>
@@ -83,7 +83,9 @@
            <div itemprop="articleBody">
              
   <h1>Source code for apc_lemmy_bot.cli.callbacks</h1><div class="highlight"><pre>
-<span></span><span class="c1">#    Copyright (C) 2023  Carles Muñoz Gorriz &lt;carlesmu@internautas.org&gt;</span>
+<span></span><span class="c1">#    Copyright (C) 2023-2026 Carles Muñoz Gorriz &lt;carlesmu@internautas.org&gt;</span>
+<span class="c1">#</span>
+<span class="c1">#    SPDX-License-Identifier: AGPL-3.0-or-later</span>
 <span class="c1">#</span>
 <span class="c1">#    This program is free software: you can redistribute it and/or modify</span>
 <span class="c1">#    it under the terms of the GNU Affero General Public License as</span>
@@ -93,12 +95,12 @@
 <span class="c1">#    This program is distributed in the hope that it will be useful,</span>
 <span class="c1">#    but WITHOUT ANY WARRANTY; without even the implied warranty of</span>
 <span class="c1">#    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span>
-<span class="c1">#    GNU General Public License for more details.</span>
+<span class="c1">#    GNU Affero General Public License for more details.</span>
 <span class="c1">#</span>
-<span class="c1">#    You should have received a copy of the GNU General Public License</span>
+<span class="c1">#    You should have received a copy of the GNU Affero General Public License</span>
 <span class="c1">#    along with this program.  If not, see &lt;http://www.gnu.org/licenses/&gt;.</span>
 
-<span class="sd">"""apc_lemmy_bot cli.callbacks module."""</span>
+<span class="sd">"""apc_lemmy_bot ``cli.callbacks`` module."""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">urlparse</span>
@@ -139,7 +141,7 @@
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
-<span class="sd">    typer.BadParameter</span>
+<span class="sd">    ``typer.BadParameter``</span>
 <span class="sd">        If the date is not in the expected format.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">input_date</span><span class="p">:</span>
@@ -181,7 +183,7 @@
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
-<span class="sd">    typer.BadParameter</span>
+<span class="sd">    ``typer.BadParameter``</span>
 <span class="sd">        When we cannot validate the input.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="p">(</span><span class="n">val</span> <span class="o">:=</span> <span class="n">value</span><span class="o">.</span><span class="n">upper</span><span class="p">())</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"SUPABASE"</span><span class="p">,</span> <span class="s2">"DATABASE"</span><span class="p">}:</span>
@@ -195,9 +197,9 @@
 <a class="viewcode-back" href="../../../autoapi/apc_lemmy_bot/cli/callbacks/index.html#apc_lemmy_bot.cli.callbacks.langcode">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">langcode</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Validate the --langcode option.</span>
+<span class="sd">    Validate the ``--langcode`` option.</span>
 
-<span class="sd">    It should have format XX or None.</span>
+<span class="sd">    It should have format ``XX`` or ``None``.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -211,7 +213,7 @@
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
-<span class="sd">    typer.BadParameter</span>
+<span class="sd">    ``typer.BadParameter``</span>
 <span class="sd">        When we cannot validate the language code.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -230,7 +232,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Validate the --format option.</span>
 
-<span class="sd">    It should be 'json', 'txt' or 'none'.</span>
+<span class="sd">    It should be ``'json'``, ``'txt'`` or ``'none'``.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -244,7 +246,7 @@
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
-<span class="sd">    typer.BadParameter</span>
+<span class="sd">    ``typer.BadParameter``</span>
 <span class="sd">        When we cannot validate the option.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">value</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"json"</span><span class="p">,</span> <span class="s2">"txt"</span><span class="p">,</span> <span class="s2">"none"</span><span class="p">}:</span>
@@ -256,13 +258,13 @@
 
 <div class="viewcode-block" id="supabase_key">
 <a class="viewcode-back" href="../../../autoapi/apc_lemmy_bot/cli/callbacks/index.html#apc_lemmy_bot.cli.callbacks.supabase_key">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">supabase_key</span><span class="p">(</span><span class="n">ctx</span><span class="p">:</span> <span class="n">typer</span><span class="o">.</span><span class="n">Context</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">supabase_key</span><span class="p">(</span><span class="n">context</span><span class="p">:</span> <span class="n">typer</span><span class="o">.</span><span class="n">Context</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Validate the --sb-key option.</span>
+<span class="sd">    Validate the ``--sb-key`` option.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    ctx : typer.Context</span>
+<span class="sd">    context : ``typer.Context``</span>
 <span class="sd">        The context of the command.</span>
 <span class="sd">    value : str</span>
 <span class="sd">        The SUPABASE key.</span>
@@ -274,15 +276,15 @@
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
-<span class="sd">    typer.BadParameter</span>
+<span class="sd">    ``typer.BadParameter``</span>
 <span class="sd">        When we cannot validate the option.</span>
 <span class="sd">    """</span>
     <span class="c1"># In the db option not originated from SUPABASE the SUPABASE parameters are</span>
     <span class="c1"># optional:</span>
     <span class="k">if</span> <span class="p">(</span>
-        <span class="n">ctx</span><span class="o">.</span><span class="n">info_name</span> <span class="o">==</span> <span class="s2">"db"</span>  <span class="c1"># pylint: disable=R2004  # magic-value-comparison</span>
+        <span class="n">context</span><span class="o">.</span><span class="n">info_name</span> <span class="o">==</span> <span class="s2">"db"</span>  <span class="c1"># pylint: disable=R2004  # magic-value-comparison</span>
         <span class="c1"># pylint: disable=R2004  # magic-value-comparison</span>
-        <span class="ow">and</span> <span class="n">ctx</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">"from_"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"SUPABASE"</span>
+        <span class="ow">and</span> <span class="n">context</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">"from_"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"SUPABASE"</span>
         <span class="ow">and</span> <span class="ow">not</span> <span class="n">value</span>
     <span class="p">):</span>
         <span class="k">return</span> <span class="n">value</span>
@@ -313,7 +315,7 @@
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
-<span class="sd">    typer.BadParameter</span>
+<span class="sd">    ``typer.BadParameter``</span>
 <span class="sd">        When we cannot validate the option.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="p">(</span><span class="n">val</span> <span class="o">:=</span> <span class="n">value</span><span class="o">.</span><span class="n">upper</span><span class="p">())</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"DATABASE"</span><span class="p">,</span> <span class="s2">"LEMMY"</span><span class="p">,</span> <span class="s2">"SHOW"</span><span class="p">}:</span>
@@ -336,7 +338,7 @@
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
-<span class="sd">    typer.Exit</span>
+<span class="sd">    ``typer.Exit``</span>
 <span class="sd">        After the version is shown.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">value</span><span class="p">:</span>
@@ -347,7 +349,7 @@
 
 <div class="viewcode-block" id="url">
 <a class="viewcode-back" href="../../../autoapi/apc_lemmy_bot/cli/callbacks/index.html#apc_lemmy_bot.cli.callbacks.url">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">url</span><span class="p">(</span><span class="n">ctx</span><span class="p">:</span> <span class="n">typer</span><span class="o">.</span><span class="n">Context</span><span class="p">,</span> <span class="n">input_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">url</span><span class="p">(</span><span class="n">context</span><span class="p">:</span> <span class="n">typer</span><span class="o">.</span><span class="n">Context</span><span class="p">,</span> <span class="n">input_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Validate a valid URL.</span>
 
@@ -355,7 +357,7 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    ctx : typer.Context</span>
+<span class="sd">    context : ``typer.Context``</span>
 <span class="sd">        The option value.</span>
 <span class="sd">    input_url: str</span>
 <span class="sd">        The input url.</span>
@@ -367,15 +369,15 @@
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
-<span class="sd">    typer.BadParameter</span>
+<span class="sd">    ``typer.BadParameter``</span>
 <span class="sd">        When we cannot validate the option.</span>
 <span class="sd">    """</span>
     <span class="c1"># In the db option not originated from SUPABASE the SUPABASE parameters are</span>
     <span class="c1"># optional:</span>
     <span class="k">if</span> <span class="p">(</span>
-        <span class="n">ctx</span><span class="o">.</span><span class="n">info_name</span> <span class="o">==</span> <span class="s2">"db"</span>  <span class="c1"># pylint: disable=R2004  # magic-value-comparison</span>
+        <span class="n">context</span><span class="o">.</span><span class="n">info_name</span> <span class="o">==</span> <span class="s2">"db"</span>  <span class="c1"># pylint: disable=R2004  # magic-value-comparison</span>
         <span class="c1"># pylint: disable=R2004  # magic-value-comparison</span>
-        <span class="ow">and</span> <span class="n">ctx</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">"from_"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"SUPABASE"</span>
+        <span class="ow">and</span> <span class="n">context</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">"from_"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"SUPABASE"</span>
         <span class="ow">and</span> <span class="ow">not</span> <span class="n">input_url</span>
     <span class="p">):</span>
         <span class="k">return</span> <span class="n">input_url</span>
