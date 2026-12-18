@@ -1,3 +1,19 @@
+## v0.10.0 (2026-12-18)
+
+### Feat
+
+- **core**: place image description inside NSFW spoiler
+
+### Refactor
+
+- **cli**: split _handle_to into smaller helpers
+- **core**: add context manager to Database
+- **core**: use lazy selectin for the event relations
+- **cli**: remove unused callback context
+- **cli**: use descriptive output format parameter name
+- **cli**: use uppercase names for boolean constants
+- **cli**: use PascalCase for type aliases
+
 ## v0.9.1 (2026-12-13)
 
 ### Refactor
