@@ -18,12 +18,19 @@
 
 import time
 from collections.abc import Callable
+from pathlib import Path
+from uuid import UUID
 
 import pytest
 import sqlalchemy as sa
 import sqlalchemy.orm as saorm
 
-from apc_lemmy_bot.database import Database, Info, large_binary_to_bytes
+from apc_lemmy_bot.database import (
+    Database,
+    Events,
+    Info,
+    large_binary_to_bytes,
+)
 from apc_lemmy_bot.event import Event
 from apc_lemmy_bot.resilient_uuid import UUID as R_UUID
 
@@ -162,3 +169,67 @@ def test_update_event_view_updates_last_change(
         )
 
     assert last_change_after > last_change_before
+
+
+def test_get_view_by_id_loads_all_relations(
+    database: Database,
+    event_factory: Callable[..., Event],
+) -> None:
+    """``get_view_by_id`` must return a view with all relations accessible."""
+    event = event_factory(title="Test")
+    database.add_event(event, silence=True)
+
+    view = database.get_view_by_id(UUID(event.id))
+    assert view is not None
+    # Access every relation to verify they are loaded without
+    # DetachedInstanceError.
+    assert view.images is not None
+    assert view.links is not None
+    assert view.tags is not None
+    assert view.extended is not None
+    assert view.posted is not None
+
+
+def test_selectin_loads_relations_in_one_query(
+    database: Database,
+    event_factory: Callable[..., Event],
+) -> None:
+    """Loading multiple events must not cause N+1 relation queries."""
+    # Create 3 events with the same date.
+    for i in range(3):
+        event = event_factory(
+            id=f"00000000-0000-0000-0000-00000000000{i}",
+            title=f"Test {i}",
+        )
+        database.add_event(event, silence=True)
+
+    # Count queries.
+    query_count = {"n": 0}
+
+    def count_query(*_args: object, **_kwargs: object) -> None:
+        query_count["n"] += 1
+
+    sa.event.listen(database.engine, "before_cursor_execute", count_query)
+    try:
+        with saorm.sessionmaker(database.engine)() as session:
+            event_views = session.scalars(sa.select(Events)).all()
+            for event_view in event_views:
+                _ = event_view.images
+                _ = event_view.links
+                _ = event_view.tags
+                _ = event_view.extended
+                _ = event_view.posted
+    finally:
+        sa.event.remove(database.engine, "before_cursor_execute", count_query)
+
+    # With selectin: 1 (events) + 5 (one per relation) = 6 queries.
+    # Without selectin (lazy): 1 (events) + 5 * 3 (per object) = 16.
+    assert query_count["n"] < 15, f"Too many queries: {query_count['n']}"
+
+
+def test_database_context_manager(tmp_path: Path) -> None:
+    """``Database`` can be used as a context manager."""
+    db_path = tmp_path / "test.db"
+    with Database(database_url=f"sqlite:///{db_path}", echo=False) as db:
+        assert db is not None
+        assert db.engine is not None

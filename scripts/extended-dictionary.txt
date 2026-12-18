@@ -1,10 +1,13 @@
 Affero
+BadParameter
 Carles
 carlesmu
 Gorriz
+hasattr
 http
 https
 internautas
+langcode
 lemmy
 Lemmy
 Muñoz
@@ -14,7 +17,8 @@ str
 supabase
 Supabase
 txt
-uuid
+typer
 url
+uuid
 versionchanged
 www
