@@ -32,13 +32,15 @@ import pytest
 from apc_lemmy_bot.event import Event, get_dated_events
 
 
-def _make_event(title: str | None, otd: str | None) -> Event:
-    """
-    Create a minimal Event with the given title and otd.
-
-    All the other fields are filled with ``None`` or empty lists so that
-    ``Event.__init__`` does not emit warnings about missing keys.
-    """
+def _make_event(
+    title: str | None,
+    otd: str | None,
+    *,
+    nsfw: bool | None = None,
+    img_alt_text: str | None = None,
+    img_src: str | None = None,
+) -> Event:
+    """Create a minimal Event with the given parameters."""
     return Event(
         {
             "id": None,
@@ -46,9 +48,9 @@ def _make_event(title: str | None, otd: str | None) -> Event:
             "slugTitle": "test",
             "otd": otd,
             "description": None,
-            "imgAltText": None,
-            "NSFW": None,
-            "imgSrc": None,
+            "imgAltText": img_alt_text,
+            "NSFW": nsfw,
+            "imgSrc": img_src,
             "date": "1714-11-09",
             "links": [],
             "tags": [],
@@ -224,3 +226,90 @@ def test_nice_description_handles_lf() -> None:
     result = event.nice_description()
     assert "> *" in result
     assert "> `" in result
+
+
+def test_nsfw_image_and_description_inside_spoiler() -> None:
+    """NSFW: image and description are both inside the spoiler block."""
+    event = _make_event(
+        "Title",
+        "otd",
+        nsfw=True,
+        img_src="https://example.com/img.png",
+        img_alt_text="A descriptive alt",
+    )
+    content = event.get_content()
+    assert "::: spoiler Image (NSFW):\n" in content
+    opening = content.index("::: spoiler Image (NSFW):\n")
+    closing = content.index(":::", opening + 1)
+    inner = content[opening:closing]
+    assert "https://example.com/img.png" in inner
+    assert "Image: *A descriptive alt*" in inner
+
+
+def test_nsfw_image_only_no_description() -> None:
+    """NSFW: image without description must not emit 'Image: **'."""
+    event = _make_event(
+        "Title",
+        "otd",
+        nsfw=True,
+        img_src="https://example.com/img.png",
+        img_alt_text="",
+    )
+    content = event.get_content()
+    assert "https://example.com/img.png" in content
+    assert "Image:" not in content
+
+
+def test_nsfw_whitespace_alt_text_skips_description() -> None:
+    """NSFW: whitespace-only alt text is treated as empty."""
+    event = _make_event(
+        "Title",
+        "otd",
+        nsfw=True,
+        img_src="https://example.com/img.png",
+        img_alt_text="   ",
+    )
+    content = event.get_content()
+    assert "Image:" not in content
+
+
+def test_nsfw_padded_alt_text_is_stripped() -> None:
+    """NSFW: surrounding whitespace is stripped from the alt text."""
+    event = _make_event(
+        "Title",
+        "otd",
+        nsfw=True,
+        img_src="https://example.com/img.png",
+        img_alt_text="  padded  ",
+    )
+    content = event.get_content()
+    assert "Image: *padded*" in content
+
+
+def test_non_nsfw_image_and_description_outside_spoiler() -> None:
+    """Non-NSFW: image and description stay outside any spoiler."""
+    event = _make_event(
+        "Title",
+        "otd",
+        nsfw=False,
+        img_src="https://example.com/img.png",
+        img_alt_text="hello",
+    )
+    content = event.get_content()
+    assert "::: spoiler" not in content
+    assert "https://example.com/img.png" in content
+    assert "Image: *hello*" in content
+
+
+def test_non_nsfw_empty_alt_text_skips_description() -> None:
+    """Non-NSFW: empty alt text must not emit 'Image: **'."""
+    event = _make_event(
+        "Title",
+        "otd",
+        nsfw=False,
+        img_src="https://example.com/img.png",
+        img_alt_text="",
+    )
+    content = event.get_content()
+    assert "Image:" not in content
+    assert "https://example.com/img.png" in content
