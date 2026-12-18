@@ -264,7 +264,7 @@ class Event:
            The ``max_length`` now includes the placeholder (``"..."``).
            Common abbreviations are not treated as sentence ends.
 
-        .. versionchanged:: 0.7.0
+        .. versionchanged:: 0.5.6
            It returns the text before the latest dot+space.
 
         Parameters
@@ -359,7 +359,7 @@ class Event:
         str
             The event content.
 
-        .. versionchanged:: 0.5.6
+        .. versionchanged:: 0.5.1
            Remove spaces from tags and their search link.
 
         .. versionchanged:: 0.10.0
