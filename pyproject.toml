@@ -163,6 +163,7 @@ types-sqlalchemy-utils = "^1.1.0"
 make = "^0.1.6.post2"
 # Debian 13 (Trixie): 2.2.4.
 numpy = ">=2.2.4,<3.0.0"
+# Debian 13 (Trixie): 1.8.0.
 numpydoc = "^1.8.0"
 sphinx = "^8.2.3"
 sphinx-autoapi = ">=3.6.0,<4.0.0"
