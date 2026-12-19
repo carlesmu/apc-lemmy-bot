@@ -147,7 +147,8 @@ poetry = ">=2.1.2,<3.0.0"
 pre-commit = ">=4.2.0,<5.0.0"
 pydocstyle = "^6.3.0"
 pylint = {extras = ["spelling"], version = ">=3.3.4,<5.0.0"}
-pytest = "^9.2.0"
+# Debian 13 (Trixie): 8.3.5.
+pytest = ">=8.3.5,<10.0.0"
 pytest-cov = "^7.1.0"
 # Debian testing (Forky): minimum 0.16.10; temporary until available in stable.
 ruff = ">=0.16.10,<1.0.0"
