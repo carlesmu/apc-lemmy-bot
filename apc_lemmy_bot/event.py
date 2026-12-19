@@ -496,14 +496,10 @@ def get_dated_events(
     list of Event
         A list of events.
     """
-    apc_lb_conf.supabase.url = url if url else ""
-    apc_lb_conf.supabase.key = key if key else ""
-    apc_lb_conf.supabase.base_event_url = (
-        base_event_url if base_event_url else ""
-    )
-    apc_lb_conf.supabase.base_event_img_url = (
-        base_event_img_url if base_event_img_url else ""
-    )
+    apc_lb_conf.supabase.url = url or ""
+    apc_lb_conf.supabase.key = key or ""
+    apc_lb_conf.supabase.base_event_url = base_event_url or ""
+    apc_lb_conf.supabase.base_event_img_url = base_event_img_url or ""
 
     supabase: Client = create_client(
         apc_lb_conf.supabase.url,

@@ -135,7 +135,7 @@ def _handle_from(
                 key=apc_lb_conf.supabase.key,
                 base_event_url=apc_lb_conf.supabase.base_event_url,
                 base_event_img_url=apc_lb_conf.supabase.base_event_img_url,
-                force_langcode=langcode if langcode else None,
+                force_langcode=langcode or None,
             )
             if not silence:
                 logger.info("%d fetched.", len(events))
