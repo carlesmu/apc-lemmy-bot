@@ -93,6 +93,10 @@ ignore_missing_imports = true
 module = "pythorhead.*"
 ignore_missing_imports = true
 
+[[tool.mypy.overrides]]
+module = "scripts.*"
+ignore_missing_imports = true
+
 
 [tool.poetry]
 packages = [
@@ -360,7 +364,7 @@ lint-doc = { cmd = '''
   pydocstyle --convention=numpy {t_src}
   ''', help = "runs pydocstyle" }
 lint-mypy = { cmd = '''
-  echo "- mypy {t_src}:" && mypy {t_src}
+  echo "- mypy {t_src} tests:" && mypy {t_src} tests
   ''', help = "runs mypy" }
 lint-cesp = { cmd ='''
   echo "- codespell --summary --count:" && codespell --summary --count
