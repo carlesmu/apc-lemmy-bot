@@ -149,7 +149,8 @@ pydocstyle = "^6.3.0"
 pylint = {extras = ["spelling"], version = ">=3.3.4,<5.0.0"}
 # Debian 13 (Trixie): 8.3.5.
 pytest = ">=8.3.5,<10.0.0"
-pytest-cov = "^7.1.0"
+# Debian 13 (Trixie): 5.0.0.
+pytest-cov = ">=5.0.0,<8.0.0"
 # Debian testing (Forky): minimum 0.16.10; temporary until available in stable.
 ruff = ">=0.16.10,<1.0.0"
 sqlalchemy = {extras = ["mypy"], version = ">=2.0.40,<2.1.0"}  # same minimum as runtime dependency
