@@ -142,8 +142,11 @@ generate-setup-file = false
 python = ">=3.13,<3.14"
 
 [tool.poetry.group.dev.dependencies]
+# Debian 13 (Trixie): 2.4.1.
 codespell = "^2.4.1"
+# Not available in Debian 13 (Trixie).
 commitizen = ">=4.8.2,<5.0.0"
+# Not available in Debian 13 (Trixie).
 cx-freeze = ">=8.3.0,<9.0.0"
 mypy = ">=1.15.0,<3.0.0"
 poetry = ">=2.1.2,<3.0.0"
