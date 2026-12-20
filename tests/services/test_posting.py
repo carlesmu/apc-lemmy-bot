@@ -18,6 +18,7 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Tests for the apc_lemmy_bot.services.posting module."""
 
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 from unittest.mock import MagicMock
@@ -44,6 +45,7 @@ def _make_database_with_image() -> MagicMock:
 def test_post_event_uploads_image_when_database_has_one(
     event: Event,
     monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
     """If ``database_obj`` has an image, it is uploaded to Lemmy."""
     # The event must have an imgSrc so the upload logic kicks in.
@@ -51,8 +53,11 @@ def test_post_event_uploads_image_when_database_has_one(
 
     fake_lemmy = MagicMock()
     db = _make_database_with_image()
+    uploaded_files: list[Path] = []
 
-    def fake_upload_img(_lemmy: object, _file_name: str) -> str:
+    def fake_upload_img(_lemmy: object, file_name: str) -> str:
+        uploaded_files.append(Path(file_name))
+        assert uploaded_files[-1].is_file()
         upload_calls["n"] += 1
         return "https://lemmy.ml/pictrs/image/abc.jpg"
 
@@ -61,6 +66,7 @@ def test_post_event_uploads_image_when_database_has_one(
     ) -> dict[str, Any]:
         return {"post_view": {"post": {"ap_id": "https://lemmy.ml/post/1"}}}
 
+    monkeypatch.setattr(posting.tempfile, "tempdir", str(tmp_path))
     monkeypatch.setattr(posting, "login", lambda *_a, **_kw: fake_lemmy)
     monkeypatch.setattr(posting, "upload_img", fake_upload_img)
     monkeypatch.setattr(posting, "create_event_post", fake_create_event_post)
@@ -78,6 +84,8 @@ def test_post_event_uploads_image_when_database_has_one(
         )
 
         assert upload_calls["n"] == 1
+        assert not uploaded_files[-1].exists()
+        assert not any(tmp_path.iterdir())
         assert event.imgSrc == "https://lemmy.ml/pictrs/image/abc.jpg"
         assert result == {
             "post_view": {"post": {"ap_id": "https://lemmy.ml/post/1"}}
@@ -214,16 +222,21 @@ def test_post_event_raises_exit_on_create_error(
 def test_post_event_raises_exit_on_upload_error(
     event: Event,
     monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
     """If the image upload fails, ``post_event`` exits with code 1."""
     event.imgSrc = "/images/foo.jpg"
     fake_lemmy = MagicMock()
     db = _make_database_with_image()
+    uploaded_files: list[Path] = []
 
-    def fake_upload_img(_lemmy: object, _file_name: str) -> str:
+    def fake_upload_img(_lemmy: object, file_name: str) -> str:
+        uploaded_files.append(Path(file_name))
+        assert uploaded_files[-1].is_file()
         msg = "cannot upload"
         raise posting.LemmyError(msg)
 
+    monkeypatch.setattr(posting.tempfile, "tempdir", str(tmp_path))
     monkeypatch.setattr(posting, "login", lambda *_a, **_kw: fake_lemmy)
     monkeypatch.setattr(posting, "upload_img", fake_upload_img)
 
@@ -239,6 +252,44 @@ def test_post_event_raises_exit_on_upload_error(
         )
 
     assert excinfo.value.exit_code == 1
+    assert not uploaded_files[0].exists()
+    assert not any(tmp_path.iterdir())
+
+
+def test_post_event_cleans_up_temporary_image_on_unexpected_upload_error(
+    event: Event,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """An unexpected upload error must not leave a temporary image behind."""
+    event.imgSrc = "/images/foo.jpg"
+    fake_lemmy = MagicMock()
+    db = _make_database_with_image()
+    uploaded_file: dict[str, Path] = {}
+
+    def fake_upload_img(_lemmy: object, file_name: str) -> str:
+        uploaded_file["path"] = Path(file_name)
+        assert uploaded_file["path"].is_file()
+        msg = "unexpected upload failure"
+        raise RuntimeError(msg)
+
+    monkeypatch.setattr(posting.tempfile, "tempdir", str(tmp_path))
+    monkeypatch.setattr(posting, "login", lambda *_a, **_kw: fake_lemmy)
+    monkeypatch.setattr(posting, "upload_img", fake_upload_img)
+
+    with pytest.raises(RuntimeError, match="unexpected upload failure"):
+        posting.post_event(
+            event,
+            "https://lemmy.ml",
+            "user",
+            "password",
+            "community@lemmy.ml",
+            database_obj=db,
+            silence=True,
+        )
+
+    assert not uploaded_file["path"].exists()
+    assert not any(tmp_path.iterdir())
 
 
 def test_post_event_does_not_upload_if_img_url_already_set(

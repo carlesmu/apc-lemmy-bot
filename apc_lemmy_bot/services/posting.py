@@ -115,24 +115,18 @@ def post_event(
                 if event.imgSrc is not None
                 else ""
             )
-            with tempfile.NamedTemporaryFile(
-                suffix=_suffix,
-                delete=False,
-            ) as tmp_file:
-                tmp_file.write(
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                tmp_file = Path(tmp_dir) / f"image{_suffix}"
+                tmp_file.write_bytes(
                     apc_lemmy_bot.database.large_binary_to_bytes(
                         view.images[0].img,
                     ),
                 )
-            tmp_file.close()
-            img_url = ""
-            try:
-                img_url = upload_img(lemmy, tmp_file.name)
-            except LemmyError as err:
-                Path(tmp_file.name).unlink()
-                logger.exception("LemmyError occurred")
-                raise typer.Exit(1) from err
-            Path(tmp_file.name).unlink()
+                try:
+                    img_url = upload_img(lemmy, str(tmp_file))
+                except LemmyError as err:
+                    logger.exception("LemmyError occurred")
+                    raise typer.Exit(1) from err
             event.base_event_img_url = ""
             event.imgSrc = img_url
 
