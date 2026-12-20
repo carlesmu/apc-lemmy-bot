@@ -150,7 +150,9 @@ commitizen = ">=4.8.2,<5.0.0"
 cx-freeze = ">=8.3.0,<9.0.0"
 # Debian 13 (Trixie): 1.15.0.
 mypy = ">=1.15.0,<3.0.0"
+# Debian 13 (Trixie): 2.1.2.
 poetry = ">=2.1.2,<3.0.0"
+# Debian 13 (Trixie): 4.2.0.
 pre-commit = ">=4.2.0,<5.0.0"
 # Debian 13 (Trixie): 6.3.0.
 pydocstyle = "^6.3.0"
@@ -163,6 +165,7 @@ pytest-cov = ">=5.0.0,<8.0.0"
 # Debian testing (Forky): minimum 0.16.10; temporary until available in stable.
 ruff = ">=0.16.10,<1.0.0"
 sqlalchemy = {extras = ["mypy"], version = ">=2.0.40,<2.1.0"}  # same minimum as runtime dependency
+# Debian 13 (Trixie): 1.14.1.
 taskipy = ">=1.14.1,<2.0.0"
 trove-classifiers = "^2025.3.19.19"  # for classifiers in this file
 types-requests = "^2.32.0"
