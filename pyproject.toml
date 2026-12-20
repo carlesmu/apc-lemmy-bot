@@ -148,10 +148,13 @@ codespell = "^2.4.1"
 commitizen = ">=4.8.2,<5.0.0"
 # Not available in Debian 13 (Trixie).
 cx-freeze = ">=8.3.0,<9.0.0"
+# Debian 13 (Trixie): 1.15.0.
 mypy = ">=1.15.0,<3.0.0"
 poetry = ">=2.1.2,<3.0.0"
 pre-commit = ">=4.2.0,<5.0.0"
+# Debian 13 (Trixie): 6.3.0.
 pydocstyle = "^6.3.0"
+# Debian 13 (Trixie): 3.3.4.
 pylint = {extras = ["spelling"], version = ">=3.3.4,<5.0.0"}
 # Debian 13 (Trixie): 8.3.5.
 pytest = ">=8.3.5,<10.0.0"
