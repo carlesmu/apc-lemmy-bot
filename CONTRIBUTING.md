@@ -85,11 +85,19 @@ how to record the human review.
 - [taskipy](https://github.com/taskipy/taskipy):
   [taskipy source](https://github.com/taskipy/taskipy).
 
-`ShellCheck` must be installed separately in the system to run the
-complete lint task (`poetry run task lint`). On Debian/Ubuntu, install
-it with:
-
-    sudo apt-get install -y shellcheck
+### System dependencies\
+\
+GNU Make is required to build the Sphinx documentation using the\
+targets defined in `docs/Makefile` (`make html` and `make man`). It\
+must be installed separately from the Python dependencies.\
+\
+`ShellCheck` is required to run the complete lint task\
+(`poetry run task lint`).\
+\
+On Debian/Ubuntu, install both tools with:\
+\
+    sudo apt-get install -y make shellcheck\
+\
 
 ### Initial clone
 

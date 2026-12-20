@@ -177,7 +177,6 @@ types-requests = "^2.32.0"
 types-sqlalchemy-utils = "^1.1.0"
 
 [tool.poetry.group."dev.docs".dependencies]
-make = "^0.1.6.post2"
 # Debian 13 (Trixie): 2.2.4.
 numpy = ">=2.2.4,<3.0.0"
 # Debian 13 (Trixie): 1.8.0.
