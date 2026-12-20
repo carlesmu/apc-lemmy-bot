@@ -167,8 +167,11 @@ ruff = ">=0.16.10,<1.0.0"
 sqlalchemy = {extras = ["mypy"], version = ">=2.0.40,<2.1.0"}  # same minimum as runtime dependency
 # Debian 13 (Trixie): 1.14.1.
 taskipy = ">=1.14.1,<2.0.0"
+# Debian 13 (Trixie): 2025.4.28.22; lower minimum retained.
 trove-classifiers = "^2025.3.19.19"  # for classifiers in this file
+# Debian 13 (Trixie): Requests stubs bundled in python3-typeshed.
 types-requests = "^2.32.0"
+# Not available in Debian 13 (Trixie).
 types-sqlalchemy-utils = "^1.1.0"
 
 [tool.poetry.group."dev.docs".dependencies]
