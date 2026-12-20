@@ -51,45 +51,57 @@ how to record the human review.
 
 ### Main dependencies
 
-- [python3](https://www.python.org/):
-  [python source](https://github.com/python/).
-- [supabase](https://supabase.com/docs/reference/python/introduction):
-  [supabase-py source](https://github.com/supabase-community/supabase-py).
-- pythorhead:
-  [pythorhead source](https://github.com/db0/pythorhead).
-- [typing-extension](https://typing-extensions.readthedocs.io/):
-  [typing-extension source](https://github.com/python/typing_extensions).
-- [sqlalchemy](https://www.sqlalchemy.org/):
-  [sqlalchemy source](https://github.com/sqlalchemy/sqlalchemy).
-- sqlalchemy-utils:
-  [sqlalchemy-utils source](https://github.com/kvesteri/sqlalchemy-utils).
+- [python3]\(https\://www\.python.org/):\
+  [python source]\(https\://github.com/python/).\
+- pythorhead:\
+  [pythorhead source]\(https\://github.com/db0/pythorhead).\
+- [sqlalchemy]\(https\://www\.sqlalchemy.org/):\
+  [sqlalchemy source]\(https\://github.com/sqlalchemy/sqlalchemy).\
+- sqlalchemy-utils:\
+  [sqlalchemy-utils source]\(https\://github.com/kvesteri/sqlalchemy-utils).\
+- [supabase]\(https\://supabase.com/docs/reference/python/introduction):\
+  [supabase-py source]\(https\://github.com/supabase-community/supabase-py).\
+- [typer]\(https\://typer.tiangolo.com/):\
+  [typer source]\(https\://github.com/fastapi/typer).\
 
 ### Development dependencies
 
-- [commitizen](https://commitizen-tools.github.io/commitizen/):
-  [commitizen source](https://github.com/commitizen-tools/commitizen).
-- [mypy](https://www.mypy-lang.org/):
-  [mypy source](https://github.com/python/mypy).
-- [poetry](https://python-poetry.org/):
-  [poetry source](https://github.com/python-poetry/poetry).
-- [pre-commit](https://pre-commit.com/):
-  [pre-commit source](https://github.com/pre-commit/pre-commit).
-- [pydocstyle](http://www.pydocstyle.org/):
-  [pydocstyle source](https://github.com/PyCQA/pydocstyle).
-- [pylint](https://pylint.org/):
-  [pylint source](https://github.com/pylint-dev/pylint).
-- [ruff](https://docs.astral.sh/ruff/):
-  [ruff source](https://github.com/astral-sh/ruff).
-- [ShellCheck](https://www.shellcheck.net/):
-  [ShellCheck source](https://github.com/koalaman/shellcheck).
-- [taskipy](https://github.com/taskipy/taskipy):
-  [taskipy source](https://github.com/taskipy/taskipy).
+- [commitizen]\(https\://commitizen-tools.github.io/commitizen/):\
+  [commitizen source]\(https\://github.com/commitizen-tools/commitizen).\
+- [fawltydeps]\(https\://tweag.github.io/FawltyDeps/):\
+  [fawltydeps source]\(https\://github.com/tweag/FawltyDeps).\
+- [mypy]\(https\://www\.mypy-lang.org/):\
+  [mypy source]\(https\://github.com/python/mypy).\
+- [poetry]\(https\://python-poetry.org/):\
+  [poetry source]\(https\://github.com/python-poetry/poetry).\
+- [pre-commit]\(https\://pre-commit.com/):\
+  [pre-commit source]\(https\://github.com/pre-commit/pre-commit).\
+- [pydocstyle]\(http\://www\.pydocstyle.org/):\
+  [pydocstyle source]\(https\://github.com/PyCQA/pydocstyle).\
+- [pylint]\(https\://pylint.org/):\
+  [pylint source]\(https\://github.com/pylint-dev/pylint).\
+- [ruff]\(https\://docs.astral.sh/ruff/):\
+  [ruff source]\(https\://github.com/astral-sh/ruff).\
+- [taskipy]\(https\://github.com/taskipy/taskipy):\
+  [taskipy source]\(https\://github.com/taskipy/taskipy).\
 
-`ShellCheck` must be installed separately in the system to run the
-complete lint task (`poetry run task lint`). On Debian/Ubuntu, install
-it with:
+### System dependencies
 
-    sudo apt-get install -y shellcheck
+- [GNU Make]\(https\://www\.gnu.org/software/make/):\
+  [GNU Make source]\(https\://git.savannah.gnu.org/cgit/make.git).\
+- [ShellCheck]\(https\://www\.shellcheck.net/):\
+  [ShellCheck source]\(https\://github.com/koalaman/shellcheck).\
+
+GNU Make is required to build the Sphinx documentation using the\
+targets defined in `docs/Makefile` (`make html` and `make man`). It\
+must be installed separately from the Python dependencies.\
+
+`ShellCheck` is required to run the complete lint task\
+(`poetry run task lint`).\
+
+On Debian/Ubuntu, install both tools with:\
+
+    sudo apt-get install -y make shellcheck\
 
 ### Initial clone
 

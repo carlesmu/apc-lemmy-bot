@@ -300,7 +300,7 @@ def create_event_post(
                 title=title,
                 url=_url,
                 body=event.get_content(),
-                nsfw=event.NSFW if event.NSFW else False,
+                nsfw=event.NSFW or False,
                 community=community,
                 honeypot=honeypot,
                 langcode=langcode,
