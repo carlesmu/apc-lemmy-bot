@@ -193,6 +193,7 @@ sphinx-rtd-theme = "^3.0.2"
 sphinx-sitemap = "^2.6.0"
 
 [tool.poetry.group."dev.tools".dependencies]
+# Not available in Debian 13 (Trixie).
 fawltydeps = "^0.20.0"
 
 
