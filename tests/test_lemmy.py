@@ -76,6 +76,7 @@ def test_create_event_post_raises_last_error_after_retries(
             event,  # <-- la fixture
             fake_lemmy,  # type: ignore[arg-type]
             retries=retries,
+            check_delay=0.0,
         )
 
     assert len(calls) == retries
