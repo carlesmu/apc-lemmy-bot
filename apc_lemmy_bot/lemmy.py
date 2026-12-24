@@ -26,6 +26,7 @@ from pythorhead.types import LanguageType
 
 from apc_lemmy_bot import LEMMY_MAX_TITLE_LENGTH, apc_lb_conf
 from apc_lemmy_bot.event import Event
+from apc_lemmy_bot.exceptions import LemmyError
 from apc_lemmy_bot.network import is_network_error, sleep_before_retry
 
 __all__ = ["LemmyError", "create_event_post", "login", "upload_img"]
@@ -36,19 +37,20 @@ _IMAGE_URL_KEY = "image_url"
 _DELETE_URL_KEY = "delete_url"
 
 
-class LemmyError(Exception):
-    """Exception raised for errors connecting to the Lemmy instance."""
-
-
 def login(
-    instance: str = apc_lb_conf.lemmy.instance,
-    user: str = apc_lb_conf.lemmy.user,
-    password: str = apc_lb_conf.lemmy.password,
+    instance: str | None = None,
+    user: str | None = None,
+    password: str | None = None,
 ) -> Lemmy:
-    """Login into a Lemmy instance."""
-    apc_lb_conf.lemmy.instance = instance
-    apc_lb_conf.lemmy.user = user
-    apc_lb_conf.lemmy.password = password
+    """Login into a Lemmy instance.
+
+    .. versionchanged:: 0.10.1
+       Configuration defaults are resolved at call time. Explicit arguments
+       no longer modify the global Lemmy configuration.
+    """
+    instance = instance if instance is not None else apc_lb_conf.lemmy.instance
+    user = user if user is not None else apc_lb_conf.lemmy.user
+    password = password if password is not None else apc_lb_conf.lemmy.password
 
     lemmy = Lemmy(instance, raise_exceptions=True, request_timeout=10)
     if not lemmy.nodeinfo:
@@ -343,7 +345,7 @@ def _is_recent_post(
 def create_event_post(
     event: Event,
     lemmy: Lemmy,
-    community: str = apc_lb_conf.lemmy.community,
+    community: str | None = None,
     honeypot: str | None = None,
     langcode: str | None = None,
     retries: int = 3,
@@ -372,8 +374,9 @@ def create_event_post(
         Event whose content will be published.
     lemmy : Lemmy
         Authenticated Lemmy instance.
-    community : str, optional
-        Destination community.
+    community : str or None, optional
+        Destination community. If None, use the configured default
+        at call time.
     honeypot : str or None, optional
         Honeypot value passed to Lemmy.
     langcode : str or None, optional
@@ -416,8 +419,13 @@ def create_event_post(
     Exception
         If all creation attempts fail, the final creation exception
         is propagated.
+
+    .. versionchanged:: 0.10.1
+       The default community is resolved at call time. Passing an explicit
+       community no longer modifies the global Lemmy configuration.
     """
-    apc_lb_conf.lemmy.community = community
+    if community is None:
+        community = apc_lb_conf.lemmy.community
 
     # We post the image, if it not exists, the link to the event:
     if (_url := event.get_image_url()) is None:

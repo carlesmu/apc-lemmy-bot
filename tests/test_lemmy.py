@@ -17,7 +17,6 @@
 """Tests for the apc_lemmy_bot.lemmy module."""
 
 import datetime
-import inspect
 import logging
 from types import SimpleNamespace
 from typing import Any
@@ -27,23 +26,6 @@ from requests.exceptions import Timeout as RequestsTimeout
 
 from apc_lemmy_bot import lemmy
 from apc_lemmy_bot.event import Event
-
-
-def test_login_default_instance_is_not_user() -> None:
-    """The default value of ``instance`` must not be the Lemmy user.
-
-    The signature used to have ``instance: str = apc_lb_conf.lemmy.user``
-    instead of ``apc_lb_conf.lemmy.instance``. This test guards against
-    that regression.
-    """
-    sig = inspect.signature(lemmy.login)
-    default_instance = sig.parameters["instance"].default
-    default_user = sig.parameters["user"].default
-
-    assert default_instance != default_user, (
-        "The default value of `instance` is the same as the default value "
-        "of `user`. It should be `apc_lb_conf.lemmy.instance`."
-    )
 
 
 def test_create_event_post_raises_last_error_after_retries(
@@ -897,3 +879,160 @@ def test_find_post_with_retries_rejects_zero_retries() -> None:
             "Test title",
             retries=0,
         )
+
+
+def test_login_uses_runtime_config_defaults(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Resolve login defaults from the current configuration."""
+    settings = lemmy.apc_lb_conf.lemmy
+    monkeypatch.setattr(settings, "instance", "https://configured.example")
+    monkeypatch.setattr(settings, "user", "configured-user")
+    monkeypatch.setattr(settings, "password", "configured-password")
+
+    calls: dict[str, Any] = {}
+
+    def fake_login(user: str, password: str) -> bool:
+        calls["credentials"] = (user, password)
+        return True
+
+    fake_client = SimpleNamespace(
+        nodeinfo={"version": "test"},
+        log_in=fake_login,
+    )
+
+    def fake_factory(instance: str, **_kwargs: object) -> SimpleNamespace:
+        calls["instance"] = instance
+        return fake_client
+
+    monkeypatch.setattr(lemmy, "Lemmy", fake_factory)
+
+    result = lemmy.login()
+
+    assert result is fake_client
+    assert calls["instance"] == "https://configured.example"
+    assert calls["credentials"] == (
+        "configured-user",
+        "configured-password",
+    )
+
+
+def test_login_does_not_mutate_global_settings(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Explicit login settings must be used without modifying global config."""
+    settings = lemmy.apc_lb_conf.lemmy
+    configured = (
+        "https://configured.example",
+        "configured-user",
+        "configured-password",
+    )
+    explicit = (
+        "https://explicit.example",
+        "explicit-user",
+        "explicit-password",
+    )
+
+    monkeypatch.setattr(settings, "instance", configured[0])
+    monkeypatch.setattr(settings, "user", configured[1])
+    monkeypatch.setattr(settings, "password", configured[2])
+
+    calls: dict[str, Any] = {}
+
+    def fake_login(user: str, password: str) -> bool:
+        calls["credentials"] = (user, password)
+        return True
+
+    fake_client = SimpleNamespace(
+        nodeinfo={"version": "test"},
+        log_in=fake_login,
+    )
+
+    def fake_factory(instance: str, **_kwargs: object) -> SimpleNamespace:
+        calls["instance"] = instance
+        return fake_client
+
+    monkeypatch.setattr(lemmy, "Lemmy", fake_factory)
+
+    result = lemmy.login(
+        instance=explicit[0],
+        user=explicit[1],
+        password=explicit[2],
+    )
+
+    assert result is fake_client
+    assert calls["instance"] == explicit[0]
+    assert calls["credentials"] == (explicit[1], explicit[2])
+    assert (
+        settings.instance,
+        settings.user,
+        settings.password,
+    ) == configured
+
+
+def test_create_event_post_uses_runtime_community_default(
+    event: Event,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Use the current configured community without mutating it."""
+    settings = lemmy.apc_lb_conf.lemmy
+    configured_community = "configured-community"
+    monkeypatch.setattr(settings, "community", configured_community)
+
+    calls: dict[str, Any] = {}
+    created = {"post": {"id": 123}}
+
+    def fake_create_post(
+        _lemmy: object,
+        *,
+        community: str,
+        **_kwargs: object,
+    ) -> dict[str, Any]:
+        calls["community"] = community
+        return created
+
+    monkeypatch.setattr(lemmy, "_create_post", fake_create_post)
+
+    result = lemmy.create_event_post(
+        event,
+        SimpleNamespace(),  # type: ignore[arg-type]
+    )
+
+    assert result == created
+    assert calls["community"] == configured_community
+    assert settings.community == configured_community
+
+
+def test_create_event_post_uses_explicit_community_without_mutating_config(
+    event: Event,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Use an explicit community without modifying the global configuration."""
+    settings = lemmy.apc_lb_conf.lemmy
+    configured_community = "configured-community"
+    explicit_community = "explicit-community"
+    monkeypatch.setattr(settings, "community", configured_community)
+
+    calls: dict[str, Any] = {}
+    created = {"post": {"id": 123}}
+
+    def fake_create_post(
+        _lemmy: object,
+        *,
+        community: str,
+        **_kwargs: object,
+    ) -> dict[str, Any]:
+        calls["community"] = community
+        return created
+
+    monkeypatch.setattr(lemmy, "_create_post", fake_create_post)
+
+    result = lemmy.create_event_post(
+        event,
+        SimpleNamespace(),  # type: ignore[arg-type]
+        community=explicit_community,
+    )
+
+    assert result == created
+    assert calls["community"] == explicit_community
+    assert settings.community == configured_community

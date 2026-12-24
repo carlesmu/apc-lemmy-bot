@@ -23,20 +23,17 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-import typer
-
 import apc_lemmy_bot.database
-from apc_lemmy_bot import apc_lb_conf
 from apc_lemmy_bot.event import Event
+from apc_lemmy_bot.exceptions import LemmyError
 from apc_lemmy_bot.lemmy import (
-    LemmyError,
     create_event_post,
     login,
     upload_img,
 )
 from apc_lemmy_bot.resilient_uuid import UUID
 
-__all__ = ["post_event"]
+__all__ = ["LemmyError", "post_event"]
 
 logger = logging.getLogger(__name__)
 
@@ -78,19 +75,22 @@ def post_event(
 
     Raises
     ------
-    ``typer.Exit``
-        If the event cannot be posted.
+    LemmyError
+        If login, image upload, or a Lemmy lookup operation fails.
+    Exception
+        If all post creation attempts fail. The final creation exception
+        is propagated unchanged.
+
+    .. versionchanged:: 0.10.1
+       ``post_event()`` now propagates posting errors instead of converting
+       them to ``typer.Exit``. ``CLI`` commands perform that conversion.
     """
     if not silence:
         logger.info(
             "Logging to lemmy instance %s",
-            apc_lb_conf.lemmy.instance,
+            lemmy_instance,
         )
-    try:
-        lemmy = login(lemmy_instance, lemmy_user, lemmy_password)
-    except LemmyError as err:
-        logger.exception("LemmyError occurred")
-        raise typer.Exit(1) from err
+    lemmy = login(lemmy_instance, lemmy_user, lemmy_password)
 
     if not silence:
         logger.info("Logged in.")
@@ -122,26 +122,18 @@ def post_event(
                         view.images[0].img,
                     ),
                 )
-                try:
-                    img_url = upload_img(lemmy, str(tmp_file))
-                except LemmyError as err:
-                    logger.exception("LemmyError occurred")
-                    raise typer.Exit(1) from err
+                img_url = upload_img(lemmy, str(tmp_file))
             event.base_event_img_url = ""
             event.imgSrc = img_url
 
     if not silence:
         logger.info("Posting %s: %s", event.id, event.slugTitle)
-    try:
-        ret = create_event_post(
-            event,
-            lemmy,
-            lemmy_community,
-            langcode=event.langcode,
-        )
-    except LemmyError as err:
-        logger.exception("LemmyError occurred")
-        raise typer.Exit(1) from err
+    ret = create_event_post(
+        event,
+        lemmy,
+        lemmy_community,
+        langcode=event.langcode,
+    )
 
     if not silence:
         if ret:
