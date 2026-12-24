@@ -27,6 +27,7 @@ import apc_lemmy_bot.database
 from apc_lemmy_bot import apc_lb_conf
 from apc_lemmy_bot.cli.formatting import format_event
 from apc_lemmy_bot.event import Event, get_dated_events
+from apc_lemmy_bot.exceptions import LemmyError
 from apc_lemmy_bot.resilient_uuid import UUID
 from apc_lemmy_bot.services.posting import post_event
 
@@ -76,15 +77,19 @@ def _create_event_post(
     ``typer.Exit``
         If the event cannot be posted.
     """
-    return post_event(
-        event,
-        lemmy_instance,
-        lemmy_user,
-        lemmy_password,
-        lemmy_community,
-        database_obj=database_obj,
-        silence=silence,
-    )
+    try:
+        return post_event(
+            event,
+            lemmy_instance,
+            lemmy_user,
+            lemmy_password,
+            lemmy_community,
+            database_obj=database_obj,
+            silence=silence,
+        )
+    except LemmyError as err:
+        logger.exception("LemmyError occurred")
+        raise typer.Exit(1) from err
 
 
 def _handle_from(

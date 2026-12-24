@@ -24,9 +24,11 @@ from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
+import typer
 
 from apc_lemmy_bot import apc_lb_conf
 from apc_lemmy_bot.cli.post import _create_event_post, post
+from apc_lemmy_bot.exceptions import LemmyError
 
 
 @pytest.fixture(autouse=True)
@@ -207,3 +209,31 @@ def test_post_updates_conf() -> None:
     assert apc_lb_conf.delay == 42
     assert apc_lb_conf.supabase.url == "http://su"
     assert apc_lb_conf.lemmy.instance == "http://li"
+
+
+def test_create_event_post_converts_lemmy_error_to_exit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Convert LemmyError to typer.Exit at the CLI boundary."""
+
+    def fail_post_event(*_args: object, **_kwargs: object) -> None:
+        msg = "cannot post"
+        raise LemmyError(msg)
+
+    monkeypatch.setattr(
+        "apc_lemmy_bot.cli.post.post_event",
+        fail_post_event,
+    )
+
+    with pytest.raises(typer.Exit) as excinfo:
+        _create_event_post(
+            MagicMock(),
+            MagicMock(),
+            True,
+            "instance",
+            "user",
+            "password",
+            "community",
+        )
+
+    assert excinfo.value.exit_code == 1

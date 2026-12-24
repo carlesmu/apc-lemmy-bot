@@ -24,7 +24,6 @@ from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
-import typer
 
 from apc_lemmy_bot.event import Event
 from apc_lemmy_bot.services import posting
@@ -167,11 +166,11 @@ def test_post_event_happy_path_without_image(
         }
 
 
-def test_post_event_raises_exit_on_login_error(
+def test_post_event_propagates_lemmy_error_on_login_error(
     event: Event,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """If login fails, ``post_event`` exits with code 1."""
+    """If login fails, ``post_event`` propagates LemmyError."""
 
     def fake_login(*_args: object, **_kwargs: object) -> None:
         msg = "cannot connect"
@@ -179,7 +178,7 @@ def test_post_event_raises_exit_on_login_error(
 
     monkeypatch.setattr(posting, "login", fake_login)
 
-    with pytest.raises(typer.Exit) as excinfo:
+    with pytest.raises(posting.LemmyError, match="cannot connect"):
         posting.post_event(
             event,
             "https://lemmy.ml",
@@ -189,14 +188,12 @@ def test_post_event_raises_exit_on_login_error(
             silence=False,
         )
 
-    assert excinfo.value.exit_code == 1
 
-
-def test_post_event_raises_exit_on_create_error(
+def test_post_event_propagates_lemmy_error_on_create_error(
     event: Event,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """If post creation fails, ``post_event`` exits with code 1."""
+    """If post creation fails, ``post_event`` propagates LemmyError."""
     fake_lemmy = MagicMock()
 
     def fake_create_event_post(*_args: object, **_kwargs: object) -> None:
@@ -206,7 +203,7 @@ def test_post_event_raises_exit_on_create_error(
     monkeypatch.setattr(posting, "login", lambda *_a, **_kw: fake_lemmy)
     monkeypatch.setattr(posting, "create_event_post", fake_create_event_post)
 
-    with pytest.raises(typer.Exit) as excinfo:
+    with pytest.raises(posting.LemmyError, match="cannot create"):
         posting.post_event(
             event,
             "https://lemmy.ml",
@@ -216,15 +213,13 @@ def test_post_event_raises_exit_on_create_error(
             silence=False,
         )
 
-    assert excinfo.value.exit_code == 1
 
-
-def test_post_event_raises_exit_on_upload_error(
+def test_post_event_propagates_lemmy_error_on_upload_error(
     event: Event,
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    """If the image upload fails, ``post_event`` exits with code 1."""
+    """If image upload fails, ``post_event`` propagates LemmyError."""
     event.imgSrc = "/images/foo.jpg"
     fake_lemmy = MagicMock()
     db = _make_database_with_image()
@@ -240,7 +235,7 @@ def test_post_event_raises_exit_on_upload_error(
     monkeypatch.setattr(posting, "login", lambda *_a, **_kw: fake_lemmy)
     monkeypatch.setattr(posting, "upload_img", fake_upload_img)
 
-    with pytest.raises(typer.Exit) as excinfo:
+    with pytest.raises(posting.LemmyError, match="cannot upload"):
         posting.post_event(
             event,
             "https://lemmy.ml",
@@ -251,7 +246,6 @@ def test_post_event_raises_exit_on_upload_error(
             silence=False,
         )
 
-    assert excinfo.value.exit_code == 1
     assert not uploaded_files[0].exists()
     assert not any(tmp_path.iterdir())
 

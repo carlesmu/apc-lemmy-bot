@@ -25,6 +25,7 @@ import typer
 
 from apc_lemmy_bot import apc_lb_conf
 from apc_lemmy_bot.event import Event, get_dated_events
+from apc_lemmy_bot.exceptions import LemmyError
 from apc_lemmy_bot.services.posting import post_event
 
 from . import app, callbacks, common
@@ -43,15 +44,19 @@ def _create_event_post(
     lemmy_password: str,
     lemmy_community: str,
 ) -> None:
-    post_event(
-        event,
-        lemmy_instance,
-        lemmy_user,
-        lemmy_password,
-        lemmy_community,
-        database_obj=None,
-        silence=silence,
-    )
+    try:
+        post_event(
+            event,
+            lemmy_instance,
+            lemmy_user,
+            lemmy_password,
+            lemmy_community,
+            database_obj=None,
+            silence=silence,
+        )
+    except LemmyError as err:
+        logger.exception("LemmyError occurred")
+        raise typer.Exit(1) from err
     if not silence and not schedule.empty():
         if (hours := float(apc_lb_conf.delay / 60 / 60)) > 1:
             time_txt = f"{hours:.2f} hours"

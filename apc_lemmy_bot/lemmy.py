@@ -26,6 +26,7 @@ from pythorhead.types import LanguageType
 
 from apc_lemmy_bot import LEMMY_MAX_TITLE_LENGTH, apc_lb_conf
 from apc_lemmy_bot.event import Event
+from apc_lemmy_bot.exceptions import LemmyError
 from apc_lemmy_bot.network import is_network_error, sleep_before_retry
 
 __all__ = ["LemmyError", "create_event_post", "login", "upload_img"]
@@ -34,10 +35,6 @@ logger = logging.getLogger(__name__)
 
 _IMAGE_URL_KEY = "image_url"
 _DELETE_URL_KEY = "delete_url"
-
-
-class LemmyError(Exception):
-    """Exception raised for errors connecting to the Lemmy instance."""
 
 
 def login(
