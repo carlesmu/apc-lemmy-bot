@@ -143,6 +143,46 @@ def _create_post(
     return created
 
 
+def _lookup_post(
+    lemmy: Lemmy, community: str, title: str
+) -> tuple[int | None, dict[Any, Any] | None]:
+    """Look up a matching post among the ten most recent posts.
+
+    Parameters
+    ----------
+    lemmy : Lemmy
+        The authenticated Lemmy instance.
+    community : str
+        The community name.
+    title : str
+        The exact post title to look for.
+
+    Returns
+    -------
+    tuple
+        A pair containing the community ID and the matching post view.
+
+        - ``(community_id, post_view)`` if a matching post is found.
+        - ``(community_id, None)`` if the lookup succeeds but no
+          matching post exists.
+        - ``(None, None)`` if the community cannot be found.
+
+    Notes
+    -----
+    Exceptions raised by the Lemmy API are propagated to the caller,
+    which is responsible for handling lookup failures.
+    """
+    if (community_id := lemmy.discover_community(community)) is None:
+        return None, None
+
+    posts = lemmy.post.list(community_id=community_id, limit=10)
+    for post_view in posts:
+        if post_view["post"]["name"] == title:
+            return community_id, cast("dict[Any, Any]", post_view)
+
+    return community_id, None
+
+
 def _find_post(
     lemmy: Lemmy, community: str, title: str
 ) -> dict[Any, Any] | None:
@@ -170,14 +210,7 @@ def _find_post(
         The original exception is retained as the cause for API errors.
     """
     try:
-        community_id = lemmy.discover_community(community)
-
-        if community_id is not None:
-            posts = lemmy.post.list(community_id=community_id, limit=10)
-            for post_view in posts:
-                if post_view["post"]["name"] == title:
-                    return cast("dict[Any, Any]", post_view)
-
+        community_id, post = _lookup_post(lemmy, community, title)
     except LemmyError:
         raise
     except Exception as err:
@@ -196,7 +229,7 @@ def _find_post(
         msg = f"Cannot find community '{community}'"
         raise LemmyError(msg)
 
-    return None
+    return post
 
 
 def _find_post_with_retries(
