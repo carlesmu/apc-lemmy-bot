@@ -125,9 +125,13 @@ def test_find_post_returns_post_when_title_matches() -> None:
 
 def test_find_post_returns_none_when_no_match() -> None:
     """``_find_post`` returns None when no post matches."""
+    posts = [
+        {"post": {"name": "Another title"}},
+        {"post": {"name": "Different title"}},
+    ]
     fake_lemmy = SimpleNamespace(
         discover_community=lambda _c: 1,
-        post=SimpleNamespace(list=lambda **_kw: []),
+        post=SimpleNamespace(list=lambda **_kw: posts),
     )
     assert lemmy._find_post(fake_lemmy, "test", "Test title") is None
 
@@ -148,6 +152,24 @@ def test_find_post_raises_lemmy_error_on_exception() -> None:
         lemmy._find_post(fake_lemmy, "test", "Test title")
 
     assert isinstance(exc_info.value.__cause__, RuntimeError)
+
+
+def test_find_post_propagates_lemmy_error_unchanged() -> None:
+    """Propagate an existing LemmyError without wrapping it."""
+    expected_error = lemmy.LemmyError("lookup failure")
+
+    def fake_list(**_kwargs: object) -> list[dict[str, Any]]:
+        raise expected_error
+
+    fake_lemmy = SimpleNamespace(
+        discover_community=lambda _c: 1,
+        post=SimpleNamespace(list=fake_list),
+    )
+
+    with pytest.raises(lemmy.LemmyError) as exc_info:
+        lemmy._find_post(fake_lemmy, "test", "Test title")
+
+    assert exc_info.value is expected_error
 
 
 def test_find_post_raises_lemmy_error_when_community_is_missing() -> None:
