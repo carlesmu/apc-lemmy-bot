@@ -76,7 +76,14 @@ def post_event(
     Raises
     ------
     LemmyError
-        If an operation with the Lemmy instance fails.
+        If login, image upload, or a Lemmy lookup operation fails.
+    Exception
+        If all post creation attempts fail. The final creation exception
+        is propagated unchanged.
+
+    .. versionchanged:: 0.10.1
+       ``post_event()`` now propagates posting errors instead of converting
+       them to ``typer.Exit``. ``CLI`` commands perform that conversion.
     """
     if not silence:
         logger.info(
