@@ -3,77 +3,200 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>apc-lemmy-bot</title>
   <style>
     :root {
-      --fg: #1a1a1a;
-      --bg: #fafafa;
-      --link: #0366d6;
-      --muted: #6a737d;
-      --border: #e1e4e8;
+      color-scheme: light;
+      --fg: #1f2328;
+      --bg: #ffffff;
+      --link: #0550ae;
+      --muted: #59636e;
+      --border: #d1d9e0;
+      --focus: #0969da;
     }
+
     @media (prefers-color-scheme: dark) {
       :root {
+        color-scheme: dark;
         --fg: #e6edf3;
         --bg: #0d1117;
-        --link: #58a6ff;
-        --muted: #8b949e;
-        --border: #30363d;
+        --link: #79c0ff;
+        --muted: #9da7b1;
+        --border: #484f58;
+        --focus: #79c0ff;
       }
     }
-    * { box-sizing: border-box; }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-width: 0;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
-        Helvetica, Arial, sans-serif;
-      line-height: 1.6;
-      color: var(--fg);
-      background: var(--bg);
       max-width: 720px;
       margin: 0 auto;
       padding: 2rem 1rem;
+      color: var(--fg);
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Helvetica, Arial, sans-serif;
+      font-size: 1rem;
+      line-height: 1.6;
     }
-    h1 { font-size: 2rem; margin-bottom: 0.5rem; }
-    p { margin: 0.5rem 0; }
-    a { color: var(--link); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .subtitle { color: var(--muted); margin-bottom: 2rem; }
-    .versions { list-style: none; padding: 0; }
+
+    a {
+      color: var(--link);
+      text-decoration: underline;
+      text-underline-offset: 0.15em;
+    }
+
+    a:hover {
+      text-decoration-thickness: 0.15em;
+    }
+
+    a:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: 0.5rem;
+      left: 0.5rem;
+      z-index: 1;
+      padding: 0.5rem 0.75rem;
+      color: var(--bg);
+      background: var(--fg);
+      transform: translateY(-200%);
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: 2rem;
+      line-height: 1.2;
+    }
+
+    h2 {
+      margin: 2rem 0 0.75rem;
+      font-size: 1.35rem;
+      line-height: 1.3;
+    }
+
+    p {
+      margin: 0.5rem 0;
+    }
+
+    .subtitle {
+      margin-bottom: 1.5rem;
+      color: var(--muted);
+    }
+
+    .versions {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
     .versions li {
-      padding: 0.5rem 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.25rem 1rem;
+      padding: 0.65rem 0;
       border-bottom: 1px solid var(--border);
     }
-    .versions li:last-child { border-bottom: none; }
-    .version-links { float: right; }
-    .version-links a { margin-left: 0.75rem; }
-    .muted { color: var(--muted); }
+
+    .versions li:last-child {
+      border-bottom: 0;
+    }
+
+    .version-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1rem;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 420px) {
+      body {
+        padding: 1.5rem 1rem;
+      }
+
+      .versions li {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+    }
+
+    @media (forced-colors: active) {
+      a:focus-visible {
+        outline: 2px solid Highlight;
+      }
+
+      .versions li,
+      footer {
+        border-color: CanvasText;
+      }
+    }
   </style>
 </head>
 <body>
-  <h1>apc-lemmy-bot</h1>
-  <p class="subtitle">
-    A Python CLI that posts events from a Supabase database to a
-    Lemmy community, or shows them locally.
-  </p>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <p>
-    <a href="https://github.com/carlesmu/apc-lemmy-bot">
-      View on GitHub →
-    </a>
-  </p>
+  <header>
+    <h1>apc-lemmy-bot</h1>
+    <p class="subtitle">
+      A Python CLI that posts events from a Supabase database to a
+      Lemmy community, or shows them locally.
+    </p>
+    <p>
+      <a href="https://github.com/carlesmu/apc-lemmy-bot">
+        View the project on GitHub
+      </a>
+    </p>
+  </header>
 
-  <h2>Latest</h2>
-  <ul>
-    <li><a href="latest/">Documentation</a></li>
-    <li><a href="coverage/latest/">Test coverage</a></li>
-  </ul>
+  <main id="main-content">
+    <section aria-labelledby="latest-docs-heading">
+      <h2 id="latest-docs-heading">Latest documentation</h2>
+      <ul>
+        <li><a href="latest/">Documentation</a></li>
+        <li><a href="coverage/latest/">Test coverage</a></li>
+      </ul>
+    </section>
 
-  <h2>Versions</h2>
-  <ul class="versions">
-    <!-- VERSIONS_PLACEHOLDER -->
-  </ul>
+    <section aria-labelledby="versions-heading">
+      <h2 id="versions-heading">Versions</h2>
+      <ul class="versions">
+        <!-- VERSIONS_PLACEHOLDER -->
+      </ul>
+    </section>
+  </main>
 
-  <p class="muted">
-    Documentation and test coverage by release.
-  </p>
+  <footer>
+    <p class="muted">
+      Documentation and test coverage by release.
+    </p>
+  </footer>
 </body>
 </html>
