@@ -30,6 +30,7 @@ import typer
 
 from apc_lemmy_bot import apc_lb_conf
 from apc_lemmy_bot.cli.db import _handle_from, _handle_to
+from apc_lemmy_bot.exceptions import LemmyError
 
 
 def _fake_event(
@@ -365,3 +366,36 @@ def test_handle_to_invalid_raises() -> None:
     date_dt = _fake_date()
     with pytest.raises(typer.BadParameter, match="unexpected TO"):
         _handle_to(database_obj, "INVALID", date_dt, "txt", silence=True)
+
+
+def test_handle_to_lemmy_converts_lemmy_error_to_exit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Convert LemmyError to typer.Exit at the database CLI boundary."""
+    _configure_lemmy(monkeypatch)
+    event = _fake_event()
+
+    database_obj = MagicMock()
+    database_obj.get_views_by_month_day.return_value = ["view1"]
+    database_obj.get_random_dated_event.return_value = event
+
+    def fail_post_event(*_args: object, **_kwargs: object) -> None:
+        msg = "cannot post"
+        raise LemmyError(msg)
+
+    monkeypatch.setattr(
+        "apc_lemmy_bot.cli.db.post_event",
+        fail_post_event,
+    )
+
+    with pytest.raises(typer.Exit) as excinfo:
+        _handle_to(
+            database_obj,
+            "LEMMY",
+            _fake_date(),
+            "txt",
+            silence=True,
+        )
+
+    assert excinfo.value.exit_code == 1
+    database_obj.update_posted_event.assert_not_called()

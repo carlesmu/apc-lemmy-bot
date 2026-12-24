@@ -359,8 +359,13 @@ class Event:
         str
             The event content.
 
-        .. versionchanged:: 5.5.1
+        .. versionchanged:: 0.5.6
            Remove spaces from tags and their search link.
+
+        .. versionchanged:: 0.10.0
+           When ``NSFW`` is true, place the image description inside the
+           spoiler block together with the image. Omit the description when
+           ``imgAltText`` is empty or consists only of whitespace.
 
         """
         ret = f"## {self.title}\n\n"
@@ -369,13 +374,14 @@ class Event:
             ret += f"### {self.date.strftime('%a %b %d, %Y')}\n"
 
         if self.get_image_url() is not None:
+            alt = self.imgAltText.strip() if self.imgAltText else ""
             if self.NSFW:
                 ret += "::: spoiler Image (NSFW):\n"
             ret += f"![Image]({self.get_image_url()})\n"
+            if alt:
+                ret += f"\nImage: *{alt}*\n"
             if self.NSFW:
                 ret += ":::\n"
-            if self.imgAltText is not None:
-                ret += f"\nImage: *{self.imgAltText}*\n"
             ret += "\n---\n"
 
         ret += self.nice_description() + "\n\n---\n"
@@ -490,14 +496,10 @@ def get_dated_events(
     list of Event
         A list of events.
     """
-    apc_lb_conf.supabase.url = url if url else ""
-    apc_lb_conf.supabase.key = key if key else ""
-    apc_lb_conf.supabase.base_event_url = (
-        base_event_url if base_event_url else ""
-    )
-    apc_lb_conf.supabase.base_event_img_url = (
-        base_event_img_url if base_event_img_url else ""
-    )
+    apc_lb_conf.supabase.url = url or ""
+    apc_lb_conf.supabase.key = key or ""
+    apc_lb_conf.supabase.base_event_url = base_event_url or ""
+    apc_lb_conf.supabase.base_event_img_url = base_event_img_url or ""
 
     supabase: Client = create_client(
         apc_lb_conf.supabase.url,

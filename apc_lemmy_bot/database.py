@@ -20,7 +20,7 @@ import datetime
 import random
 import urllib.request
 from types import TracebackType
-from typing import cast
+from typing import Self, cast
 from uuid import UUID
 
 import sqlalchemy as sa
@@ -313,7 +313,7 @@ class Database:
         if not database_exists(self.database_url):
             self.create_database()
 
-    def __enter__(self) -> "Database":
+    def __enter__(self) -> Self:
         """Return the database object for use in a context manager."""
         return self
 
@@ -446,7 +446,7 @@ class Database:
         )
 
         img_url_: str | None = event.get_image_url()
-        img_url: str = img_url_ if img_url_ else ""
+        img_url: str = img_url_ or ""
 
         view.extended = EventsExtended(
             apc_version=f"{__version__}",

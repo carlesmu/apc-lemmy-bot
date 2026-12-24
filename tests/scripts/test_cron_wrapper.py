@@ -43,7 +43,11 @@ def prepare_wrapper(tmp_path: Path) -> tuple[Path, Path]:
     test_script.write_text(
         """#!/bin/sh
 printf 'First message\\n'
-sleep 2
+if [ -n "${WAIT_FOR_FILE:-}" ]; then
+    while [ ! -e "$WAIT_FOR_FILE" ]; do
+        sleep 0.01
+    done
+fi
 printf 'Second message\\n'
 exit "${TEST_EXIT_CODE:-0}"
 """
@@ -108,10 +112,12 @@ def test_wrapper_forwards_output_in_real_time(
 ) -> None:
     """The wrapper must forward output before the script finishes."""
     wrapper, log_file = prepare_wrapper(tmp_path)
+    release_file = tmp_path / "continue"
 
     env = os.environ.copy()
     env["TEST_EXIT_CODE"] = "0"
     env["LOGGER_OUTPUT"] = str(log_file)
+    env["WAIT_FOR_FILE"] = str(release_file)
 
     process = subprocess.Popen(
         [str(wrapper)],
@@ -137,6 +143,7 @@ def test_wrapper_forwards_output_in_real_time(
         assert "First message" in log_file.read_text()
 
     finally:
+        release_file.touch()
         stdout, stderr = process.communicate(timeout=10)
 
     assert process.returncode == 0
