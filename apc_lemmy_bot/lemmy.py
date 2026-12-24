@@ -146,13 +146,12 @@ def _create_post(
 def _find_post(
     lemmy: Lemmy, community: str, title: str
 ) -> dict[Any, Any] | None:
-    """
-    Find a post with the given title in the community.
+    """Find a post with the given title in the community.
 
     Parameters
     ----------
     lemmy : Lemmy
-        The Lemmy instance.
+        The authenticated Lemmy instance.
     community : str
         The community name.
     title : str
@@ -161,26 +160,42 @@ def _find_post(
     Returns
     -------
     dict or None
-        The ``post_view`` if found, ``None`` otherwise.
+        The post view if found. Returns ``None`` only when the lookup
+        succeeds and no post with the requested title exists.
+
+    Raises
+    ------
+    LemmyError
+        If the community cannot be found or the lookup fails.
+        The original exception is retained as the cause for API errors.
     """
     try:
         community_id = lemmy.discover_community(community)
-        if community_id is None:
-            return None
-        posts = lemmy.post.list(community_id=community_id, limit=10)
-        for post_view in posts:
-            if post_view["post"]["name"] == title:
-                return cast("dict[Any, Any]", post_view)
-    except Exception:
-        # Best-effort check: if the lookup fails for any reason
-        # (network error, API error, unexpected response format),
-        # assume the post does not exist and let the caller retry.
-        # Log the exception so the failure is not silent.
+
+        if community_id is not None:
+            posts = lemmy.post.list(community_id=community_id, limit=10)
+            for post_view in posts:
+                if post_view["post"]["name"] == title:
+                    return cast("dict[Any, Any]", post_view)
+
+    except LemmyError:
+        raise
+    except Exception as err:
         logger.exception(
             "Could not check if post '%s' exists in community '%s'",
             title,
             community,
         )
+        msg = (
+            f"Could not check if post '{title}' exists "
+            f"in community '{community}'"
+        )
+        raise LemmyError(msg) from err
+
+    if community_id is None:
+        msg = f"Cannot find community '{community}'"
+        raise LemmyError(msg)
+
     return None
 
 
@@ -191,32 +206,71 @@ def _find_post_with_retries(
     retries: int = 3,
     delay: float = 1.0,
 ) -> dict[Any, Any] | None:
-    """
-    Find a post with retries, in case Lemmy has not propagated it yet.
+    """Find a post, retrying only when the lookup fails.
+
+    A successful lookup returning None confirms that the post does not
+    exist. If every lookup attempt fails, propagate the last error.
 
     Parameters
     ----------
     lemmy : Lemmy
-        The Lemmy instance.
+        The authenticated Lemmy instance.
     community : str
         The community name.
     title : str
         The post title to look for.
     retries : int, optional
-        Number of attempts. The default is 3.
+        Maximum number of lookup attempts. Must be at least one.
+        The default is 3.
     delay : float, optional
-        Seconds to wait between attempts. The default is 1.0.
+        Seconds to wait between failed lookup attempts.
+        The default is 1.0.
 
     Returns
     -------
     dict or None
-        The ``post_view`` if found, ``None`` otherwise.
+        The post view if found, or None if a successful lookup
+        confirms that no matching post exists.
+
+    Raises
+    ------
+    ValueError
+        If retries is less than one.
+    LemmyError
+        If all lookup attempts fail.
     """
+    if retries < 1:
+        msg = "retries must be at least 1"
+        raise ValueError(msg)
+
+    last_error: LemmyError | None = None
+
     for attempt in range(retries):
-        if (post := _find_post(lemmy, community, title)) is not None:
-            return post
-        if attempt < retries - 1:
-            time.sleep(delay)
+        try:
+            post = _find_post(lemmy, community, title)
+        except LemmyError as err:
+            last_error = err
+            logger.warning(
+                "Post lookup attempt %d/%d failed for %r in %r: %s",
+                attempt + 1,
+                retries,
+                title,
+                community,
+                err,
+            )
+
+            if attempt < retries - 1:
+                time.sleep(delay)
+        else:
+            if post is not None:
+                return post
+
+            # A successful lookup confirms that the post does not exist.
+            return None
+
+    if last_error is not None:
+        raise last_error
+
     return None
 
 
@@ -264,11 +318,69 @@ def create_event_post(
     retry_delay: float = 5.0,
     check_before_create: bool = False,
 ) -> dict[Any, Any] | None:
-    """
-    Create a Lemmy post using an event.
+    """Create a Lemmy post using an event.
 
-    When we don't have a link to the event, we upload the image to the Lemmy
-    instance.
+    When the event has no direct image URL, its image is uploaded to
+    the Lemmy instance before creating the post.
+
+    After a creation error, the function checks whether Lemmy actually
+    created the post. A recently created matching post is returned
+    instead of being published again. If the lookup succeeds but finds
+    no recent matching post (including when only an older post with the
+    same title exists), creation is retried. If the lookup remains
+    inconclusive after all check attempts, the lookup error is propagated
+    and creation is not retried.
+
+    Parameters
+    ----------
+    event : Event
+        Event whose content will be published.
+    lemmy : Lemmy
+        Authenticated Lemmy instance.
+    community : str, optional
+        Destination community.
+    honeypot : str or None, optional
+        Honeypot value passed to Lemmy.
+    langcode : str or None, optional
+        Language code of the post.
+    retries : int, optional
+        Maximum number of post creation attempts. The default is 3.
+    check_retries : int, optional
+        Maximum number of attempts to verify whether a post exists.
+        The default is 3.
+    check_delay : float, optional
+        Seconds to wait between lookup attempts. The default is 1.0.
+    network_error_delay : float, optional
+        Additional delay after a network error before checking for
+        a possibly created post. The default is 2.0.
+    retry_delay : float, optional
+        Additional delay before retrying creation after a network
+        error and a successful lookup confirming absence.
+        The default is 5.0.
+    check_before_create : bool, optional
+        Check for an existing post before the first creation attempt.
+        The lookup compares titles among the ten most recent posts;
+        it does not use a unique event identifier.
+
+        Disabled by default because different events may share the
+        same title. Enabling this option could therefore cause a
+        legitimate publication to be skipped. The CLI does not enable
+        this option. When enabled explicitly, the lookup uses
+        ``check_retries`` and ``check_delay``. The default is False.
+
+    Returns
+    -------
+    dict or None
+        The created post or an existing post found during verification.
+
+    Raises
+    ------
+    LemmyError
+        If a required lookup remains inconclusive or the community
+        cannot be found.
+    Exception
+        If all creation attempts fail, the final creation exception
+        is propagated.
     """
     apc_lb_conf.lemmy.community = community
 
@@ -280,16 +392,21 @@ def create_event_post(
 
     # Case 7: check if the post already exists (e.g. the process died
     # after creating it in a previous run).
-    if (
-        check_before_create
-        and (existing := _find_post(lemmy, community, title)) is not None
-    ):
-        logger.warning(
-            "Post %r already exists in community %r, skipping.",
-            title,
+    if check_before_create:
+        existing = _find_post_with_retries(
+            lemmy,
             community,
+            title,
+            retries=check_retries,
+            delay=check_delay,
         )
-        return existing
+        if existing is not None:
+            logger.warning(
+                "Post %r already exists in community %r, skipping.",
+                title,
+                community,
+            )
+            return existing
 
     last_error: Exception | None = None
 
@@ -353,8 +470,8 @@ def create_event_post(
                     community,
                 )
 
-            # Case 6: if the error was a network error and the post was
-            # not found, wait a bit more before retrying.
+            # Case 6: if the error was a network error and no recent
+            # matching post was found, wait a bit more before retrying.
             if is_network:
                 sleep_before_retry(
                     retry_delay,

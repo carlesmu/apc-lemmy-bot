@@ -69,7 +69,10 @@ def test_create_event_post_raises_last_error_after_retries(
     monkeypatch.setattr(lemmy, "_create_post", fake_create_post)
 
     # We do not need a real Lemmy object: _create_post is mocked.
-    fake_lemmy = object()
+    fake_lemmy = SimpleNamespace(
+        discover_community=lambda _community: 1,
+        post=SimpleNamespace(list=lambda **_kwargs: []),
+    )
 
     with pytest.raises(RuntimeError, match="boom"):
         lemmy.create_event_post(
@@ -129,15 +132,33 @@ def test_find_post_returns_none_when_no_match() -> None:
     assert lemmy._find_post(fake_lemmy, "test", "Test title") is None
 
 
-def test_find_post_returns_none_on_exception() -> None:
-    """``_find_post`` returns None if the API call fails."""
+def test_find_post_raises_lemmy_error_on_exception() -> None:
+    """An API lookup error must not be interpreted as a missing post."""
     fake_lemmy = SimpleNamespace(
         discover_community=lambda _c: 1,
         post=SimpleNamespace(
             list=lambda **_kw: (_ for _ in ()).throw(RuntimeError("boom"))
         ),
     )
-    assert lemmy._find_post(fake_lemmy, "test", "Test title") is None
+
+    with pytest.raises(
+        lemmy.LemmyError,
+        match="Could not check if post",
+    ) as exc_info:
+        lemmy._find_post(fake_lemmy, "test", "Test title")
+
+    assert isinstance(exc_info.value.__cause__, RuntimeError)
+
+
+def test_find_post_raises_lemmy_error_when_community_is_missing() -> None:
+    """A missing community must not be interpreted as an empty result."""
+    fake_lemmy = SimpleNamespace(
+        discover_community=lambda _c: None,
+        post=SimpleNamespace(list=lambda **_kw: []),
+    )
+
+    with pytest.raises(lemmy.LemmyError, match="Cannot find community"):
+        lemmy._find_post(fake_lemmy, "test", "Test title")
 
 
 def test_find_post_with_retries_finds_post_after_failure() -> None:
@@ -149,7 +170,8 @@ def test_find_post_with_retries_finds_post_after_failure() -> None:
     def fake_list(**_kw: object) -> list[dict[str, Any]]:
         calls["n"] += 1
         if calls["n"] < expected_calls:
-            return []
+            msg = "Temporary lookup failure"
+            raise RuntimeError(msg)
         return [expected]
 
     fake_lemmy = SimpleNamespace(
@@ -161,6 +183,96 @@ def test_find_post_with_retries_finds_post_after_failure() -> None:
     )
     assert result == expected
     assert calls["n"] == expected_calls
+
+
+def test_find_post_with_retries_retries_after_lookup_error() -> None:
+    """A transient lookup error must be followed by another attempt."""
+    expected = {"post": {"name": "Test title"}}
+    calls = {"n": 0}
+
+    def fake_list(**_kwargs: object) -> list[dict[str, Any]]:
+        calls["n"] += 1
+        if calls["n"] == 1:
+            msg = "temporary lookup failure"
+            raise RuntimeError(msg)
+        return [expected]
+
+    fake_lemmy = SimpleNamespace(
+        discover_community=lambda _c: 1,
+        post=SimpleNamespace(list=fake_list),
+    )
+
+    result = lemmy._find_post_with_retries(
+        fake_lemmy,
+        "test",
+        "Test title",
+        retries=3,
+        delay=0.0,
+    )
+
+    assert result == expected
+    assert calls["n"] == 2
+
+
+def test_find_post_with_retries_confirms_absence_after_transient_error() -> (
+    None
+):
+    """A final successful lookup confirms absence after a transient error."""
+    calls = {"n": 0}
+
+    def fake_list(**_kwargs: object) -> list[dict[str, Any]]:
+        calls["n"] += 1
+        if calls["n"] == 1:
+            msg = "temporary lookup failure"
+            raise RuntimeError(msg)
+        return []
+
+    fake_lemmy = SimpleNamespace(
+        discover_community=lambda _community: 1,
+        post=SimpleNamespace(list=fake_list),
+    )
+
+    result = lemmy._find_post_with_retries(
+        fake_lemmy,
+        "test",
+        "Test title",
+        retries=3,
+        delay=0.0,
+    )
+
+    assert result is None
+    assert calls["n"] == 2
+
+
+def test_find_post_with_retries_raises_after_all_lookup_errors() -> None:
+    """Exhausted lookup attempts must report an inconclusive result."""
+    retries = 3
+    calls = {"n": 0}
+
+    def fake_list(**_kwargs: object) -> list[dict[str, Any]]:
+        calls["n"] += 1
+        msg = f"lookup failure {calls['n']}"
+        raise RuntimeError(msg)
+
+    fake_lemmy = SimpleNamespace(
+        discover_community=lambda _c: 1,
+        post=SimpleNamespace(list=fake_list),
+    )
+
+    with pytest.raises(
+        lemmy.LemmyError,
+        match="Could not check if post",
+    ) as exc_info:
+        lemmy._find_post_with_retries(
+            fake_lemmy,
+            "test",
+            "Test title",
+            retries=retries,
+            delay=0.0,
+        )
+
+    assert calls["n"] == retries
+    assert isinstance(exc_info.value.__cause__, RuntimeError)
 
 
 def test_is_recent_post_returns_true_for_recent_post() -> None:
@@ -182,6 +294,49 @@ def test_is_recent_post_returns_false_for_old_post() -> None:
 def test_is_recent_post_returns_false_for_missing_published() -> None:
     """A post without ``published`` is not recent."""
     assert lemmy._is_recent_post({"post": {}}) is False
+
+
+def test_create_event_post_does_not_retry_creation_when_lookup_fails(
+    event: Event,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Do not retry post creation when lookup attempts remain inconclusive."""
+    retries = 3
+    calls = {"create": 0, "find": 0}
+
+    def fake_create_post(*_args: object, **_kwargs: object) -> None:
+        calls["create"] += 1
+        msg = "creation timed out"
+        raise RequestsTimeout(msg)
+
+    def fake_list(**_kwargs: object) -> list[dict[str, Any]]:
+        calls["find"] += 1
+        msg = "lookup unavailable"
+        raise RuntimeError(msg)
+
+    fake_lemmy = SimpleNamespace(
+        discover_community=lambda _community: 1,
+        post=SimpleNamespace(list=fake_list),
+    )
+    monkeypatch.setattr(lemmy, "_create_post", fake_create_post)
+
+    with pytest.raises(
+        lemmy.LemmyError,
+        match="Could not check if post",
+    ) as exc_info:
+        lemmy.create_event_post(
+            event,
+            fake_lemmy,  # type: ignore[arg-type]
+            retries=3,
+            check_retries=retries,
+            check_delay=0.0,
+            network_error_delay=0.0,
+            retry_delay=0.0,
+        )
+
+    assert calls["create"] == 1
+    assert calls["find"] == retries
+    assert isinstance(exc_info.value.__cause__, RuntimeError)
 
 
 def test_create_event_post_returns_existing_post_after_network_error(
@@ -374,6 +529,79 @@ def test_create_event_post_checks_before_create(
     assert result == existing_post
     assert calls["create"] == 0
     assert calls["find"] == 1
+
+
+def test_create_event_post_retries_preflight_lookup(
+    event: Event,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Retry a transient preflight lookup error before creating a post."""
+    existing_post = {
+        "post": {
+            "name": "Test title",
+            "published": datetime.datetime.now(tz=datetime.UTC).isoformat(),
+        }
+    }
+    calls = {"create": 0, "find": 0}
+
+    def fake_find_post(*_args: object, **_kwargs: object) -> dict[str, Any]:
+        calls["find"] += 1
+        if calls["find"] == 1:
+            msg = "temporary lookup failure"
+            raise lemmy.LemmyError(msg)
+        return existing_post
+
+    def fake_create_post(*_args: object, **_kwargs: object) -> dict[str, Any]:
+        calls["create"] += 1
+        return {"post": {"name": "Unexpected creation"}}
+
+    monkeypatch.setattr(lemmy, "_find_post", fake_find_post)
+    monkeypatch.setattr(lemmy, "_create_post", fake_create_post)
+
+    result = lemmy.create_event_post(
+        event,
+        object(),  # type: ignore[arg-type]
+        check_before_create=True,
+        check_retries=3,
+        check_delay=0.0,
+    )
+
+    assert result == existing_post
+    assert calls["find"] == 2
+    assert calls["create"] == 0
+
+
+def test_create_event_post_aborts_preflight_when_lookup_fails(
+    event: Event,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Do not create a post if all preflight lookup attempts fail."""
+    retries = 3
+    calls = {"create": 0, "find": 0}
+
+    def fake_find_post(*_args: object, **_kwargs: object) -> None:
+        calls["find"] += 1
+        msg = "lookup unavailable"
+        raise lemmy.LemmyError(msg)
+
+    def fake_create_post(*_args: object, **_kwargs: object) -> dict[str, Any]:
+        calls["create"] += 1
+        return {"post": {"name": "Unexpected creation"}}
+
+    monkeypatch.setattr(lemmy, "_find_post", fake_find_post)
+    monkeypatch.setattr(lemmy, "_create_post", fake_create_post)
+
+    with pytest.raises(lemmy.LemmyError, match="lookup unavailable"):
+        lemmy.create_event_post(
+            event,
+            object(),  # type: ignore[arg-type]
+            check_before_create=True,
+            check_retries=retries,
+            check_delay=0.0,
+        )
+
+    assert calls["find"] == retries
+    assert calls["create"] == 0
 
 
 def test_create_event_post_does_not_check_before_create_by_default(
