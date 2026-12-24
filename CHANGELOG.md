@@ -1,3 +1,17 @@
+## v0.10.1 (2026-12-25)
+
+### Fix
+
+- **core**: clean up temporary image files
+
+### Refactor
+
+- **core**: resolve Lemmy configuration at call time
+- **core**: decouple posting service from Typer
+- **core**: refine Lemmy client handling
+- **core**: extract Lemmy post lookup helper
+- **core**: distinguish post lookup absence from errors
+
 ## v0.10.0 (2026-12-18)
 
 ### Feat
