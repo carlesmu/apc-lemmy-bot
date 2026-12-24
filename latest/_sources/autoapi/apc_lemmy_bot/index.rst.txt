@@ -36,6 +36,7 @@ Submodules
    /autoapi/apc_lemmy_bot/cli/index
    /autoapi/apc_lemmy_bot/database/index
    /autoapi/apc_lemmy_bot/event/index
+   /autoapi/apc_lemmy_bot/exceptions/index
    /autoapi/apc_lemmy_bot/lemmy/index
    /autoapi/apc_lemmy_bot/network/index
    /autoapi/apc_lemmy_bot/resilient_uuid/index

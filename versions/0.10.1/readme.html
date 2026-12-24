@@ -1,0 +1,218 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>README &mdash; apc-lemmy-bot 0.10.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=261ea15a"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="CONTRIBUTING" href="contributing.html" />
+    <link rel="prev" title="Command line" href="usage.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            apc-lemmy-bot
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">How to:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="usage.html">Command line</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">README</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#apc-lemmy-bot">apc-lemmy-bot</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#installation">Installation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#automated-execution-with-cron">Automated execution with cron</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#main-dependencies">Main dependencies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#license">License</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#project-policies">Project policies</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="contributing.html">CONTRIBUTING</a></li>
+<li class="toctree-l1"><a class="reference internal" href="code_of_conduct.html">CODE OF CONDUCT</a></li>
+<li class="toctree-l1"><a class="reference internal" href="license.html">LICENSE</a></li>
+<li class="toctree-l1"><a class="reference internal" href="changelog.html">CHANGELOG</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Generated docs:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="autoapi/index.html">API Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">apc-lemmy-bot</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">README</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/readme.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="readme">
+<h1>README<a class="headerlink" href="#readme" title="Link to this heading"></a></h1>
+<a class="reference external image-reference" href="https://www.gnu.org/licenses/agpl-3.0"><img alt="License: AGPLv3+" src="https://img.shields.io/badge/License-AGPLv3+-blue.svg" />
+</a>
+<a class="reference external image-reference" href="#"><img alt="Python Version from PEP 621 TOML" src="https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fcarlesmu%2Fapc-lemmy-bot%2Fmain%2Fpyproject.toml" />
+</a>
+<a class="reference external image-reference" href="https://carlesmu.github.io/apc-lemmy-bot/"><img alt="Documentation" src="https://img.shields.io/badge/apc--lemmy--bot-docs-blue" />
+</a>
+<a class="reference external image-reference" href="https://github.com/carlesmu/apc-lemmy-bot/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/carlesmu/apc-lemmy-bot" />
+</a>
+<a class="reference external image-reference" href="https://github.com/carlesmu/apc-lemmy-bot/releases/latest"><img alt="Release date" src="https://img.shields.io/github/release-date/carlesmu/apc-lemmy-bot" />
+</a>
+<a class="reference external image-reference" href="https://github.com/carlesmu/apc-lemmy-bot/actions/workflows/python-package.yml"><img alt="CI" src="https://github.com/carlesmu/apc-lemmy-bot/actions/workflows/python-package.yml/badge.svg?branch=main" />
+</a>
+<a class="reference external image-reference" href="https://codecov.io/gh/carlesmu/apc-lemmy-bot"><img alt="Coverage" src="https://codecov.io/gh/carlesmu/apc-lemmy-bot/branch/main/graph/badge.svg" />
+</a>
+<a class="reference external image-reference" href="https://github.com/carlesmu/apc-lemmy-bot/commits/"><img alt="GitHub commits since latest release" src="https://img.shields.io/github/commits-since/carlesmu/apc-lemmy-bot/latest" />
+</a>
+<section id="apc-lemmy-bot">
+<h2>apc-lemmy-bot<a class="headerlink" href="#apc-lemmy-bot" title="Link to this heading"></a></h2>
+<p>A Python CLI that reads “events” from a Supabase database and posts them
+to a Lemmy community, or shows them locally.</p>
+<p>The bot is designed for automated, scheduled execution (e.g. via cron).
+It fetches the events for a given date, formats them with Markdown, and
+publishes them to Lemmy. It also keeps a local SQLite copy of the events,
+so it can post from the database when Supabase is unavailable, or avoid
+posting the same event twice.</p>
+<section id="installation">
+<h3>Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">apc-lemmy-bot</span></code> is not published on PyPI. Clone the repository and
+install the dependencies:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">clone</span> <span class="n">https</span><span class="p">:</span><span class="o">//</span><span class="n">github</span><span class="o">.</span><span class="n">com</span><span class="o">/</span><span class="n">carlesmu</span><span class="o">/</span><span class="n">apc</span><span class="o">-</span><span class="n">lemmy</span><span class="o">-</span><span class="n">bot</span><span class="o">.</span><span class="n">git</span>
+<span class="n">cd</span> <span class="n">apc</span><span class="o">-</span><span class="n">lemmy</span><span class="o">-</span><span class="n">bot</span>
+<span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">venv</span> <span class="o">.</span><span class="n">venv</span>
+<span class="o">.</span><span class="n">venv</span><span class="o">/</span><span class="nb">bin</span><span class="o">/</span><span class="n">pip</span> <span class="n">install</span> <span class="n">poetry</span>
+<span class="n">poetry</span> <span class="n">install</span> <span class="o">--</span><span class="n">no</span><span class="o">-</span><span class="n">root</span>
+</pre></div>
+</div>
+<p>Alternatively, install from the <code class="docutils literal notranslate"><span class="pre">.whl</span></code> or <code class="docutils literal notranslate"><span class="pre">.tar.gz</span></code> asset of the
+<a class="reference external" href="https://github.com/carlesmu/apc-lemmy-bot/releases/latest">latest release</a>.</p>
+<p>Then follow <span class="xref std std-ref">Automated execution with cron</span>.</p>
+</section>
+<section id="automated-execution-with-cron">
+<h3>Automated execution with cron<a class="headerlink" href="#automated-execution-with-cron" title="Link to this heading"></a></h3>
+<p>The <code class="docutils literal notranslate"><span class="pre">examples/</span></code> directory contains standalone execution scripts and
+an example environment configuration:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">apc-lemmy-bot.sh</span></code>: execution from a repository checkout with a
+virtual environment.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">apc-lemmy-bot-installed.sh</span></code>: execution using an installed Python
+package.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">apc-lemmy-bot.env.example</span></code>: example environment configuration.</p></li>
+</ul>
+<p>The <code class="docutils literal notranslate"><span class="pre">examples/cron/</span></code> directory contains:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">apc-lemmy-bot-cron.sh</span></code>: cron wrapper with system logging.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">apc-lemmy-bot.cron</span></code>: example crontab configuration.</p></li>
+</ul>
+<p>Choose one execution method, adapt the example paths and configuration,
+and install the corresponding cron entry.</p>
+<p><strong>Note:</strong> Both synchronization operations are attempted independently.
+If the Supabase synchronization fails, the Lemmy synchronization is
+still attempted and may publish outdated local data.</p>
+</section>
+<section id="main-dependencies">
+<h3>Main dependencies<a class="headerlink" href="#main-dependencies" title="Link to this heading"></a></h3>
+<p>The runtime dependencies (with links to their source repositories) are
+listed in the <a class="reference external" href="CONTRIBUTING.md#main-dependencies">Contributing guidelines</a>.</p>
+</section>
+<section id="license">
+<h3>License<a class="headerlink" href="#license" title="Link to this heading"></a></h3>
+<p>The project is licensed under the <a class="reference external" href="https://github.com/carlesmu/apc-lemmy-bot/blob/main/LICENSE">GNU Affero General Public License v3.0
+or later</a>.</p>
+</section>
+<section id="project-policies">
+<h3>Project policies<a class="headerlink" href="#project-policies" title="Link to this heading"></a></h3>
+<p>Please read the following documents before contributing:</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/carlesmu/apc-lemmy-bot/CODE_OF_CONDUCT.md">Code of Conduct</a>
+— principles and expected behaviour in all project spaces.</p></li>
+<li><p><a class="reference external" href="https://github.com/carlesmu/apc-lemmy-bot/CONTRIBUTING.md">Contributing guidelines</a>
+— contribution process, coding standards, and AI-assisted contributions.</p></li>
+<li><p><a class="reference external" href="https://github.com/carlesmu/apc-lemmy-bot/blob/main/AGENTS.md">Agent instructions</a>
+— development instructions, project conventions, tooling, and workflow
+requirements for AI coding agents.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="usage.html" class="btn btn-neutral float-left" title="Command line" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="contributing.html" class="btn btn-neutral float-right" title="CONTRIBUTING" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023-2026, Carles Muñoz Gorriz.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

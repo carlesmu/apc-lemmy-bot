@@ -1,0 +1,472 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CONTRIBUTING &mdash; apc-lemmy-bot 0.10.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=261ea15a"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="CODE OF CONDUCT" href="code_of_conduct.html" />
+    <link rel="prev" title="README" href="readme.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            apc-lemmy-bot
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">How to:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="usage.html">Command line</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="readme.html">README</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">CONTRIBUTING</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#contributing-to-the-project">Contributing to the project</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#human-responsibility">Human responsibility</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#disclosing-ai-llm-assistance">Disclosing AI/LLM assistance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#development-workflow">Development workflow</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#main-dependencies">Main dependencies</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#development-dependencies">Development dependencies</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#system-dependencies">System dependencies</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#initial-clone">Initial clone</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#common-tasks">Common tasks</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#development-cycle">Development cycle</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#release-a-new-version">Release a new version</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#commit-messages">Commit messages</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#commit-types">Commit types</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#commit-scopes">Commit scopes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#branch-names">Branch names</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#code-style">Code style</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#license">License</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="code_of_conduct.html">CODE OF CONDUCT</a></li>
+<li class="toctree-l1"><a class="reference internal" href="license.html">LICENSE</a></li>
+<li class="toctree-l1"><a class="reference internal" href="changelog.html">CHANGELOG</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Generated docs:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="autoapi/index.html">API Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">apc-lemmy-bot</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">CONTRIBUTING</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/contributing.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="contributing">
+<h1>CONTRIBUTING<a class="headerlink" href="#contributing" title="Link to this heading"></a></h1>
+<section id="contributing-to-the-project">
+<h2>Contributing to the project<a class="headerlink" href="#contributing-to-the-project" title="Link to this heading"></a></h2>
+<p>Thank you for your interest in contributing! This document explains how
+to contribute and what we expect from contributions.</p>
+<p>Please also read the <a class="reference external" href="CODE_OF_CONDUCT.md">Code of Conduct</a> and the
+<a class="reference external" href="AGENTS.md">AGENTS.md</a> file, which contains the detailed policy for
+AI-assisted contributions.</p>
+<section id="human-responsibility">
+<h3>Human responsibility<a class="headerlink" href="#human-responsibility" title="Link to this heading"></a></h3>
+<p>Every contribution must be reviewed, understood, and signed off by a
+human person who takes full responsibility for the content. Automated
+systems (AI assistants, LLMs, code generators, bots) cannot sign off,
+cannot submit pull requests, and cannot be listed as the author of a
+commit.</p>
+<p>An AI system must <strong>never</strong> be listed as the author or co-author of a
+commit. If you used an AI assistant, disclose it with an <code class="docutils literal notranslate"><span class="pre">Assisted-by:</span></code>
+trailer instead (see below).</p>
+</section>
+<section id="disclosing-ai-llm-assistance">
+<h3>Disclosing AI/LLM assistance<a class="headerlink" href="#disclosing-ai-llm-assistance" title="Link to this heading"></a></h3>
+<p>If you used an AI assistant, LLM, or other automated system to help
+produce a contribution (code, tests, documentation, translation,
+review), <strong>you must disclose it</strong> with an <code class="docutils literal notranslate"><span class="pre">Assisted-by:</span></code> trailer in
+the commit message. The human contributor is responsible for reviewing
+and understanding the content before submitting it.</p>
+<p>Format:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Assisted</span><span class="o">-</span><span class="n">by</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">Tool</span> <span class="n">Name</span><span class="o">&gt;</span> <span class="p">[</span><span class="o">&lt;</span><span class="n">Model</span> <span class="n">Version</span><span class="o">&gt;</span><span class="p">]</span> <span class="p">(</span><span class="o">&lt;</span><span class="n">Date</span><span class="o">&gt;</span><span class="p">)</span> <span class="p">[</span><span class="o">&lt;</span><span class="n">URL</span><span class="o">&gt;</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>Fields:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;Tool</span> <span class="pre">Name&gt;</span></code>: required. The name of the tool.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;Model</span> <span class="pre">Version&gt;</span></code>: optional. Include it if you know the exact version.
+Omit it otherwise.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;Date&gt;</span></code>: required. Use the <code class="docutils literal notranslate"><span class="pre">YYYY-MM</span></code> format (year and month only).
+Do not include the day. This format is mandatory regardless of the
+actual day or duration of the assistance.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;URL&gt;</span></code>: optional. A canonical URL for the tool or model.</p></li>
+</ul>
+<p>If you did not use any automated system, you do not need to add an
+<code class="docutils literal notranslate"><span class="pre">Assisted-by</span></code> trailer.</p>
+<p>See <a class="reference external" href="AGENTS.md">AGENTS.md</a> for the full AI disclosure policy, including
+how to record the human review.</p>
+</section>
+<section id="development-workflow">
+<h3>Development workflow<a class="headerlink" href="#development-workflow" title="Link to this heading"></a></h3>
+<section id="main-dependencies">
+<h4>Main dependencies<a class="headerlink" href="#main-dependencies" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p><a class="reference external" href="https://www.python.org/">python3</a>:
+<a class="reference external" href="https://github.com/python/">python source</a>.</p></li>
+<li><p>pythorhead:
+<a class="reference external" href="https://github.com/db0/pythorhead">pythorhead source</a>.</p></li>
+<li><p><a class="reference external" href="https://www.sqlalchemy.org/">sqlalchemy</a>:
+<a class="reference external" href="https://github.com/sqlalchemy/sqlalchemy">sqlalchemy source</a>.</p></li>
+<li><p>sqlalchemy-utils:
+<a class="reference external" href="https://github.com/kvesteri/sqlalchemy-utils">sqlalchemy-utils source</a>.</p></li>
+<li><p><a class="reference external" href="https://supabase.com/docs/reference/python/introduction">supabase</a>:
+<a class="reference external" href="https://github.com/supabase-community/supabase-py">supabase-py source</a>.</p></li>
+<li><p><a class="reference external" href="https://typer.tiangolo.com/">typer</a>:
+<a class="reference external" href="https://github.com/fastapi/typer">typer source</a>.</p></li>
+</ul>
+</section>
+<section id="development-dependencies">
+<h4>Development dependencies<a class="headerlink" href="#development-dependencies" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p><a class="reference external" href="https://commitizen-tools.github.io/commitizen/">commitizen</a>:
+<a class="reference external" href="https://github.com/commitizen-tools/commitizen">commitizen source</a>.</p></li>
+<li><p><a class="reference external" href="https://tweag.github.io/FawltyDeps/">fawltydeps</a>:
+<a class="reference external" href="https://github.com/tweag/FawltyDeps">fawltydeps source</a>.</p></li>
+<li><p><a class="reference external" href="https://www.mypy-lang.org/">mypy</a>:
+<a class="reference external" href="https://github.com/python/mypy">mypy source</a>.</p></li>
+<li><p><a class="reference external" href="https://python-poetry.org/">poetry</a>:
+<a class="reference external" href="https://github.com/python-poetry/poetry">poetry source</a>.</p></li>
+<li><p><a class="reference external" href="https://pre-commit.com/">pre-commit</a>:
+<a class="reference external" href="https://github.com/pre-commit/pre-commit">pre-commit source</a>.</p></li>
+<li><p><a class="reference external" href="http://www.pydocstyle.org/">pydocstyle</a>:
+<a class="reference external" href="https://github.com/PyCQA/pydocstyle">pydocstyle source</a>.</p></li>
+<li><p><a class="reference external" href="https://pylint.org/">pylint</a>:
+<a class="reference external" href="https://github.com/pylint-dev/pylint">pylint source</a>.</p></li>
+<li><p><a class="reference external" href="https://docs.astral.sh/ruff/">ruff</a>:
+<a class="reference external" href="https://github.com/astral-sh/ruff">ruff source</a>.</p></li>
+<li><p><a class="reference external" href="https://github.com/taskipy/taskipy">taskipy</a>:
+<a class="reference external" href="https://github.com/taskipy/taskipy">taskipy source</a>.</p></li>
+</ul>
+</section>
+<section id="system-dependencies">
+<h4>System dependencies<a class="headerlink" href="#system-dependencies" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p><a class="reference external" href="https://www.gnu.org/software/make/">GNU Make</a>:
+<a class="reference external" href="https://git.savannah.gnu.org/cgit/make.git">GNU Make source</a>.</p></li>
+<li><p><a class="reference external" href="https://www.shellcheck.net/">ShellCheck</a>:
+<a class="reference external" href="https://github.com/koalaman/shellcheck">ShellCheck source</a>.</p></li>
+</ul>
+<p>GNU Make is required to build the Sphinx documentation using the
+targets defined in <code class="docutils literal notranslate"><span class="pre">docs/Makefile</span></code> (<code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">html</span></code> and <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">man</span></code>). It
+must be installed separately from the Python dependencies.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ShellCheck</span></code> is required to run the complete lint task
+(<code class="docutils literal notranslate"><span class="pre">poetry</span> <span class="pre">run</span> <span class="pre">task</span> <span class="pre">lint</span></code>).</p>
+<p>On Debian/Ubuntu, install both tools with:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sudo</span> <span class="n">apt</span><span class="o">-</span><span class="n">get</span> <span class="n">install</span> <span class="o">-</span><span class="n">y</span> <span class="n">make</span> <span class="n">shellcheck</span>
+</pre></div>
+</div>
+</section>
+<section id="initial-clone">
+<h4>Initial clone<a class="headerlink" href="#initial-clone" title="Link to this heading"></a></h4>
+<p>Note: depending on the OS, you should use either a <code class="docutils literal notranslate"><span class="pre">Script</span></code> or a <code class="docutils literal notranslate"><span class="pre">bin</span></code>
+directory. Also, if <code class="docutils literal notranslate"><span class="pre">poetry</span></code> is not in your system, you can call it
+using <code class="docutils literal notranslate"><span class="pre">.venv/bin/poetry</span></code>.</p>
+<ol class="arabic">
+<li><p>Clone the repository:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">clone</span> <span class="n">https</span><span class="p">:</span><span class="o">//</span><span class="n">github</span><span class="o">.</span><span class="n">com</span><span class="o">/</span><span class="n">carlesmu</span><span class="o">/</span><span class="n">apc</span><span class="o">-</span><span class="n">lemmy</span><span class="o">-</span><span class="n">bot</span><span class="o">.</span><span class="n">git</span>
+<span class="n">cd</span> <span class="n">apc</span><span class="o">-</span><span class="n">lemmy</span><span class="o">-</span><span class="n">bot</span>
+</pre></div>
+</div>
+</li>
+<li><p>Create a virtual environment and install Poetry in it:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">venv</span> <span class="o">.</span><span class="n">venv</span>
+<span class="o">.</span><span class="n">venv</span><span class="o">/</span><span class="nb">bin</span><span class="o">/</span><span class="n">pip</span> <span class="n">install</span> <span class="n">poetry</span>
+</pre></div>
+</div>
+</li>
+<li><p>Install the dependencies:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">poetry</span> <span class="n">install</span> <span class="o">--</span><span class="n">no</span><span class="o">-</span><span class="n">root</span>
+</pre></div>
+</div>
+<p>This installs the main dependencies and the <code class="docutils literal notranslate"><span class="pre">dev</span></code> group.</p>
+</li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> defines four dependency groups:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">main</span></code>: the dependencies needed to run <code class="docutils literal notranslate"><span class="pre">apc-lemmy-bot</span></code> (installed
+in step 3).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dev</span></code>: tools to build, test and maintain the package (installed in
+step 3).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dev.docs</span></code>: Sphinx and the documentation tools (installed with
+<code class="docutils literal notranslate"><span class="pre">poetry</span> <span class="pre">install</span> <span class="pre">--with</span> <span class="pre">dev.docs</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dev.tools</span></code>: extra tools like <code class="docutils literal notranslate"><span class="pre">fawltydeps</span></code> (installed with
+<code class="docutils literal notranslate"><span class="pre">poetry</span> <span class="pre">install</span> <span class="pre">--with</span> <span class="pre">dev.tools</span></code>).</p></li>
+</ul>
+</li>
+<li><p>Install the pre-commit hooks:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">poetry</span> <span class="n">run</span> <span class="n">pre</span><span class="o">-</span><span class="n">commit</span> <span class="n">install</span>
+<span class="n">poetry</span> <span class="n">run</span> <span class="n">pre</span><span class="o">-</span><span class="n">commit</span> <span class="n">install</span><span class="o">-</span><span class="n">hooks</span>
+</pre></div>
+</div>
+</li>
+</ol>
+</section>
+<section id="common-tasks">
+<h4>Common tasks<a class="headerlink" href="#common-tasks" title="Link to this heading"></a></h4>
+<p>The project defines several <code class="docutils literal notranslate"><span class="pre">taskipy</span></code> tasks:</p>
+<ul class="simple">
+<li><p>Run the tests: <code class="docutils literal notranslate"><span class="pre">poetry</span> <span class="pre">run</span> <span class="pre">task</span> <span class="pre">test</span></code></p></li>
+<li><p>Run all the linters: <code class="docutils literal notranslate"><span class="pre">poetry</span> <span class="pre">run</span> <span class="pre">task</span> <span class="pre">lint</span></code></p></li>
+<li><p>Build the package (cx_Freeze + poetry build): <code class="docutils literal notranslate"><span class="pre">poetry</span> <span class="pre">run</span> <span class="pre">task</span> <span class="pre">build</span></code></p></li>
+<li><p>Build the documentation (HTML + manpage): <code class="docutils literal notranslate"><span class="pre">poetry</span> <span class="pre">run</span> <span class="pre">task</span> <span class="pre">docs</span></code></p></li>
+<li><p>Clean the build artifacts and caches: <code class="docutils literal notranslate"><span class="pre">poetry</span> <span class="pre">run</span> <span class="pre">task</span> <span class="pre">clean</span></code></p></li>
+<li><p>Build everything (package + docs): <code class="docutils literal notranslate"><span class="pre">poetry</span> <span class="pre">run</span> <span class="pre">task</span> <span class="pre">build-all</span></code></p></li>
+</ul>
+</section>
+<section id="development-cycle">
+<h4>Development cycle<a class="headerlink" href="#development-cycle" title="Link to this heading"></a></h4>
+<ol class="arabic">
+<li><p>Create a new branch for the change:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">switch</span> <span class="n">main</span>
+<span class="n">git</span> <span class="n">pull</span>
+<span class="n">git</span> <span class="n">switch</span> <span class="o">-</span><span class="n">c</span> <span class="o">&lt;</span><span class="nb">type</span><span class="o">&gt;/&lt;</span><span class="n">short</span><span class="o">-</span><span class="n">slug</span><span class="o">&gt;</span>
+</pre></div>
+</div>
+<p>Follow the branch naming conventions defined below.</p>
+</li>
+<li><p>Optimize/modify/test changes. Run the test suite with:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">poetry</span> <span class="n">run</span> <span class="n">ruff</span> <span class="nb">format</span>
+<span class="n">poetry</span> <span class="n">run</span> <span class="n">task</span> <span class="n">lint</span>
+<span class="n">poetry</span> <span class="n">run</span> <span class="n">task</span> <span class="n">test</span>
+</pre></div>
+</div>
+<p>Add or update tests in <code class="docutils literal notranslate"><span class="pre">tests/</span></code> if your change affects behaviour.</p>
+</li>
+<li><p>Add changes and commit them:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">add</span> <span class="p">[</span><span class="n">files</span><span class="p">]</span>
+<span class="n">poetry</span> <span class="n">run</span> <span class="n">cz</span> <span class="n">commit</span>
+</pre></div>
+</div>
+<p>Follow the commit message conventions below.</p>
+</li>
+<li><p>If the commit was produced with the help of a generative AI tool,
+add the <code class="docutils literal notranslate"><span class="pre">Assisted-by:</span></code> trailer:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">commit</span> <span class="o">--</span><span class="n">amend</span> <span class="o">--</span><span class="n">no</span><span class="o">-</span><span class="n">edit</span> \
+  <span class="o">--</span><span class="n">trailer</span> <span class="s2">"Assisted-by: &lt;Tool Name&gt; [&lt;Model Version&gt;] (&lt;Date&gt;) [&lt;URL&gt;]"</span>
+</pre></div>
+</div>
+<p>See <a class="reference external" href="AGENTS.md">AGENTS.md</a> for the full AI disclosure policy and the
+“Disclosing AI/LLM assistance” section above for the trailer format.</p>
+</li>
+<li><p>If you want to add this change to the changelog, generate it:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">poetry</span> <span class="n">run</span> <span class="n">cz</span> <span class="n">changelog</span> <span class="o">--</span><span class="n">incremental</span>
+</pre></div>
+</div>
+</li>
+<li><p>Open a pull request against <code class="docutils literal notranslate"><span class="pre">main</span></code> and get it merged once the CI
+passes and the change has been reviewed.</p></li>
+<li><p>Delete the branch after the PR is merged.</p></li>
+</ol>
+</section>
+<section id="release-a-new-version">
+<h4>Release a new version<a class="headerlink" href="#release-a-new-version" title="Link to this heading"></a></h4>
+<ol class="arabic">
+<li><p>Make sure <code class="docutils literal notranslate"><span class="pre">main</span></code> is up to date and clean:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">switch</span> <span class="n">main</span>
+<span class="n">git</span> <span class="n">pull</span>
+<span class="n">git</span> <span class="n">status</span>
+</pre></div>
+</div>
+</li>
+<li><p>Bump the version. This updates the version in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>,
+<code class="docutils literal notranslate"><span class="pre">apc_lemmy_bot/__init__.py</span></code> and <code class="docutils literal notranslate"><span class="pre">docs/source/conf.py</span></code>, generates the
+changelog, creates a commit and a tag:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">poetry</span> <span class="n">run</span> <span class="n">cz</span> <span class="n">bump</span>
+</pre></div>
+</div>
+</li>
+<li><p>Push the commit and the tag:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">push</span>
+<span class="n">git</span> <span class="n">push</span> <span class="o">--</span><span class="n">tags</span>
+</pre></div>
+</div>
+</li>
+<li><p>Clean the build artifacts:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">poetry</span> <span class="n">run</span> <span class="n">task</span> <span class="n">clean</span>
+</pre></div>
+</div>
+</li>
+<li><p>Build the distribution:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">poetry</span> <span class="n">run</span> <span class="n">task</span> <span class="n">build</span>
+</pre></div>
+</div>
+</li>
+<li><p>Validate the release without creating it:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">poetry</span> <span class="n">run</span> <span class="n">task</span> <span class="n">release</span> <span class="o">--</span> <span class="o">--</span><span class="n">dry</span><span class="o">-</span><span class="n">run</span>
+</pre></div>
+</div>
+</li>
+<li><p>Create the GitHub release:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">poetry</span> <span class="n">run</span> <span class="n">task</span> <span class="n">release</span>
+</pre></div>
+</div>
+</li>
+</ol>
+<p>The release script extracts the release notes from <code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code>,
+uploads the distribution files from <code class="docutils literal notranslate"><span class="pre">dist/</span></code> and adds a <strong>Full Changelog</strong>
+link comparing the current release with the previous version tag.</p>
+<p>The script requires <code class="docutils literal notranslate"><span class="pre">HEAD</span></code> to be tagged with the version defined in
+<code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>, and the GitHub release must not already exist.</p>
+</section>
+</section>
+<section id="commit-messages">
+<h3>Commit messages<a class="headerlink" href="#commit-messages" title="Link to this heading"></a></h3>
+<p>This project follows
+<a class="reference external" href="https://www.conventionalcommits.org/">Conventional Commits</a>
+and uses Commitizen (<code class="docutils literal notranslate"><span class="pre">poetry</span> <span class="pre">run</span> <span class="pre">cz</span> <span class="pre">commit</span></code>) to create commit messages.</p>
+<section id="commit-types">
+<h4>Commit types<a class="headerlink" href="#commit-types" title="Link to this heading"></a></h4>
+<p>Use one of the following types:</p>
+<ul class="simple">
+<li><p><strong>``feat``</strong>: introduce a new feature or capability in the application
+itself.</p></li>
+<li><p><strong>``fix``</strong>: correct a bug in the application’s existing functionality
+or behaviour.</p></li>
+<li><p><strong>``refactor``</strong>: restructure code without changing its external behaviour.</p></li>
+<li><p><strong>``docs``</strong>: add or update documentation.</p></li>
+<li><p><strong>``style``</strong>: make code style changes that do not affect behaviour.</p></li>
+<li><p><strong>``perf``</strong>: improve application performance.</p></li>
+<li><p><strong>``test``</strong>: add, update, or correct tests.</p></li>
+<li><p><strong>``build``</strong>: change the build system, packaging, or build dependencies.</p></li>
+<li><p><strong>``ci``</strong>: change CI workflows, automation, or deployment pipelines.</p></li>
+</ul>
+<p><strong>Important:</strong> <code class="docutils literal notranslate"><span class="pre">feat</span></code>, <code class="docutils literal notranslate"><span class="pre">fix</span></code> and <code class="docutils literal notranslate"><span class="pre">refactor</span></code> are reserved exclusively
+for changes to the application itself. They must not be used for
+documentation, tests, CI, build configuration, packaging, or other
+project infrastructure, even when those changes add capabilities or fix
+problems in those areas.</p>
+<p>Choose the type according to the primary purpose of the change.</p>
+</section>
+<section id="commit-scopes">
+<h4>Commit scopes<a class="headerlink" href="#commit-scopes" title="Link to this heading"></a></h4>
+<p>Use one of these scopes:</p>
+<ul class="simple">
+<li><p><strong>``cli``</strong>: command-line interface.</p></li>
+<li><p><strong>``core``</strong>: application core functionality.</p></li>
+<li><p><strong>``tests``</strong>: tests.</p></li>
+<li><p><strong>``docs``</strong>: documentation.</p></li>
+<li><p><strong>``ci``</strong>: continuous integration and deployment.</p></li>
+<li><p><strong>``scripts``</strong>: project maintenance scripts.</p></li>
+<li><p><strong>``deps``</strong>: dependencies.</p></li>
+<li><p><strong>``config``</strong>: project configuration.</p></li>
+</ul>
+<p>If a change affects several areas, choose the scope that best
+represents its primary purpose.</p>
+</section>
+<section id="branch-names">
+<h4>Branch names<a class="headerlink" href="#branch-names" title="Link to this heading"></a></h4>
+<p>Use the commit type as the branch prefix, followed by a short
+description separated by a hyphen (for example, <code class="docutils literal notranslate"><span class="pre">fix/login-default</span></code>,
+<code class="docutils literal notranslate"><span class="pre">docs/agents-md</span></code>, or <code class="docutils literal notranslate"><span class="pre">ci/publish-docs</span></code>).</p>
+</section>
+</section>
+<section id="code-style">
+<h3>Code style<a class="headerlink" href="#code-style" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Comments and user-facing messages in English.</p></li>
+<li><p>Tests with <code class="docutils literal notranslate"><span class="pre">pytest</span></code>.</p></li>
+<li><p>NumPy-style docstrings (<code class="docutils literal notranslate"><span class="pre">pydocstyle</span> <span class="pre">--convention=numpy</span></code>).</p></li>
+<li><p>Type annotations are required; mypy must pass.</p></li>
+<li><p>Use <code class="docutils literal notranslate"><span class="pre">ruff</span> <span class="pre">format</span></code>; line length is defined in <code class="docutils literal notranslate"><span class="pre">[tool.ruff]</span></code>.</p></li>
+<li><p>No trailing whitespace.</p></li>
+</ul>
+</section>
+<section id="license">
+<h3>License<a class="headerlink" href="#license" title="Link to this heading"></a></h3>
+<p>By contributing, you agree that your contribution is licensed under
+the GNU Affero General Public License v3.0 or later, the same license
+as the project. See the <a class="reference external" href="LICENSE">LICENSE</a> file for details.</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="readme.html" class="btn btn-neutral float-left" title="README" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="code_of_conduct.html" class="btn btn-neutral float-right" title="CODE OF CONDUCT" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023-2026, Carles Muñoz Gorriz.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -715,7 +715,7 @@ Module Contents
       :type:  sqlalchemy.MetaData
 
 
-   .. py:method:: __enter__() -> Database
+   .. py:method:: __enter__() -> Self
 
       
       Return the database object for use in a context manager.

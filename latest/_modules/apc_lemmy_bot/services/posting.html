@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>apc_lemmy_bot.services.posting &mdash; apc-lemmy-bot 0.10.0 documentation</title>
+  <title>apc_lemmy_bot.services.posting &mdash; apc-lemmy-bot 0.10.1 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
@@ -13,7 +13,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=82662543"></script>
+      <script src="../../../_static/documentation_options.js?v=261ea15a"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/js/theme.js"></script>
@@ -108,20 +108,17 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">typer</span>
-
 <span class="kn">import</span><span class="w"> </span><span class="nn">apc_lemmy_bot.database</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">apc_lemmy_bot</span><span class="w"> </span><span class="kn">import</span> <span class="n">apc_lb_conf</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">apc_lemmy_bot.event</span><span class="w"> </span><span class="kn">import</span> <span class="n">Event</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apc_lemmy_bot.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">LemmyError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">apc_lemmy_bot.lemmy</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">LemmyError</span><span class="p">,</span>
     <span class="n">create_event_post</span><span class="p">,</span>
     <span class="n">login</span><span class="p">,</span>
     <span class="n">upload_img</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">apc_lemmy_bot.resilient_uuid</span><span class="w"> </span><span class="kn">import</span> <span class="n">UUID</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"post_event"</span><span class="p">]</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"LemmyError"</span><span class="p">,</span> <span class="s2">"post_event"</span><span class="p">]</span>
 
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
@@ -165,19 +162,22 @@
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
-<span class="sd">    ``typer.Exit``</span>
-<span class="sd">        If the event cannot be posted.</span>
+<span class="sd">    LemmyError</span>
+<span class="sd">        If login, image upload, or a Lemmy lookup operation fails.</span>
+<span class="sd">    Exception</span>
+<span class="sd">        If all post creation attempts fail. The final creation exception</span>
+<span class="sd">        is propagated unchanged.</span>
+
+<span class="sd">    .. versionchanged:: 0.10.1</span>
+<span class="sd">       ``post_event()`` now propagates posting errors instead of converting</span>
+<span class="sd">       them to ``typer.Exit``. ``CLI`` commands perform that conversion.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">silence</span><span class="p">:</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
             <span class="s2">"Logging to lemmy instance </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
-            <span class="n">apc_lb_conf</span><span class="o">.</span><span class="n">lemmy</span><span class="o">.</span><span class="n">instance</span><span class="p">,</span>
+            <span class="n">lemmy_instance</span><span class="p">,</span>
         <span class="p">)</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">lemmy</span> <span class="o">=</span> <span class="n">login</span><span class="p">(</span><span class="n">lemmy_instance</span><span class="p">,</span> <span class="n">lemmy_user</span><span class="p">,</span> <span class="n">lemmy_password</span><span class="p">)</span>
-    <span class="k">except</span> <span class="n">LemmyError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s2">"LemmyError occurred"</span><span class="p">)</span>
-        <span class="k">raise</span> <span class="n">typer</span><span class="o">.</span><span class="n">Exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">err</span>
+    <span class="n">lemmy</span> <span class="o">=</span> <span class="n">login</span><span class="p">(</span><span class="n">lemmy_instance</span><span class="p">,</span> <span class="n">lemmy_user</span><span class="p">,</span> <span class="n">lemmy_password</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="ow">not</span> <span class="n">silence</span><span class="p">:</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Logged in."</span><span class="p">)</span>
@@ -202,39 +202,25 @@
                 <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">imgSrc</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
                 <span class="k">else</span> <span class="s2">""</span>
             <span class="p">)</span>
-            <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">NamedTemporaryFile</span><span class="p">(</span>
-                <span class="n">suffix</span><span class="o">=</span><span class="n">_suffix</span><span class="p">,</span>
-                <span class="n">delete</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-            <span class="p">)</span> <span class="k">as</span> <span class="n">tmp_file</span><span class="p">:</span>
-                <span class="n">tmp_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span>
+            <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">tmp_dir</span><span class="p">:</span>
+                <span class="n">tmp_file</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tmp_dir</span><span class="p">)</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"image</span><span class="si">{</span><span class="n">_suffix</span><span class="si">}</span><span class="s2">"</span>
+                <span class="n">tmp_file</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span>
                     <span class="n">apc_lemmy_bot</span><span class="o">.</span><span class="n">database</span><span class="o">.</span><span class="n">large_binary_to_bytes</span><span class="p">(</span>
                         <span class="n">view</span><span class="o">.</span><span class="n">images</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">img</span><span class="p">,</span>
                     <span class="p">),</span>
                 <span class="p">)</span>
-            <span class="n">tmp_file</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-            <span class="n">img_url</span> <span class="o">=</span> <span class="s2">""</span>
-            <span class="k">try</span><span class="p">:</span>
-                <span class="n">img_url</span> <span class="o">=</span> <span class="n">upload_img</span><span class="p">(</span><span class="n">lemmy</span><span class="p">,</span> <span class="n">tmp_file</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
-            <span class="k">except</span> <span class="n">LemmyError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
-                <span class="n">Path</span><span class="p">(</span><span class="n">tmp_file</span><span class="o">.</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">unlink</span><span class="p">()</span>
-                <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s2">"LemmyError occurred"</span><span class="p">)</span>
-                <span class="k">raise</span> <span class="n">typer</span><span class="o">.</span><span class="n">Exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">err</span>
-            <span class="n">Path</span><span class="p">(</span><span class="n">tmp_file</span><span class="o">.</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">unlink</span><span class="p">()</span>
+                <span class="n">img_url</span> <span class="o">=</span> <span class="n">upload_img</span><span class="p">(</span><span class="n">lemmy</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">tmp_file</span><span class="p">))</span>
             <span class="n">event</span><span class="o">.</span><span class="n">base_event_img_url</span> <span class="o">=</span> <span class="s2">""</span>
             <span class="n">event</span><span class="o">.</span><span class="n">imgSrc</span> <span class="o">=</span> <span class="n">img_url</span>
 
     <span class="k">if</span> <span class="ow">not</span> <span class="n">silence</span><span class="p">:</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Posting </span><span class="si">%s</span><span class="s2">: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">event</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">event</span><span class="o">.</span><span class="n">slugTitle</span><span class="p">)</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">ret</span> <span class="o">=</span> <span class="n">create_event_post</span><span class="p">(</span>
-            <span class="n">event</span><span class="p">,</span>
-            <span class="n">lemmy</span><span class="p">,</span>
-            <span class="n">lemmy_community</span><span class="p">,</span>
-            <span class="n">langcode</span><span class="o">=</span><span class="n">event</span><span class="o">.</span><span class="n">langcode</span><span class="p">,</span>
-        <span class="p">)</span>
-    <span class="k">except</span> <span class="n">LemmyError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s2">"LemmyError occurred"</span><span class="p">)</span>
-        <span class="k">raise</span> <span class="n">typer</span><span class="o">.</span><span class="n">Exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">err</span>
+    <span class="n">ret</span> <span class="o">=</span> <span class="n">create_event_post</span><span class="p">(</span>
+        <span class="n">event</span><span class="p">,</span>
+        <span class="n">lemmy</span><span class="p">,</span>
+        <span class="n">lemmy_community</span><span class="p">,</span>
+        <span class="n">langcode</span><span class="o">=</span><span class="n">event</span><span class="o">.</span><span class="n">langcode</span><span class="p">,</span>
+    <span class="p">)</span>
 
     <span class="k">if</span> <span class="ow">not</span> <span class="n">silence</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">ret</span><span class="p">:</span>

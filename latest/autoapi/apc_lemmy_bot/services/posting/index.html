@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>apc_lemmy_bot.services.posting &mdash; apc-lemmy-bot 0.10.0 documentation</title>
+  <title>apc_lemmy_bot.services.posting &mdash; apc-lemmy-bot 0.10.1 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
@@ -14,7 +14,7 @@
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=82662543"></script>
+      <script src="../../../../_static/documentation_options.js?v=261ea15a"></script>
       <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../../_static/js/theme.js"></script>
@@ -62,6 +62,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../cli/index.html">apc_lemmy_bot.cli</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../database/index.html">apc_lemmy_bot.database</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../event/index.html">apc_lemmy_bot.event</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../exceptions/index.html">apc_lemmy_bot.exceptions</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../lemmy/index.html">apc_lemmy_bot.lemmy</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../network/index.html">apc_lemmy_bot.network</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../resilient_uuid/index.html">apc_lemmy_bot.resilient_uuid</a></li>
@@ -123,7 +124,7 @@
 <dt class="sig sig-object py" id="apc_lemmy_bot.services.posting.post_event">
 <span class="sig-prename descclassname"><span class="pre">apc_lemmy_bot.services.posting.</span></span><span class="sig-name descname"><span class="pre">post_event</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../event/index.html#apc_lemmy_bot.event.Event" title="apc_lemmy_bot.event.Event"><span class="pre">apc_lemmy_bot.event.Event</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">lemmy_instance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">lemmy_user</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">lemmy_password</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">lemmy_community</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">database_obj</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../database/index.html#apc_lemmy_bot.database.Database" title="apc_lemmy_bot.database.Database"><span class="pre">apc_lemmy_bot.database.Database</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">silence</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../../../_modules/apc_lemmy_bot/services/posting.html#post_event"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#apc_lemmy_bot.services.posting.post_event" title="Link to this definition"></a></dt>
 <dd><p>Post an event to a Lemmy instance.</p>
-<dl class="field-list simple">
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
 <dt><strong>event</strong><span class="classifier">Event</span></dt><dd><p>The event to post.</p>
@@ -151,9 +152,16 @@ default is <code class="docutils literal notranslate"><span class="pre">None</sp
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">typer.Exit</span></code></dt><dd><p>If the event cannot be posted.</p>
+<dt>LemmyError</dt><dd><p>If login, image upload, or a Lemmy lookup operation fails.</p>
+</dd>
+<dt>Exception</dt><dd><p>If all post creation attempts fail. The final creation exception
+is propagated unchanged.</p>
 </dd>
 </dl>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 0.10.1: </span><code class="docutils literal notranslate"><span class="pre">post_event()</span></code> now propagates posting errors instead of converting
+them to <code class="docutils literal notranslate"><span class="pre">typer.Exit</span></code>. <code class="docutils literal notranslate"><span class="pre">CLI</span></code> commands perform that conversion.</p>
+</div>
 </dd>
 </dl>
 </dd></dl>

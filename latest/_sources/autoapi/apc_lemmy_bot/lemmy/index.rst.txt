@@ -11,14 +11,6 @@ apc_lemmy_bot.lemmy
        !! processed by numpydoc !!
 
 
-Exceptions
-----------
-
-.. autoapisummary::
-
-   apc_lemmy_bot.lemmy.LemmyError
-
-
 Functions
 ---------
 
@@ -32,37 +24,14 @@ Functions
 Module Contents
 ---------------
 
-.. py:exception:: LemmyError
-
-   Bases: :py:obj:`Exception`
-
-
-   
-   Exception raised for errors connecting to the Lemmy instance.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   ..
-       !! processed by numpydoc !!
-
-.. py:function:: login(instance: str = apc_lb_conf.lemmy.instance, user: str = apc_lb_conf.lemmy.user, password: str = apc_lb_conf.lemmy.password) -> pythorhead.Lemmy
+.. py:function:: login(instance: str | None = None, user: str | None = None, password: str | None = None) -> pythorhead.Lemmy
 
    
    Login into a Lemmy instance.
 
+   .. versionchanged:: 0.10.1
+      Configuration defaults are resolved at call time. Explicit arguments
+      no longer modify the global Lemmy configuration.
 
 
 
@@ -119,21 +88,93 @@ Module Contents
    ..
        !! processed by numpydoc !!
 
-.. py:function:: create_event_post(event: apc_lemmy_bot.event.Event, lemmy: pythorhead.Lemmy, community: str = apc_lb_conf.lemmy.community, honeypot: str | None = None, langcode: str | None = None, retries: int = 3, check_retries: int = 3, check_delay: float = 1.0, network_error_delay: float = 2.0, retry_delay: float = 5.0, check_before_create: bool = False) -> dict[Any, Any] | None
+.. py:function:: create_event_post(event: apc_lemmy_bot.event.Event, lemmy: pythorhead.Lemmy, community: str | None = None, honeypot: str | None = None, langcode: str | None = None, retries: int = 3, check_retries: int = 3, check_delay: float = 1.0, network_error_delay: float = 2.0, retry_delay: float = 5.0, check_before_create: bool = False) -> dict[Any, Any] | None
 
    
    Create a Lemmy post using an event.
 
-   When we don't have a link to the event, we upload the image to the Lemmy
-   instance.
+   When the event has no direct image URL, its image is uploaded to
+   the Lemmy instance before creating the post.
+
+   After a creation error, the function checks whether Lemmy actually
+   created the post. A recently created matching post is returned
+   instead of being published again. If the lookup succeeds but finds
+   no recent matching post (including when only an older post with the
+   same title exists), creation is retried. If the lookup remains
+   inconclusive after all check attempts, the lookup error is propagated
+   and creation is not retried.
+
+   :Parameters:
+
+       **event** : Event
+           Event whose content will be published.
+
+       **lemmy** : Lemmy
+           Authenticated Lemmy instance.
+
+       **community** : str or None, optional
+           Destination community. If None, use the configured default
+           at call time.
+
+       **honeypot** : str or None, optional
+           Honeypot value passed to Lemmy.
+
+       **langcode** : str or None, optional
+           Language code of the post.
+
+       **retries** : int, optional
+           Maximum number of post creation attempts. The default is 3.
+
+       **check_retries** : int, optional
+           Maximum number of attempts to verify whether a post exists.
+           The default is 3.
+
+       **check_delay** : float, optional
+           Seconds to wait between lookup attempts. The default is 1.0.
+
+       **network_error_delay** : float, optional
+           Additional delay after a network error before checking for
+           a possibly created post. The default is 2.0.
+
+       **retry_delay** : float, optional
+           Additional delay before retrying creation after a network
+           error and a successful lookup confirming absence.
+           The default is 5.0.
+
+       **check_before_create** : bool, optional
+           Check for an existing post before the first creation attempt.
+           The lookup compares titles among the ten most recent posts;
+           it does not use a unique event identifier.
+           
+           Disabled by default because different events may share the
+           same title. Enabling this option could therefore cause a
+           legitimate publication to be skipped. The ``CLI`` does not enable
+           this option. When enabled explicitly, the lookup uses
+           ``check_retries`` and ``check_delay``. The default is False.
+
+
+
+   :Returns:
+
+       dict or None
+           The created post or an existing post found during verification.
 
 
 
 
+   :Raises:
 
+       LemmyError
+           If a required lookup remains inconclusive or the community
+           cannot be found.
 
+       Exception
+           If all creation attempts fail, the final creation exception
+           is propagated.
 
-
+       .. versionchanged:: 0.10.1
+           The default community is resolved at call time. Passing an explicit
+           community no longer modifies the global Lemmy configuration.
 
 
 

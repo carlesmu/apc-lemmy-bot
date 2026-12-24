@@ -1,0 +1,100 @@
+apc_lemmy_bot.network
+=====================
+
+.. py:module:: apc_lemmy_bot.network
+
+.. autoapi-nested-parse::
+
+   Network helpers for apc_lemmy_bot.
+
+   ..
+       !! processed by numpydoc !!
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.network.logger
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.network.is_network_error
+   apc_lemmy_bot.network.sleep_before_retry
+
+
+Module Contents
+---------------
+
+.. py:data:: logger
+
+.. py:function:: is_network_error(err: Exception) -> bool
+
+   
+   Check if an exception is a network error.
+
+
+   :Parameters:
+
+       **err** : Exception
+           The exception to check.
+
+
+
+   :Returns:
+
+       bool
+           ``True`` if the exception is a network error, ``False``
+           otherwise.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: sleep_before_retry(delay: float, reason: str, log: logging.Logger) -> None
+
+   
+   Sleep for ``delay`` seconds, logging the reason.
+
+
+   :Parameters:
+
+       **delay** : float
+           Seconds to sleep.
+
+       **reason** : str
+           Human-readable reason for the delay.
+
+       **log** : logging.Logger
+           The logger to use.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+

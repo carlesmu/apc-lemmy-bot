@@ -1,0 +1,58 @@
+apc_lemmy_bot.cli.formatting
+============================
+
+.. py:module:: apc_lemmy_bot.cli.formatting
+
+.. autoapi-nested-parse::
+
+   Formatting helpers for the apc_lemmy_bot ``CLI``.
+
+   ..
+       !! processed by numpydoc !!
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.cli.formatting.format_event
+
+
+Module Contents
+---------------
+
+.. py:function:: format_event(event: apc_lemmy_bot.event.Event, output_format: str) -> None
+
+   
+   Print an event in the given format.
+
+
+   :Parameters:
+
+       **event** : Event
+           The event to print.
+
+       **output_format** : str
+           The output format: ``json``, ``txt`` or ``none``.
+
+
+
+
+
+
+
+   :Raises:
+
+       ``typer.BadParameter``
+           If the output format is not recognized.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+

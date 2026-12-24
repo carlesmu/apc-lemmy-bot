@@ -1,0 +1,103 @@
+apc_lemmy_bot.cli.common
+========================
+
+.. py:module:: apc_lemmy_bot.cli.common
+
+.. autoapi-nested-parse::
+
+   apc_lemmy_bot.cli common module.
+
+   ..
+       !! processed by numpydoc !!
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.cli.common.val_date
+   apc_lemmy_bot.cli.common.ArgDate
+   apc_lemmy_bot.cli.common.val_supabase_url
+   apc_lemmy_bot.cli.common.OptSupabaseUrl
+   apc_lemmy_bot.cli.common.val_supabase_key
+   apc_lemmy_bot.cli.common.OptSupabaseKey
+   apc_lemmy_bot.cli.common.val_base_event_url
+   apc_lemmy_bot.cli.common.OptBaseEventUrl
+   apc_lemmy_bot.cli.common.val_base_event_img_url
+   apc_lemmy_bot.cli.common.OptBaseEventImgUrl
+   apc_lemmy_bot.cli.common.val_local_database
+   apc_lemmy_bot.cli.common.val_lemmy_user
+   apc_lemmy_bot.cli.common.val_lemmy_password
+   apc_lemmy_bot.cli.common.val_lemmy_community
+   apc_lemmy_bot.cli.common.val_lemmy_instance
+   apc_lemmy_bot.cli.common.val_langcode
+   apc_lemmy_bot.cli.common.OptLangcode
+   apc_lemmy_bot.cli.common.SILENCE
+   apc_lemmy_bot.cli.common.OptSilence
+   apc_lemmy_bot.cli.common.VERSION
+   apc_lemmy_bot.cli.common.OptVersion
+
+
+Module Contents
+---------------
+
+.. py:data:: val_date
+   :type:  str
+
+.. py:data:: ArgDate
+
+.. py:data:: val_supabase_url
+   :type:  str
+
+.. py:data:: OptSupabaseUrl
+
+.. py:data:: val_supabase_key
+   :type:  str
+
+.. py:data:: OptSupabaseKey
+
+.. py:data:: val_base_event_url
+   :type:  str
+
+.. py:data:: OptBaseEventUrl
+
+.. py:data:: val_base_event_img_url
+   :type:  str
+
+.. py:data:: OptBaseEventImgUrl
+
+.. py:data:: val_local_database
+   :type:  str
+
+.. py:data:: val_lemmy_user
+   :type:  str
+
+.. py:data:: val_lemmy_password
+   :type:  str
+
+.. py:data:: val_lemmy_community
+   :type:  str
+
+.. py:data:: val_lemmy_instance
+   :type:  str
+
+.. py:data:: val_langcode
+   :type:  str
+
+.. py:data:: OptLangcode
+
+.. py:data:: SILENCE
+   :type:  bool
+   :value: False
+
+
+.. py:data:: OptSilence
+
+.. py:data:: VERSION
+   :type:  bool
+   :value: False
+
+
+.. py:data:: OptVersion
+

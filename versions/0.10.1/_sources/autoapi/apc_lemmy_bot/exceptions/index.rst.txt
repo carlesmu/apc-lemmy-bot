@@ -1,0 +1,50 @@
+apc_lemmy_bot.exceptions
+========================
+
+.. py:module:: apc_lemmy_bot.exceptions
+
+.. autoapi-nested-parse::
+
+   Application exceptions.
+
+   ..
+       !! processed by numpydoc !!
+
+
+Exceptions
+----------
+
+.. autoapisummary::
+
+   apc_lemmy_bot.exceptions.LemmyError
+
+
+Module Contents
+---------------
+
+.. py:exception:: LemmyError
+
+   Bases: :py:obj:`Exception`
+
+
+   
+   Exception raised when an operation with a Lemmy instance fails.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
