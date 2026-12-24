@@ -634,3 +634,244 @@ def test_create_event_post_does_not_check_before_create_by_default(
 
     assert calls["create"] == 1
     assert calls["find"] == 0
+
+
+def _preserve_lemmy_login_settings(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Restore the global Lemmy login settings after a test."""
+    settings = lemmy.apc_lb_conf.lemmy
+    for name in ("instance", "user", "password"):
+        monkeypatch.setattr(settings, name, getattr(settings, name))
+
+
+def test_login_returns_authenticated_client(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Return the client after a successful connection and login."""
+    _preserve_lemmy_login_settings(monkeypatch)
+    calls: dict[str, Any] = {}
+
+    def fake_login(user: str, password: str) -> bool:
+        calls["credentials"] = (user, password)
+        return True
+
+    fake_client = SimpleNamespace(
+        nodeinfo={"version": "test"},
+        log_in=fake_login,
+    )
+
+    def fake_factory(instance: str, **kwargs: object) -> SimpleNamespace:
+        calls["instance"] = instance
+        calls["constructor_kwargs"] = kwargs
+        return fake_client
+
+    monkeypatch.setattr(lemmy, "Lemmy", fake_factory)
+
+    result = lemmy.login(
+        instance="https://lemmy.example",
+        user="test-user",
+        password="test-password",
+    )
+
+    assert result is fake_client
+    assert calls["instance"] == "https://lemmy.example"
+    assert calls["credentials"] == ("test-user", "test-password")
+    assert calls["constructor_kwargs"] == {
+        "raise_exceptions": True,
+        "request_timeout": 10,
+    }
+
+
+@pytest.mark.parametrize(
+    ("nodeinfo", "login_result", "message"),
+    [
+        (None, True, "cannot connect"),
+        ({"version": "test"}, False, "cannot login"),
+    ],
+)
+def test_login_raises_for_connection_or_authentication_failure(
+    monkeypatch: pytest.MonkeyPatch,
+    nodeinfo: object,
+    login_result: bool,
+    message: str,
+) -> None:
+    """Raise LemmyError when the instance or credentials are invalid."""
+    _preserve_lemmy_login_settings(monkeypatch)
+
+    fake_client = SimpleNamespace(
+        nodeinfo=nodeinfo,
+        log_in=lambda _user, _password: login_result,
+    )
+    monkeypatch.setattr(
+        lemmy,
+        "Lemmy",
+        lambda *_args, **_kwargs: fake_client,
+    )
+
+    with pytest.raises(lemmy.LemmyError, match=message):
+        lemmy.login(
+            instance="https://lemmy.example",
+            user="test-user",
+            password="test-password",
+        )
+
+
+def test_upload_img_returns_image_url() -> None:
+    """Return the image URL from a valid upload response."""
+    uploaded = [
+        {
+            "image_url": "https://images.example/image.png",
+            "delete_url": "https://images.example/delete",
+        }
+    ]
+    fake_client = SimpleNamespace(
+        image=SimpleNamespace(upload=lambda _file_name: uploaded)
+    )
+
+    result = lemmy.upload_img(fake_client, "image.png")
+
+    assert result == "https://images.example/image.png"
+
+
+def test_upload_img_raises_when_upload_is_empty() -> None:
+    """Reject an empty image upload response."""
+    fake_client = SimpleNamespace(
+        image=SimpleNamespace(upload=lambda _file_name: [])
+    )
+
+    with pytest.raises(lemmy.LemmyError, match="cannot upload"):
+        lemmy.upload_img(fake_client, "image.png")
+
+
+@pytest.mark.parametrize(
+    "uploaded",
+    [
+        [{}, {}],
+        [{}],
+        [{"image_url": "https://images.example/image.png"}],
+    ],
+    ids=[
+        "multiple-images",
+        "missing-image-url",
+        "missing-delete-url",
+    ],
+)
+def test_upload_img_raises_for_malformed_response(
+    uploaded: list[dict[str, str]],
+) -> None:
+    """Reject responses without exactly one complete image record."""
+    fake_client = SimpleNamespace(
+        image=SimpleNamespace(upload=lambda _file_name: uploaded)
+    )
+
+    with pytest.raises(lemmy.LemmyError, match="cannot upload"):
+        lemmy.upload_img(fake_client, "image.png")
+
+
+@pytest.mark.parametrize("use_language", [False, True])
+def test_create_post_forwards_language_and_post_options(
+    use_language: bool,
+) -> None:
+    """Pass the expected language ID and post options to the API."""
+    language = next(iter(lemmy.LanguageType))
+    langcode = language.name if use_language else None
+    expected_language_id = language.value if use_language else 0
+
+    created = {"post": {"id": 123}}
+    calls: dict[str, Any] = {}
+
+    def fake_create(community_id: int, **kwargs: object) -> dict[str, Any]:
+        calls["community_id"] = community_id
+        calls["kwargs"] = kwargs
+        return created
+
+    fake_client = SimpleNamespace(
+        discover_community=lambda _community: 42,
+        post=SimpleNamespace(create=fake_create),
+    )
+
+    result = lemmy._create_post(
+        fake_client,
+        title="Test title",
+        url="https://example.com/event",
+        body="Event body",
+        nsfw=True,
+        community="test",
+        honeypot="test-honeypot",
+        langcode=langcode,
+    )
+
+    assert result == created
+    assert calls["community_id"] == 42
+    assert calls["kwargs"]["language_id"] == expected_language_id
+    assert calls["kwargs"]["name"] == "Test title"
+    assert calls["kwargs"]["url"] == "https://example.com/event"
+    assert calls["kwargs"]["body"] == "Event body"
+    assert calls["kwargs"]["nsfw"] is True
+    assert calls["kwargs"]["honeypot"] == "test-honeypot"
+
+
+def test_create_post_raises_when_community_is_missing() -> None:
+    """Raise LemmyError when the target community cannot be found."""
+    fake_client = SimpleNamespace(
+        discover_community=lambda _community: None,
+    )
+
+    with pytest.raises(lemmy.LemmyError, match="cannot find community"):
+        lemmy._create_post(
+            fake_client,
+            title="Test title",
+            url="https://example.com/event",
+            body="Event body",
+            nsfw=False,
+            community="missing",
+        )
+
+
+def test_create_post_raises_when_creation_returns_no_post() -> None:
+    """Raise LemmyError when the API does not return a created post."""
+    fake_client = SimpleNamespace(
+        discover_community=lambda _community: 42,
+        post=SimpleNamespace(
+            create=lambda *_args, **_kwargs: None,
+        ),
+    )
+
+    with pytest.raises(lemmy.LemmyError, match="cannot create post"):
+        lemmy._create_post(
+            fake_client,
+            title="Test title",
+            url="https://example.com/event",
+            body="Event body",
+            nsfw=False,
+            community="test",
+        )
+
+
+@pytest.mark.parametrize(
+    "published",
+    [
+        "not-a-timestamp",
+        123,
+    ],
+    ids=["invalid-string", "invalid-type"],
+)
+def test_is_recent_post_returns_false_for_malformed_published(
+    published: object,
+) -> None:
+    """Return False when the published timestamp cannot be parsed."""
+    post_view = {"post": {"published": published}}
+
+    assert lemmy._is_recent_post(post_view) is False
+
+
+def test_find_post_with_retries_rejects_zero_retries() -> None:
+    """Require at least one lookup attempt."""
+    with pytest.raises(ValueError, match="retries must be at least 1"):
+        lemmy._find_post_with_retries(
+            object(),  # type: ignore[arg-type]
+            "test",
+            "Test title",
+            retries=0,
+        )

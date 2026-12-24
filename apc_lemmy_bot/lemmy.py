@@ -32,6 +32,9 @@ __all__ = ["LemmyError", "create_event_post", "login", "upload_img"]
 
 logger = logging.getLogger(__name__)
 
+_IMAGE_URL_KEY = "image_url"
+_DELETE_URL_KEY = "delete_url"
+
 
 class LemmyError(Exception):
     """Exception raised for errors connecting to the Lemmy instance."""
@@ -89,13 +92,13 @@ def upload_img(lemmy: Lemmy, file_name: str) -> str:
 
     if (
         len(uploaded) != 1
-        or "image_url" not in uploaded[0]
-        or "delete_url" not in uploaded[0]
+        or _IMAGE_URL_KEY not in uploaded[0]
+        or _DELETE_URL_KEY not in uploaded[0]
     ):
         msg = f"Sorry, cannot upload {file_name}: {uploaded}"
         raise LemmyError(msg)
     print(uploaded)
-    return f"{uploaded[0]['image_url']}"
+    return f"{uploaded[0][_IMAGE_URL_KEY]}"
 
 
 def _create_post(
@@ -327,12 +330,11 @@ def _is_recent_post(
         ``True`` if the post was published within ``max_age_minutes``,
         ``False`` otherwise.
     """
-    published = post_view.get("post", {}).get("published")
-    if not published:
+    if not (published := post_view.get("post", {}).get("published")):
         return False
     try:
         published_dt = datetime.datetime.fromisoformat(published)
-    except (ValueError, AttributeError):
+    except (ValueError, TypeError, AttributeError):
         return False
     age = datetime.datetime.now(tz=datetime.UTC) - published_dt
     return age < datetime.timedelta(minutes=max_age_minutes)
@@ -397,7 +399,7 @@ def create_event_post(
 
         Disabled by default because different events may share the
         same title. Enabling this option could therefore cause a
-        legitimate publication to be skipped. The CLI does not enable
+        legitimate publication to be skipped. The ``CLI`` does not enable
         this option. When enabled explicitly, the lookup uses
         ``check_retries`` and ``check_delay``. The default is False.
 
@@ -456,6 +458,9 @@ def create_event_post(
                 langcode=langcode,
             )
         except Exception as err:
+            # The Lemmy client and transport expose different exception types.
+            # Catch any creation failure to verify whether the post was created
+            # before retrying; otherwise, a retry could create a duplicate.
             last_error = err
             is_network = is_network_error(err)
             logger.warning(
