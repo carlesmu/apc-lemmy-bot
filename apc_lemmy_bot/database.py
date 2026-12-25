@@ -17,6 +17,7 @@
 """apc_lemmy_bot database module."""
 
 import datetime
+import logging
 import random
 import urllib.request
 from types import TracebackType
@@ -36,6 +37,8 @@ from apc_lemmy_bot.event import Event
 # > type for Python type <class 'apc_lemmy_bot.resilient_uuid.UUID'> inside the
 # > 'id_uuid' attribute Mapped annotation
 from apc_lemmy_bot.resilient_uuid import UUID as R_UUID
+
+logger = logging.getLogger(__name__)
 
 __all__ = [
     "Base",
@@ -710,23 +713,32 @@ class Database:
         event : Event
             The event to be added.
         silence : bool, optional
-            Show information in std output. The default is True.
+            Whether to suppress informational log messages. The default is True.
 
         """
 
         def _ignore() -> None:
             if not silence:
-                print("It was stored. Pass")
+                logger.info(
+                    "Event %s: Unchanged in local database",
+                    event.id,
+                )
 
         def _update() -> None:
-            if not silence:
-                print("It was stored. Updating")
             self._update_event_view(self._create_view_from_event(event))
+            if not silence:
+                logger.info(
+                    "Event %s: Updated in local database",
+                    event.id,
+                )
 
         def _store() -> None:
-            if not silence:
-                print("It's new. Inserting")
             self._insert_event_view(self._create_view_from_event(event))
+            if not silence:
+                logger.info(
+                    "Event %s: Inserted into local database",
+                    event.id,
+                )
 
         # It's in the database ?
         view_from_database = self.get_view_by_id(R_UUID(event.id))
