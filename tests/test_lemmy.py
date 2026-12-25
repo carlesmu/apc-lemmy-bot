@@ -343,6 +343,43 @@ def test_create_event_post_does_not_retry_creation_when_lookup_fails(
     assert isinstance(exc_info.value.__cause__, RuntimeError)
 
 
+def test_create_event_post_returns_wrapped_existing_post_before_creation(
+    event: Event,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """An existing post found before creation uses the standard response."""
+    existing_post = {
+        "post": {
+            "name": "Test title",
+            "published": datetime.datetime.now(tz=datetime.UTC).isoformat(),
+        }
+    }
+    calls = {"create": 0, "find": 0}
+
+    def fake_create_post(*_args: object, **_kwargs: object) -> None:
+        calls["create"] += 1
+        msg = "Post creation should be skipped"
+        raise AssertionError(msg)
+
+    def fake_find_post(*_args: object, **_kwargs: object) -> dict[str, Any]:
+        calls["find"] += 1
+        return existing_post
+
+    monkeypatch.setattr(lemmy, "_create_post", fake_create_post)
+    monkeypatch.setattr(lemmy, "_find_post_with_retries", fake_find_post)
+
+    result = lemmy.create_event_post(
+        event,
+        object(),  # type: ignore[arg-type]
+        retries=3,
+        check_delay=0.0,
+        check_before_create=True,
+    )
+
+    assert result == {"post_view": existing_post}
+    assert calls == {"create": 0, "find": 1}
+
+
 def test_create_event_post_returns_existing_post_after_network_error(
     event: Event,
     monkeypatch: pytest.MonkeyPatch,
@@ -379,7 +416,7 @@ def test_create_event_post_returns_existing_post_after_network_error(
         retry_delay=0.0,
     )
 
-    assert result == existing_post
+    assert result == {"post_view": existing_post}
     assert calls["create"] == 1
     assert calls["find"] == 1
 
@@ -530,7 +567,7 @@ def test_create_event_post_checks_before_create(
         retry_delay=0.0,
     )
 
-    assert result == existing_post
+    assert result == {"post_view": existing_post}
     assert calls["create"] == 0
     assert calls["find"] == 1
 
@@ -570,7 +607,7 @@ def test_create_event_post_retries_preflight_lookup(
         check_delay=0.0,
     )
 
-    assert result == existing_post
+    assert result == {"post_view": existing_post}
     assert calls["find"] == 2
     assert calls["create"] == 0
 

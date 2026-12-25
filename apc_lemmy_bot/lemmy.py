@@ -449,7 +449,7 @@ def create_event_post(
                 title,
                 community,
             )
-            return existing
+            return {"post_view": existing}
 
     last_error: Exception | None = None
 
@@ -508,7 +508,7 @@ def create_event_post(
                         title,
                         community,
                     )
-                    return existing
+                    return {"post_view": existing}
                 logger.warning(
                     "Post %r found in community %r but it is not recent, "
                     "ignoring it and retrying.",
