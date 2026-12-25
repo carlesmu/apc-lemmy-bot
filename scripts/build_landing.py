@@ -20,6 +20,7 @@
 """Build the landing page and prepare the documentation publication."""
 
 import html
+import json
 import os
 import re
 import shutil
@@ -43,6 +44,7 @@ PLACEHOLDER = "<!-- VERSIONS_PLACEHOLDER -->"
 RELEASE_PLACEHOLDER = "<!-- RELEASE_PLACEHOLDER -->"
 RELEASE_URL_SCHEME = "https"
 RELEASE_URL_HOST = "github.com"
+RELEASES_FILE_ENV = "GITHUB_RELEASES_FILE"
 
 MIN_VERSION = (0, 8, 0)
 VERSION_PATTERN = re.compile(r"(\d+)\.(\d+)\.(\d+)")
@@ -243,6 +245,78 @@ def discover_versions() -> tuple[list[str], str, bool]:
         return tags, version, False
 
     return tags, current_tag[1:], True
+
+
+def load_release_metadata(
+    path: Path,
+) -> dict[str, dict[str, str]]:
+    """
+    Load published stable releases from a GitHub REST API response.
+
+    Parameters
+    ----------
+    path : Path
+        Path to the JSON response returned by the GitHub releases endpoint.
+
+    Returns
+    -------
+    dict
+        Release metadata indexed by Git tag.
+
+    Raises
+    ------
+    ValueError
+        If the JSON response does not have the expected structure.
+    """
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        msg = f"Invalid GitHub releases JSON: {path}"
+        raise ValueError(msg) from exc
+
+    if not isinstance(payload, list):
+        msg = f"GitHub releases response must be a JSON array: {path}"
+        raise TypeError(msg)
+
+    releases: dict[str, dict[str, str]] = {}
+
+    for release in payload:
+        if not isinstance(release, dict):
+            msg = f"Invalid GitHub release entry in {path}"
+            raise TypeError(msg)
+
+        draft = release.get("draft")
+        prerelease = release.get("prerelease")
+
+        if not isinstance(draft, bool) or not isinstance(prerelease, bool):
+            msg = f"Invalid release status fields in {path}"
+            raise TypeError(msg)
+
+        if draft or prerelease:
+            continue
+
+        tag = release.get("tag_name")
+        published_at = release.get("published_at")
+        html_url = release.get("html_url")
+
+        if (
+            not isinstance(tag, str)
+            or not isinstance(published_at, str)
+            or not isinstance(html_url, str)
+        ):
+            msg = f"Invalid published release field types in {path}"
+            raise TypeError(msg)
+
+        if not tag or not published_at or not html_url:
+            msg = f"Incomplete published release metadata in {path}"
+            raise ValueError(msg)
+
+        releases[tag] = {
+            "published_at": published_at,
+            "html_url": html_url,
+        }
+
+    return releases
 
 
 def _release_details(
@@ -485,7 +559,13 @@ def main() -> int:
 
         tags, current_version, head_is_tagged = discover_versions()
 
-        build_landing_page(tags)
+        releases_file = os.environ.get(RELEASES_FILE_ENV)
+        releases = (
+            load_release_metadata(Path(releases_file))
+            if releases_file is not None
+            else {}
+        )
+        build_landing_page(tags, releases)
         prepare_publication(current_version, tags, head_is_tagged)
 
     except (

@@ -96,7 +96,26 @@ jobs:
         run: >-
           poetry run task test
 
+      - name: Fetch GitHub release metadata
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p build
+
+          gh api --paginate --slurp \
+            "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
+            | jq 'add' > build/github-releases.json
+
+          jq -e 'type == "array"' build/github-releases.json > /dev/null
+
+          echo "Fetched $(jq 'length' build/github-releases.json) release records."
+
       - name: Build HTML documentation
+        env:
+          GITHUB_RELEASES_FILE: ${{ github.workspace }}/build/github-releases.json
         run: poetry run task docs-html
 
       - name: Remove coverage .gitignore files
