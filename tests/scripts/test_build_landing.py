@@ -294,6 +294,101 @@ def test_build_versions_html() -> None:
     assert '<a href="versions/1.1.0/">Docs</a>' in result
 
 
+def test_load_release_metadata_filters_unpublished_releases(
+    tmp_path: Path,
+) -> None:
+    """Drafts and prereleases must not be included in release metadata."""
+    source = tmp_path / "releases.json"
+    source.write_text(
+        """[
+            {
+                "tag_name": "v1.2.0",
+                "published_at": "2026-12-24T12:30:00Z",
+                "html_url": "https://github.com/carlesmu/apc-lemmy-bot/releases/tag/v1.2.0",
+                "draft": false,
+                "prerelease": false
+            },
+            {
+                "tag_name": "v1.3.0",
+                "draft": false,
+                "prerelease": true
+            },
+            {
+                "tag_name": "v1.4.0",
+                "draft": true,
+                "prerelease": false
+            }
+        ]""",
+        encoding="utf-8",
+    )
+
+    assert build_landing.load_release_metadata(source) == {
+        "v1.2.0": {
+            "published_at": "2026-12-24T12:30:00Z",
+            "html_url": (
+                "https://github.com/carlesmu/apc-lemmy-bot/releases/tag/v1.2.0"
+            ),
+        }
+    }
+
+
+def test_load_release_metadata_rejects_invalid_payload(
+    tmp_path: Path,
+) -> None:
+    """A response that is not a JSON array must be rejected."""
+    source = tmp_path / "releases.json"
+    source.write_text("{}", encoding="utf-8")
+
+    with pytest.raises(TypeError, match="JSON array"):
+        build_landing.load_release_metadata(source)
+
+
+@pytest.mark.parametrize(
+    ("payload", "message"),
+    [
+        ("[null]", "Invalid GitHub release entry"),
+        (
+            '[{"draft": "false", "prerelease": false}]',
+            "Invalid release status fields",
+        ),
+    ],
+)
+def test_load_release_metadata_rejects_invalid_release_types(
+    tmp_path: Path,
+    payload: str,
+    message: str,
+) -> None:
+    """Invalid release entries and status types must raise TypeError."""
+    source = tmp_path / "releases.json"
+    source.write_text(payload, encoding="utf-8")
+
+    with pytest.raises(TypeError, match=message):
+        build_landing.load_release_metadata(source)
+
+
+def test_build_versions_html_with_release_metadata() -> None:
+    """Matching releases must include their publication date and notes."""
+    releases = {
+        "v1.2.0": {
+            "published_at": "2026-12-24T12:30:00Z",
+            "html_url": (
+                "https://github.com/carlesmu/apc-lemmy-bot/releases/tag/v1.2.0"
+            ),
+        }
+    }
+
+    result = build_landing.build_versions_html(
+        ["v1.2.0", "v1.1.0"],
+        releases,
+    )
+
+    assert '<time datetime="2026-12-24">2026-12-24</time>' in result
+    assert "Release notes</a>" in result
+    assert "v1.1.0" in result
+    assert result.count("Release notes") == 1
+    assert len(result.splitlines()) == 2
+
+
 def test_build_versions_html_without_tags() -> None:
     """An empty version list must display an explanatory message."""
     assert "No released versions available" in (
@@ -301,15 +396,95 @@ def test_build_versions_html_without_tags() -> None:
     )
 
 
+def test_build_release_html_uses_latest_published_release() -> None:
+    """The highlighted release must be selected by publication date."""
+    releases = {
+        "v1.2.0": {
+            "published_at": "2026-12-20T12:00:00Z",
+            "html_url": (
+                "https://github.com/carlesmu/apc-lemmy-bot/releases/tag/v1.2.0"
+            ),
+        },
+        "v1.1.0": {
+            "published_at": "2026-12-24T12:00:00Z",
+            "html_url": (
+                "https://github.com/carlesmu/apc-lemmy-bot/releases/tag/v1.1.0"
+            ),
+        },
+    }
+
+    result = build_landing.build_release_html(
+        ["v1.2.0", "v1.1.0"],
+        releases,
+    )
+
+    assert "v1.1.0" in result
+    assert "2026-12-24" in result
+    assert "v1.2.0" not in result
+
+
+def test_build_release_html_without_matching_releases() -> None:
+    """No matching release must produce an explanatory message."""
+    result = build_landing.build_release_html(
+        ["v1.2.0"],
+        {
+            "v9.9.9": {
+                "published_at": "2026-12-24T12:00:00Z",
+                "html_url": (
+                    "https://github.com/carlesmu/apc-lemmy-bot/"
+                    "releases/tag/v9.9.9"
+                ),
+            }
+        },
+    )
+
+    assert "No published GitHub releases available" in result
+
+
+@pytest.mark.parametrize(
+    ("published_at", "html_url"),
+    [
+        (
+            "not-a-date",
+            "https://github.com/carlesmu/apc-lemmy-bot/releases/tag/v1.2.0",
+        ),
+        (
+            "2026-12-24T12:00:00Z",
+            "javascript:alert(1)",
+        ),
+        (
+            "2026-12-24T12:00:00Z",
+            "https://example.com/releases/tag/v1.2.0",
+        ),
+    ],
+)
+def test_build_versions_html_rejects_invalid_release_metadata(
+    published_at: str,
+    html_url: str,
+) -> None:
+    """Invalid dates and non-canonical release URLs must be rejected."""
+    with pytest.raises(ValueError, match="Invalid"):
+        build_landing.build_versions_html(
+            ["v1.2.0"],
+            {
+                "v1.2.0": {
+                    "published_at": published_at,
+                    "html_url": html_url,
+                }
+            },
+        )
+
+
 def test_build_landing_page(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The landing page must replace its version placeholder."""
+    """The landing page must replace both metadata placeholders."""
     template = tmp_path / "template.html"
     output = tmp_path / "site" / "index.html"
     template.write_text(
-        f"<html>{build_landing.PLACEHOLDER}</html>",
+        f"<html>{build_landing.PLACEHOLDER}"
+        f"{build_landing.RELEASE_PLACEHOLDER}</html>",
         encoding="utf-8",
     )
     monkeypatch.setattr(build_landing, "TEMPLATE", template)
@@ -319,8 +494,10 @@ def test_build_landing_page(
 
     content = output.read_text(encoding="utf-8")
     assert build_landing.PLACEHOLDER not in content
+    assert build_landing.RELEASE_PLACEHOLDER not in content
     assert "versions/1.2.0/" in content
     assert "coverage/1.2.0/" in content
+    assert "No published GitHub releases available" in content
 
 
 def test_build_landing_page_rejects_missing_template(
@@ -347,7 +524,8 @@ def test_build_landing_page_rejects_invalid_placeholder_count(
     """The template must contain exactly one version placeholder."""
     template = tmp_path / "template.html"
     template.write_text(
-        build_landing.PLACEHOLDER * placeholder_count,
+        build_landing.PLACEHOLDER * placeholder_count
+        + build_landing.RELEASE_PLACEHOLDER,
         encoding="utf-8",
     )
     monkeypatch.setattr(build_landing, "TEMPLATE", template)
@@ -508,11 +686,65 @@ def test_main_skips_publication_with_untagged_head_in_ci(
     assert "skipping publication preparation" in capsys.readouterr().out
 
 
+def test_main_loads_release_metadata_from_environment(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The configured JSON file must be passed to the landing page builder."""
+    source = tmp_path / "releases.json"
+    source.write_text(
+        """[
+            {
+                "tag_name": "v1.2.0",
+                "published_at": "2026-12-24T12:30:00Z",
+                "html_url": "https://github.com/carlesmu/apc-lemmy-bot/releases/tag/v1.2.0",
+                "draft": false,
+                "prerelease": false
+            }
+        ]""",
+        encoding="utf-8",
+    )
+
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    monkeypatch.setenv(build_landing.RELEASES_FILE_ENV, str(source))
+    monkeypatch.setattr(
+        build_landing,
+        "discover_versions",
+        lambda: (["v1.2.0"], "1.2.0", True),
+    )
+
+    received = []
+
+    monkeypatch.setattr(
+        build_landing,
+        "build_landing_page",
+        lambda _tags, releases: received.append(releases),
+    )
+    monkeypatch.setattr(
+        build_landing,
+        "prepare_publication",
+        lambda _version, _tags, _tagged: None,
+    )
+
+    assert build_landing.main() == 0
+    assert received == [
+        {
+            "v1.2.0": {
+                "published_at": "2026-12-24T12:30:00Z",
+                "html_url": (
+                    "https://github.com/carlesmu/apc-lemmy-bot/releases/tag/v1.2.0"
+                ),
+            }
+        }
+    ]
+
+
 def test_main_returns_zero(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """The main function must return zero when publication succeeds."""
     monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    monkeypatch.delenv(build_landing.RELEASES_FILE_ENV, raising=False)
     monkeypatch.setattr(
         build_landing,
         "discover_versions",
@@ -521,7 +753,7 @@ def test_main_returns_zero(
     monkeypatch.setattr(
         build_landing,
         "build_landing_page",
-        lambda _tags: None,
+        lambda _tags, _releases: None,
     )
     monkeypatch.setattr(
         build_landing,

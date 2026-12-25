@@ -19,13 +19,17 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Build the landing page and prepare the documentation publication."""
 
+import html
+import json
 import os
 import re
 import shutil
 import subprocess
 import sys
 import tomllib
+from datetime import UTC, datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -37,6 +41,10 @@ HTML_DOCS = ROOT / "docs/build/html"
 HTML_COVERAGE = ROOT / "build/htmlcov"
 
 PLACEHOLDER = "<!-- VERSIONS_PLACEHOLDER -->"
+RELEASE_PLACEHOLDER = "<!-- RELEASE_PLACEHOLDER -->"
+RELEASE_URL_SCHEME = "https"
+RELEASE_URL_HOST = "github.com"
+RELEASES_FILE_ENV = "GITHUB_RELEASES_FILE"
 
 MIN_VERSION = (0, 8, 0)
 VERSION_PATTERN = re.compile(r"(\d+)\.(\d+)\.(\d+)")
@@ -239,7 +247,123 @@ def discover_versions() -> tuple[list[str], str, bool]:
     return tags, current_tag[1:], True
 
 
-def build_versions_html(tags: list[str]) -> str:
+def load_release_metadata(
+    path: Path,
+) -> dict[str, dict[str, str]]:
+    """
+    Load published stable releases from a GitHub REST API response.
+
+    Parameters
+    ----------
+    path : Path
+        Path to the JSON response returned by the GitHub releases endpoint.
+
+    Returns
+    -------
+    dict
+        Release metadata indexed by Git tag.
+
+    Raises
+    ------
+    ValueError
+        If the JSON response does not have the expected structure.
+    """
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        msg = f"Invalid GitHub releases JSON: {path}"
+        raise ValueError(msg) from exc
+
+    if not isinstance(payload, list):
+        msg = f"GitHub releases response must be a JSON array: {path}"
+        raise TypeError(msg)
+
+    releases: dict[str, dict[str, str]] = {}
+
+    for release in payload:
+        if not isinstance(release, dict):
+            msg = f"Invalid GitHub release entry in {path}"
+            raise TypeError(msg)
+
+        draft = release.get("draft")
+        prerelease = release.get("prerelease")
+
+        if not isinstance(draft, bool) or not isinstance(prerelease, bool):
+            msg = f"Invalid release status fields in {path}"
+            raise TypeError(msg)
+
+        if draft or prerelease:
+            continue
+
+        tag = release.get("tag_name")
+        published_at = release.get("published_at")
+        html_url = release.get("html_url")
+
+        if (
+            not isinstance(tag, str)
+            or not isinstance(published_at, str)
+            or not isinstance(html_url, str)
+        ):
+            msg = f"Invalid published release field types in {path}"
+            raise TypeError(msg)
+
+        if not tag or not published_at or not html_url:
+            msg = f"Incomplete published release metadata in {path}"
+            raise ValueError(msg)
+
+        releases[tag] = {
+            "published_at": published_at,
+            "html_url": html_url,
+        }
+
+    return releases
+
+
+def _release_details(
+    tag: str,
+    releases: dict[str, dict[str, str]],
+) -> tuple[datetime, str] | None:
+    """Validate and return the publication date and URL for a release."""
+    if (metadata := releases.get(tag)) is None:
+        return None
+
+    published_at = metadata.get("published_at")
+    html_url = metadata.get("html_url")
+
+    if not published_at or not html_url:
+        msg = f"Incomplete release metadata for {tag}"
+        raise ValueError(msg)
+
+    try:
+        published = datetime.fromisoformat(published_at)
+    except ValueError as exc:
+        msg = f"Invalid publication date for {tag}: {published_at}"
+        raise ValueError(msg) from exc
+
+    if published.tzinfo is None:
+        msg = f"Publication date must include a timezone for {tag}"
+        raise ValueError(msg)
+
+    parsed_url = urlsplit(html_url)
+    expected_path = f"/carlesmu/apc-lemmy-bot/releases/tag/{tag}"
+
+    if (
+        parsed_url.scheme != RELEASE_URL_SCHEME
+        or parsed_url.netloc != RELEASE_URL_HOST
+        or parsed_url.path != expected_path
+        or parsed_url.username is not None
+        or parsed_url.password is not None
+    ):
+        msg = f"Invalid GitHub release URL for {tag}: {html_url}"
+        raise ValueError(msg)
+
+    return published.astimezone(UTC), html.escape(html_url, quote=True)
+
+
+def build_versions_html(
+    tags: list[str],
+    releases: dict[str, dict[str, str]] | None = None,
+) -> str:
     """
     Build the HTML for the versions list.
 
@@ -247,6 +371,8 @@ def build_versions_html(tags: list[str]) -> str:
     ----------
     tags : list of str
         Version tags sorted from newest to oldest.
+    releases : dict, optional
+        Release metadata indexed by version tag.
 
     Returns
     -------
@@ -256,23 +382,64 @@ def build_versions_html(tags: list[str]) -> str:
     if not tags:
         return "    <li>No released versions available.</li>"
 
+    release_data = releases or {}
     lines = []
 
     for tag in tags:
-        version = tag[1:]
+        version = html.escape(tag[1:])
+        safe_tag = html.escape(tag)
+        release_link = ""
+        if (details := _release_details(tag, release_data)) is not None:
+            published, url = details
+            release_date = published.date().isoformat()
+            release_link = (
+                f' <span class="version-release">Released '
+                f'<time datetime="{release_date}">{release_date}</time> · '
+                f'<a href="{url}">Release notes</a></span>'
+            )
 
         lines.append(
-            f"    <li>{tag} "
+            f"    <li>{safe_tag} "
             f'<span class="version-links">'
             f'<a href="versions/{version}/">Docs</a> '
             f'<a href="coverage/{version}/">Coverage</a>'
-            f"</span></li>"
+            f"</span>{release_link}</li>"
         )
 
     return "\n".join(lines)
 
 
-def build_landing_page(tags: list[str]) -> None:
+def build_release_html(
+    tags: list[str],
+    releases: dict[str, dict[str, str]] | None = None,
+) -> str:
+    """Build the highlighted entry for the most recently published release."""
+    release_data = releases or {}
+    published_releases = []
+
+    for tag in tags:
+        if (details := _release_details(tag, release_data)) is not None:
+            published, url = details
+            published_releases.append((published, tag, url))
+
+    if not published_releases:
+        return "<p>No published GitHub releases available.</p>"
+
+    published, tag, url = max(published_releases)
+    release_date = published.date().isoformat()
+    safe_tag = html.escape(tag)
+
+    return (
+        f"<p>{safe_tag} · Released "
+        f'<time datetime="{release_date}">{release_date}</time> · '
+        f'<a href="{url}">Release notes</a></p>'
+    )
+
+
+def build_landing_page(
+    tags: list[str],
+    releases: dict[str, dict[str, str]] | None = None,
+) -> None:
     """
     Generate the documentation landing page.
 
@@ -280,6 +447,8 @@ def build_landing_page(tags: list[str]) -> None:
     ----------
     tags : list of str
         Available version tags.
+    releases : dict, optional
+        Release metadata indexed by version tag.
     """
     if not TEMPLATE.is_file():
         msg = f"Template not found: {TEMPLATE}"
@@ -287,13 +456,18 @@ def build_landing_page(tags: list[str]) -> None:
 
     content = TEMPLATE.read_text(encoding="utf-8")
 
-    if content.count(PLACEHOLDER) != 1:
-        msg = f"Template must contain exactly one {PLACEHOLDER}"
-        raise ValueError(msg)
+    for placeholder in (PLACEHOLDER, RELEASE_PLACEHOLDER):
+        if content.count(placeholder) != 1:
+            msg = f"Template must contain exactly one {placeholder}"
+            raise ValueError(msg)
 
     content = content.replace(
         PLACEHOLDER,
-        build_versions_html(tags),
+        build_versions_html(tags, releases),
+    )
+    content = content.replace(
+        RELEASE_PLACEHOLDER,
+        build_release_html(tags, releases),
     )
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
@@ -385,7 +559,13 @@ def main() -> int:
 
         tags, current_version, head_is_tagged = discover_versions()
 
-        build_landing_page(tags)
+        releases_file = os.environ.get(RELEASES_FILE_ENV)
+        releases = (
+            load_release_metadata(Path(releases_file))
+            if releases_file is not None
+            else {}
+        )
+        build_landing_page(tags, releases)
         prepare_publication(current_version, tags, head_is_tagged)
 
     except (
