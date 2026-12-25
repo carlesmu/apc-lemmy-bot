@@ -16,6 +16,7 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Tests for the apc_lemmy_bot.database module."""
 
+import logging
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -135,6 +136,84 @@ def test_add_event_ignores_identical_event(
     updated_view = database.get_view_by_id(R_UUID(original.id))
     assert updated_view is not None
     assert updated_view.extended.stored_timestamp == first_stored
+
+
+def test_add_event_logs_inserted_result(
+    database: Database,
+    event_factory: Callable[..., Event],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Inserting an event must log its local database outcome."""
+    event = event_factory()
+
+    with caplog.at_level(
+        logging.INFO,
+        logger="apc_lemmy_bot.database",
+    ):
+        database.add_event(event, silence=False)
+
+    assert caplog.messages == [
+        f"Event {event.id}: Inserted into local database"
+    ]
+
+
+def test_add_event_logs_updated_result(
+    database: Database,
+    event_factory: Callable[..., Event],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Updating an event must log its local database outcome."""
+    original = event_factory(title="Original title")
+    database.add_event(original)
+
+    updated = event_factory(title="Updated title")
+
+    with caplog.at_level(
+        logging.INFO,
+        logger="apc_lemmy_bot.database",
+    ):
+        database.add_event(updated, silence=False)
+
+    assert caplog.messages == [
+        f"Event {updated.id}: Updated in local database"
+    ]
+
+
+def test_add_event_logs_unchanged_result(
+    database: Database,
+    event_factory: Callable[..., Event],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """An unchanged event must log its local database outcome."""
+    event = event_factory()
+    database.add_event(event)
+
+    with caplog.at_level(
+        logging.INFO,
+        logger="apc_lemmy_bot.database",
+    ):
+        database.add_event(event_factory(), silence=False)
+
+    assert caplog.messages == [
+        f"Event {event.id}: Unchanged in local database"
+    ]
+
+
+def test_add_event_suppresses_outcome_log_when_silent(
+    database: Database,
+    event_factory: Callable[..., Event],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Silent mode must suppress the outcome log."""
+    event = event_factory()
+
+    with caplog.at_level(
+        logging.INFO,
+        logger="apc_lemmy_bot.database",
+    ):
+        database.add_event(event, silence=True)
+
+    assert caplog.records == []
 
 
 def test_update_event_view_updates_last_change(
