@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>apc_lemmy_bot.database &mdash; apc-lemmy-bot 0.10.1 documentation</title>
+  <title>apc_lemmy_bot.database &mdash; apc-lemmy-bot 0.10.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
@@ -13,7 +13,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=261ea15a"></script>
+      <script src="../../_static/documentation_options.js?v=11e62b30"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -102,6 +102,7 @@
 <span class="sd">"""apc_lemmy_bot database module."""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">TracebackType</span>
@@ -121,6 +122,8 @@
 <span class="c1"># &gt; type for Python type &lt;class 'apc_lemmy_bot.resilient_uuid.UUID'&gt; inside the</span>
 <span class="c1"># &gt; 'id_uuid' attribute Mapped annotation</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">apc_lemmy_bot.resilient_uuid</span><span class="w"> </span><span class="kn">import</span> <span class="n">UUID</span> <span class="k">as</span> <span class="n">R_UUID</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
     <span class="s2">"Base"</span><span class="p">,</span>
@@ -868,23 +871,32 @@
 <span class="sd">        event : Event</span>
 <span class="sd">            The event to be added.</span>
 <span class="sd">        silence : bool, optional</span>
-<span class="sd">            Show information in std output. The default is True.</span>
+<span class="sd">            Whether to suppress informational log messages. The default is True.</span>
 
 <span class="sd">        """</span>
 
         <span class="k">def</span><span class="w"> </span><span class="nf">_ignore</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="n">silence</span><span class="p">:</span>
-                <span class="nb">print</span><span class="p">(</span><span class="s2">"It was stored. Pass"</span><span class="p">)</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                    <span class="s2">"Event </span><span class="si">%s</span><span class="s2">: Unchanged in local database"</span><span class="p">,</span>
+                    <span class="n">event</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+                <span class="p">)</span>
 
         <span class="k">def</span><span class="w"> </span><span class="nf">_update</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="n">silence</span><span class="p">:</span>
-                <span class="nb">print</span><span class="p">(</span><span class="s2">"It was stored. Updating"</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_update_event_view</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_create_view_from_event</span><span class="p">(</span><span class="n">event</span><span class="p">))</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">silence</span><span class="p">:</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                    <span class="s2">"Event </span><span class="si">%s</span><span class="s2">: Updated in local database"</span><span class="p">,</span>
+                    <span class="n">event</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+                <span class="p">)</span>
 
         <span class="k">def</span><span class="w"> </span><span class="nf">_store</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="n">silence</span><span class="p">:</span>
-                <span class="nb">print</span><span class="p">(</span><span class="s2">"It's new. Inserting"</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_insert_event_view</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_create_view_from_event</span><span class="p">(</span><span class="n">event</span><span class="p">))</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">silence</span><span class="p">:</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                    <span class="s2">"Event </span><span class="si">%s</span><span class="s2">: Inserted into local database"</span><span class="p">,</span>
+                    <span class="n">event</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+                <span class="p">)</span>
 
         <span class="c1"># It's in the database ?</span>
         <span class="n">view_from_database</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_view_by_id</span><span class="p">(</span><span class="n">R_UUID</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">id</span><span class="p">))</span>

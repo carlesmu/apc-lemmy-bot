@@ -919,7 +919,7 @@ Module Contents
               The event to be added.
 
           **silence** : bool, optional
-              Show information in std output. The default is True.
+              Whether to suppress informational log messages. The default is True.
 
 
 
