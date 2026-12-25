@@ -1,3 +1,10 @@
+## v0.10.2 (2026-12-26)
+
+### Fix
+
+- **core**: log per-event database synchronization outcomes
+- **core**: preserve response shape for recovered posts
+
 ## v0.10.1 (2026-12-25)
 
 ### Fix
