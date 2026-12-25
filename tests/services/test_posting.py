@@ -18,13 +18,16 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Tests for the apc_lemmy_bot.services.posting module."""
 
+import datetime
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
+from requests.exceptions import Timeout as RequestsTimeout
 
+from apc_lemmy_bot import lemmy
 from apc_lemmy_bot.event import Event
 from apc_lemmy_bot.services import posting
 
@@ -164,6 +167,42 @@ def test_post_event_happy_path_without_image(
         assert result == {
             "post_view": {"post": {"ap_id": "https://lemmy.ml/post/1"}}
         }
+
+
+def test_post_event_returns_existing_post_after_network_error(
+    event: Event,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A post recovered after a timeout is returned without raising KeyError."""
+    existing_post = {
+        "post": {
+            "name": "Test title",
+            "published": datetime.datetime.now(tz=datetime.UTC).isoformat(),
+            "ap_id": "https://lemmy.ml/post/1",
+        }
+    }
+
+    def fake_create_post(*_args: object, **_kwargs: object) -> None:
+        msg = "timeout"
+        raise RequestsTimeout(msg)
+
+    def fake_find_post(*_args: object, **_kwargs: object) -> dict[str, Any]:
+        return existing_post
+
+    monkeypatch.setattr(posting, "login", lambda *_a, **_kw: object())
+    monkeypatch.setattr(lemmy, "_create_post", fake_create_post)
+    monkeypatch.setattr(lemmy, "_find_post_with_retries", fake_find_post)
+    monkeypatch.setattr(lemmy, "sleep_before_retry", lambda *_a, **_kw: None)
+
+    result = posting.post_event(
+        event,
+        "https://lemmy.ml",
+        "user",
+        "password",
+        "community@lemmy.ml",
+    )
+
+    assert result == {"post_view": existing_post}
 
 
 def test_post_event_propagates_lemmy_error_on_login_error(

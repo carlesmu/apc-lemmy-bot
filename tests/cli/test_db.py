@@ -20,6 +20,7 @@
 
 import datetime
 import logging
+from collections.abc import Callable
 from types import SimpleNamespace
 from typing import Any
 from unittest.mock import MagicMock
@@ -27,10 +28,14 @@ from uuid import UUID
 
 import pytest
 import typer
+from requests.exceptions import Timeout as RequestsTimeout
 
-from apc_lemmy_bot import apc_lb_conf
+from apc_lemmy_bot import apc_lb_conf, lemmy
 from apc_lemmy_bot.cli.db import _handle_from, _handle_to
+from apc_lemmy_bot.database import Database
+from apc_lemmy_bot.event import Event
 from apc_lemmy_bot.exceptions import LemmyError
+from apc_lemmy_bot.services import posting
 
 
 def _fake_event(
@@ -221,6 +226,61 @@ def test_handle_to_lemmy_posts_a_random_event(
     database_obj.update_posted_event.assert_called_once_with(
         UUID(event.id), "https://lemmy.ml/post/1"
     )
+
+
+def test_handle_to_lemmy_persists_recovered_post_and_skips_second_run(
+    database: Database,
+    event_factory: Callable[..., Event],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A recovered post is persisted and not published again."""
+    _configure_lemmy(monkeypatch)
+
+    now = datetime.datetime.now(tz=datetime.UTC)
+    event = event_factory(
+        date=now.date().isoformat(),
+        month=str(now.month),
+        day=str(now.day),
+    )
+    database.add_event(event, silence=True)
+
+    existing_post = {
+        "post": {
+            "name": "Test title",
+            "published": now.isoformat(),
+            "ap_id": "https://lemmy.ml/post/1",
+        },
+    }
+    calls = {"create": 0, "find": 0}
+
+    def fake_create_post(*_args: object, **_kwargs: object) -> None:
+        calls["create"] += 1
+        msg = "timeout"
+        raise RequestsTimeout(msg)
+
+    def fake_find_post(*_args: object, **_kwargs: object) -> dict[str, Any]:
+        calls["find"] += 1
+        return existing_post
+
+    monkeypatch.setattr(posting, "login", lambda *_a, **_kw: object())
+    monkeypatch.setattr(lemmy, "_create_post", fake_create_post)
+    monkeypatch.setattr(lemmy, "_find_post_with_retries", fake_find_post)
+    monkeypatch.setattr(lemmy, "sleep_before_retry", lambda *_a, **_kw: None)
+
+    _handle_to(database, "LEMMY", now, "txt", silence=True)
+
+    stored_view = database.get_view_by_id(UUID(event.id))
+    assert stored_view is not None
+    assert len(stored_view.posted) == 1
+    assert stored_view.posted[0].url == "https://lemmy.ml/post/1"
+
+    # A second execution must not select or publish the same event.
+    _handle_to(database, "LEMMY", now, "txt", silence=True)
+
+    assert calls == {"create": 1, "find": 1}
+    stored_view = database.get_view_by_id(UUID(event.id))
+    assert stored_view is not None
+    assert len(stored_view.posted) == 1
 
 
 def test_handle_to_lemmy_handles_no_views(
