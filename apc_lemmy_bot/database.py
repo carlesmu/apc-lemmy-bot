@@ -485,7 +485,10 @@ class Database:
             try:
                 _img = Database._read_image(req)
             except urllib.error.URLError as err:
-                print(f"Warning: Error {err}. We try again ...")
+                logger.warning(
+                    "Image download failed: %s. Retrying...",
+                    err,
+                )
                 with urllib.request.urlopen(req) as response:
                     _img = response.read()
 
