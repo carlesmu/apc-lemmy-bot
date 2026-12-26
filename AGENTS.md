@@ -57,6 +57,8 @@ not in the commit. The trailer is only the machine-readable summary.
 - Do not use `assert` for control flow; raise explicit exceptions.
 - Do not mutate the global `apc_lb_conf` outside `apc_lemmy_bot/cli/`.
 - New public functions and classes must have tests under `tests/`.
+- Follow all requirements in `CONTRIBUTING.md`; its development workflow
+  and conventions are mandatory.
 
 ## Structure
 

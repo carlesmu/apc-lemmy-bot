@@ -298,6 +298,44 @@ description separated by a hyphen (for example, `fix/login-default`,
 - Use `ruff format`; line length is defined in `[tool.ruff]`.
 - No trailing whitespace.
 
+### CLI output and logging
+
+Keep functional output separate from operational messages:
+
+- **`stdout`** is reserved for functional output intended for the user
+  or another program, such as event data and version information. Use
+  Python's standard `print()` for simple output.
+- **`stderr`** is used for operational progress, diagnostics, warnings,
+  and errors. Use the standard `logging` module for these messages,
+  with a module-level logger created using
+  `logging.getLogger(__name__)`.
+- Use `typer.echo()` when you need its specific terminal-output handling;
+  it is not a replacement for ordinary `print()` calls.
+- Use Rich for structured, formatted, or styled terminal output.
+
+Use logging levels according to the purpose of each message:
+
+- **`DEBUG`**: diagnostic details useful when investigating a problem.
+- **`INFO`**: normal operational progress and status.
+- **`WARNING`**: recoverable problems or unexpected conditions.
+- **`ERROR`**: errors that prevent an operation from completing.
+- **`CRITICAL`**: failures that prevent the application from continuing.
+
+The CLI configures logging centrally in
+`apc_lemmy_bot/cli/__main__.py`. Modules must not configure the root
+logger or add logging handlers.
+
+The `--silence` option suppresses informational progress messages
+where explicitly handled. It must not suppress warnings, errors, or
+functional CLI output.
+
+When testing CLI output and logging:
+
+- Use `capsys` to verify `stdout` and `stderr` separation.
+- Use `caplog` to verify log levels, logger names, and messages.
+- Check that `--silence` suppresses progress messages without hiding
+  warnings or errors.
+
 ## License
 
 By contributing, you agree that your contribution is licensed under
