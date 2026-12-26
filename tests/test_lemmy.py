@@ -775,6 +775,40 @@ def test_upload_img_returns_image_url() -> None:
     assert result == "https://images.example/image.png"
 
 
+def test_upload_img_logs_image_url_at_debug_without_stdout(
+    caplog: pytest.LogCaptureFixture,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Log the uploaded image URL at DEBUG without exposing its delete URL."""
+    uploaded = [
+        {
+            "image_url": "https://images.example/image.png",
+            "delete_url": "https://images.example/delete",
+        }
+    ]
+    fake_client = SimpleNamespace(
+        image=SimpleNamespace(upload=lambda _file_name: uploaded)
+    )
+
+    with caplog.at_level(logging.DEBUG, logger="apc_lemmy_bot.lemmy"):
+        result = lemmy.upload_img(fake_client, "image.png")
+
+    assert result == "https://images.example/image.png"
+    assert capsys.readouterr().out == ""
+
+    records = [
+        record
+        for record in caplog.records
+        if record.name == "apc_lemmy_bot.lemmy"
+    ]
+    assert len(records) == 1
+    assert records[0].levelno == logging.DEBUG
+    assert records[0].getMessage() == (
+        "Uploaded image URL: https://images.example/image.png"
+    )
+    assert "https://images.example/delete" not in caplog.text
+
+
 def test_upload_img_raises_when_upload_is_empty() -> None:
     """Reject an empty image upload response."""
     fake_client = SimpleNamespace(
