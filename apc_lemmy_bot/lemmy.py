@@ -99,7 +99,10 @@ def upload_img(lemmy: Lemmy, file_name: str) -> str:
     ):
         msg = f"Sorry, cannot upload {file_name}: {uploaded}"
         raise LemmyError(msg)
-    print(uploaded)
+    logger.debug(
+        "Uploaded image URL: %s",
+        uploaded[0][_IMAGE_URL_KEY],
+    )
     return f"{uploaded[0][_IMAGE_URL_KEY]}"
 
 

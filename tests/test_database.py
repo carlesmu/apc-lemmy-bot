@@ -16,8 +16,11 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Tests for the apc_lemmy_bot.database module."""
 
+import io
 import logging
 import time
+import urllib.error
+import urllib.request
 from collections.abc import Callable
 from pathlib import Path
 from uuid import UUID
@@ -136,6 +139,125 @@ def test_add_event_ignores_identical_event(
     updated_view = database.get_view_by_id(R_UUID(original.id))
     assert updated_view is not None
     assert updated_view.extended.stored_timestamp == first_stored
+
+
+def test_add_event_retries_image_download_after_url_error(
+    database: Database,
+    event_factory: Callable[..., Event],
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Retry an image download and log a warning after a URL error."""
+    event = event_factory(imgSrc="image.png")
+    calls = {"read_image": 0, "urlopen": 0}
+
+    def fail_initial_download(
+        _request: urllib.request.Request,
+    ) -> bytes:
+        calls["read_image"] += 1
+        msg = "certificate verification failed"
+        raise urllib.error.URLError(msg)
+
+    def retry_image_download(
+        _request: urllib.request.Request,
+    ) -> io.BytesIO:
+        calls["urlopen"] += 1
+        return io.BytesIO(b"image content")
+
+    monkeypatch.setattr(
+        Database,
+        "_read_image",
+        fail_initial_download,
+    )
+    monkeypatch.setattr(
+        "apc_lemmy_bot.database.urllib.request.urlopen",
+        retry_image_download,
+    )
+
+    with caplog.at_level(
+        logging.WARNING,
+        logger="apc_lemmy_bot.database",
+    ):
+        database.add_event(event)
+
+    view = database.get_view_by_id(R_UUID(event.id))
+
+    assert view is not None
+    assert len(view.images) == 1
+    assert view.images[0].img == b"image content"
+    assert calls == {"read_image": 1, "urlopen": 1}
+    assert capsys.readouterr().out == ""
+
+    records = [
+        record
+        for record in caplog.records
+        if record.name == "apc_lemmy_bot.database"
+    ]
+    assert len(records) == 1
+    assert records[0].levelno == logging.WARNING
+    assert "retry" in records[0].getMessage().casefold()
+    assert "certificate verification failed" in records[0].getMessage()
+
+
+def test_add_event_propagates_error_when_image_retry_fails(
+    database: Database,
+    event_factory: Callable[..., Event],
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Propagate the retry error without inserting an incomplete event."""
+    event = event_factory(imgSrc="image.png")
+    calls = {"read_image": 0, "urlopen": 0}
+
+    def fail_initial_download(
+        _request: urllib.request.Request,
+    ) -> bytes:
+        calls["read_image"] += 1
+        msg = "initial failure"
+        raise urllib.error.URLError(msg)
+
+    def fail_retry(
+        _request: urllib.request.Request,
+    ) -> io.BytesIO:
+        calls["urlopen"] += 1
+        msg = "retry failure"
+        raise urllib.error.URLError(msg)
+
+    monkeypatch.setattr(
+        Database,
+        "_read_image",
+        fail_initial_download,
+    )
+    monkeypatch.setattr(
+        "apc_lemmy_bot.database.urllib.request.urlopen",
+        fail_retry,
+    )
+
+    with (
+        caplog.at_level(
+            logging.WARNING,
+            logger="apc_lemmy_bot.database",
+        ),
+        pytest.raises(
+            urllib.error.URLError,
+            match="retry failure",
+        ),
+    ):
+        database.add_event(event)
+
+    assert calls == {"read_image": 1, "urlopen": 1}
+    assert database.get_view_by_id(R_UUID(event.id)) is None
+    assert capsys.readouterr().out == ""
+
+    records = [
+        record
+        for record in caplog.records
+        if record.name == "apc_lemmy_bot.database"
+    ]
+    assert len(records) == 1
+    assert records[0].levelno == logging.WARNING
 
 
 def test_add_event_logs_inserted_result(
