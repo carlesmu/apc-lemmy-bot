@@ -29,6 +29,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from apc_lemmy_bot import apc_lb_conf
 from apc_lemmy_bot.event import Event, get_dated_events
 
 
@@ -147,10 +148,101 @@ def _fake_create_client(_url: str, _key: str) -> MagicMock:
     return client
 
 
+def _preserve_supabase_config(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Restore the shared Supabase configuration after each test."""
+    supabase_config = apc_lb_conf.supabase
+
+    for attribute in (
+        "url",
+        "key",
+        "base_event_url",
+        "base_event_img_url",
+    ):
+        monkeypatch.setattr(
+            supabase_config,
+            attribute,
+            getattr(supabase_config, attribute),
+        )
+
+
+def _fake_create_client_with_data(data: list[object]) -> MagicMock:
+    """Return a mocked Supabase client with the supplied response rows."""
+    client = MagicMock()
+    query = client.table.return_value.select.return_value
+    query.eq.return_value.eq.return_value.execute.return_value = (
+        SimpleNamespace(data=data)
+    )
+    return client
+
+
+def test_get_dated_events_returns_empty_list(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Return an empty list when Supabase finds no dated events."""
+    _preserve_supabase_config(monkeypatch)
+
+    client = _fake_create_client_with_data([])
+    monkeypatch.setattr(
+        "apc_lemmy_bot.event.create_client",
+        MagicMock(return_value=client),
+    )
+
+    events = get_dated_events(
+        date=datetime.date(2026, 12, 4),
+        url="https://example.com",
+        key="test-key",
+        base_event_url="https://example.com/events/",
+        base_event_img_url="https://example.com/images/",
+    )
+
+    assert events == []
+
+
+def test_get_dated_events_builds_events_from_dictionary_rows(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Build Event objects when Supabase returns dictionary rows."""
+    _preserve_supabase_config(monkeypatch)
+
+    row = {"id": "test-event"}
+    client = _fake_create_client_with_data([row])
+    monkeypatch.setattr(
+        "apc_lemmy_bot.event.create_client",
+        MagicMock(return_value=client),
+    )
+
+    expected_event = MagicMock(spec=Event)
+    event_factory = MagicMock(return_value=expected_event)
+    monkeypatch.setattr(
+        "apc_lemmy_bot.event.Event",
+        event_factory,
+    )
+
+    events = get_dated_events(
+        date=datetime.date(2026, 12, 4),
+        url="https://example.com",
+        key="test-key",
+        base_event_url="https://example.com/events/",
+        base_event_img_url="https://example.com/images/",
+    )
+
+    assert events == [expected_event]
+    event_factory.assert_called_once_with(
+        row,
+        "https://example.com/events/",
+        "https://example.com/images/",
+        None,
+    )
+
+
 def test_get_dated_events_rejects_non_dictionary_row(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Raise a TypeError when Supabase returns a non-dictionary event row."""
+    _preserve_supabase_config(monkeypatch)
+
     monkeypatch.setattr(
         "apc_lemmy_bot.event.create_client",
         _fake_create_client,
