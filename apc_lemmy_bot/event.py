@@ -512,8 +512,7 @@ def get_dated_events(
         .eq("day", str(date.day))
         .execute()
     )
-    # Assert we pulled real data.
-    assert len(response.data) > 0
+    # An empty response is valid; validate the type of every returned row.
 
     events: list[Event] = []
     for ev in response.data:
