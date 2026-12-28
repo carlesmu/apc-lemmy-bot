@@ -17,7 +17,6 @@
 
 """apc_lemmy_bot.cli show module."""
 
-import datetime
 import logging
 from typing import Annotated
 
@@ -64,11 +63,7 @@ def show(
     apc_lb_conf.supabase.base_event_img_url = base_event_img_url
 
     if not silence:
-        d_str = (
-            datetime.datetime.strptime(date, "%Y-%m-%d")
-            .astimezone(None)
-            .strftime("%d %B")
-        )
+        d_str = common.parse_cli_date(date).strftime("%d %B")
         logger.info("Fetching events for date %s:", d_str)
 
     supabase_config = SupabaseConfig(

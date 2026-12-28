@@ -86,6 +86,13 @@ def test_version_default() -> None:
     assert common.VERSION is False
 
 
+def test_parse_cli_date_returns_local_time_aware_datetime() -> None:
+    """Parse the CLI date using the local timezone."""
+    expected = datetime.datetime(2026, 12, 4).astimezone(None)
+
+    assert common.parse_cli_date("2026-12-04") == expected
+
+
 def test_fetch_dated_events_converts_cli_options() -> None:
     """Convert the CLI date and language before fetching events."""
     config = SupabaseConfig(

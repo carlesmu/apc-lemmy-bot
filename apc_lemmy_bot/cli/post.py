@@ -15,7 +15,6 @@
 
 """apc_lemmy_bot.cli post module."""
 
-import datetime
 import logging
 import sched
 import time
@@ -147,11 +146,7 @@ def post(
     apc_lb_conf.delay = delay
 
     if not silence:
-        d_str = (
-            datetime.datetime.strptime(date, "%Y-%m-%d")
-            .astimezone(None)
-            .strftime("%d %B")
-        )
+        d_str = common.parse_cli_date(date).strftime("%d %B")
         logger.info("Fetching events for date %s ...", d_str)
 
     supabase_config = SupabaseConfig(
