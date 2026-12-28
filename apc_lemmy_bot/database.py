@@ -551,8 +551,11 @@ class Database:
             If the row does not exist in the database.
         """
         with saorm.sessionmaker(self.engine)() as session:
-            view_from_database = self.get_view_by_id(view.id_uuid, session)
-            if view_from_database is None:
+            if (
+                view_from_database := self.get_view_by_id(
+                    view.id_uuid, session
+                )
+            ) is None:
                 msg = f"View/row not found for {view.id_uuid}"
                 raise DatabaseError(msg)
 
