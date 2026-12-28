@@ -109,14 +109,17 @@ def upload_img(lemmy: Lemmy, file_name: str) -> str:
 def _create_post(
     lemmy: Lemmy,
     title: str,
-    url: str,
+    url: str | None,
     body: str,
     nsfw: bool,
     community: str,
     honeypot: str | None = None,
     langcode: str | None = None,
 ) -> dict[Any, Any] | None:
-    """Create a Lemmy post."""
+    """Create a Lemmy post with an optional external URL.
+
+    When no URL is available, Lemmy creates a text post.
+    """
     # Look for the language_id
     language_id = 0  # any
     if langcode is not None:

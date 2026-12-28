@@ -24,6 +24,7 @@ from typing import Annotated
 import typer
 
 from apc_lemmy_bot import apc_lb_conf
+from apc_lemmy_bot.config import SupabaseConfig
 from apc_lemmy_bot.event import Event, get_dated_events
 from apc_lemmy_bot.exceptions import LemmyError
 from apc_lemmy_bot.services.posting import post_event
@@ -153,12 +154,15 @@ def post(
         )
         logger.info("Fetching events for date %s ...", d_str)
 
-    events = get_dated_events(
-        date=datetime.datetime.strptime(date, "%Y-%m-%d").astimezone(None),
+    supabase_config = SupabaseConfig(
         url=supabase_url,
         key=supabase_key,
         base_event_url=base_event_url,
         base_event_img_url=base_event_img_url,
+    )
+    events = get_dated_events(
+        supabase_config,
+        date=datetime.datetime.strptime(date, "%Y-%m-%d").astimezone(None),
         force_langcode=None if langcode == "" else langcode,
     )
 

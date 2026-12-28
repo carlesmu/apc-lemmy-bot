@@ -26,6 +26,7 @@ import typer
 import apc_lemmy_bot.database
 from apc_lemmy_bot import apc_lb_conf
 from apc_lemmy_bot.cli.formatting import format_event
+from apc_lemmy_bot.config import SupabaseConfig
 from apc_lemmy_bot.event import Event, get_dated_events
 from apc_lemmy_bot.exceptions import LemmyError
 from apc_lemmy_bot.resilient_uuid import UUID
@@ -126,20 +127,23 @@ def _handle_from(
 
     Notes
     -----
-    The Supabase settings are read from the global ``apc_lb_conf``
-    object, which must be set before calling this function.
+    The Supabase settings are read from ``apc_lb_conf`` and copied into
+    an immutable ``SupabaseConfig`` for the fetch operation.
     """
     match from_:
         case "SUPABASE":
             if not silence:
                 d_str = date_dt.strftime("%d %B")
                 logger.info("Fetching events for date %s", d_str)
-            events = get_dated_events(
-                date=date_dt,
+            supabase_config = SupabaseConfig(
                 url=apc_lb_conf.supabase.url,
                 key=apc_lb_conf.supabase.key,
                 base_event_url=apc_lb_conf.supabase.base_event_url,
                 base_event_img_url=apc_lb_conf.supabase.base_event_img_url,
+            )
+            events = get_dated_events(
+                supabase_config,
+                date=date_dt,
                 force_langcode=langcode or None,
             )
             if not silence:

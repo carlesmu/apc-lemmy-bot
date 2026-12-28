@@ -30,6 +30,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from apc_lemmy_bot import apc_lb_conf
+from apc_lemmy_bot.config import SupabaseConfig
 from apc_lemmy_bot.event import Event, get_dated_events
 
 
@@ -40,6 +41,8 @@ def _make_event(
     nsfw: bool | None = None,
     img_alt_text: str | None = None,
     img_src: str | None = None,
+    base_event_url: str | None = None,
+    base_event_img_url: str | None = None,
 ) -> Event:
     """Create a minimal Event with the given parameters."""
     return Event(
@@ -57,8 +60,78 @@ def _make_event(
             "tags": [],
             "day": "11",
             "month": "0",
-        }
+        },
+        base_event_url=base_event_url,
+        base_event_img_url=base_event_img_url,
     )
+
+
+def test_event_without_explicit_urls_ignores_global_configuration(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Event must not obtain missing URLs from global configuration."""
+    monkeypatch.setattr(
+        apc_lb_conf.supabase,
+        "base_event_url",
+        "https://global.example/events/",
+    )
+    monkeypatch.setattr(
+        apc_lb_conf.supabase,
+        "base_event_img_url",
+        "https://global.example/images/",
+    )
+
+    event = _make_event("Title", "description", img_src="image.png")
+
+    assert event.base_event_url is None
+    assert event.base_event_img_url is None
+    assert event.get_event_url() is None
+    assert event.get_image_url() is None
+
+    content = event.get_content()
+    assert "- Source:" not in content
+    assert "![Image]" not in content
+
+
+def test_event_uses_explicit_base_urls() -> None:
+    """Event must use explicitly supplied event and image base URLs."""
+    event = _make_event(
+        "Title",
+        "description",
+        img_src="image.png",
+        base_event_url="https://example.com/events/",
+        base_event_img_url="https://example.com/images/",
+    )
+
+    assert event.get_event_url() == "https://example.com/events/test"
+    assert event.get_image_url() == "https://example.com/images/image.png"
+
+
+def test_event_equality_and_hash_ignore_persisted_absolute_urls() -> None:
+    """Ignore persisted absolute URL snapshots in equality and hashing."""
+    original = _make_event(
+        "Title",
+        "description",
+        img_src="image.png",
+        base_event_url="https://example.com/events/",
+        base_event_img_url="https://example.com/images/",
+    )
+    restored = _make_event(
+        "Title",
+        "description",
+        img_src="image.png",
+        base_event_url="https://example.com/events/",
+        base_event_img_url="https://example.com/images/",
+    )
+    restored.event_url = original.get_event_url()
+    restored.img_url = original.get_image_url()
+
+    assert original.event_url is None
+    assert original.img_url is None
+    assert restored.event_url == original.get_event_url()
+    assert restored.img_url == original.get_image_url()
+    assert original == restored
+    assert hash(original) == hash(restored)
 
 
 def test_short_title_is_returned_as_is() -> None:
@@ -148,25 +221,6 @@ def _fake_create_client(_url: str, _key: str) -> MagicMock:
     return client
 
 
-def _preserve_supabase_config(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Restore the shared Supabase configuration after each test."""
-    supabase_config = apc_lb_conf.supabase
-
-    for attribute in (
-        "url",
-        "key",
-        "base_event_url",
-        "base_event_img_url",
-    ):
-        monkeypatch.setattr(
-            supabase_config,
-            attribute,
-            getattr(supabase_config, attribute),
-        )
-
-
 def _fake_create_client_with_data(data: list[object]) -> MagicMock:
     """Return a mocked Supabase client with the supplied response rows."""
     client = MagicMock()
@@ -181,21 +235,22 @@ def test_get_dated_events_returns_empty_list(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Return an empty list when Supabase finds no dated events."""
-    _preserve_supabase_config(monkeypatch)
-
     client = _fake_create_client_with_data([])
+    client_factory = MagicMock(return_value=client)
     monkeypatch.setattr(
         "apc_lemmy_bot.event.create_client",
-        MagicMock(return_value=client),
+        client_factory,
     )
 
-    events = get_dated_events(
-        date=datetime.date(2026, 12, 4),
+    config = SupabaseConfig(
         url="https://example.com",
         key="test-key",
         base_event_url="https://example.com/events/",
         base_event_img_url="https://example.com/images/",
     )
+    events = get_dated_events(config, date=datetime.date(2026, 12, 4))
+
+    client_factory.assert_called_once_with("https://example.com", "test-key")
 
     assert events == []
 
@@ -204,13 +259,12 @@ def test_get_dated_events_builds_events_from_dictionary_rows(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Build Event objects when Supabase returns dictionary rows."""
-    _preserve_supabase_config(monkeypatch)
-
     row = {"id": "test-event"}
     client = _fake_create_client_with_data([row])
+    client_factory = MagicMock(return_value=client)
     monkeypatch.setattr(
         "apc_lemmy_bot.event.create_client",
-        MagicMock(return_value=client),
+        client_factory,
     )
 
     expected_event = MagicMock(spec=Event)
@@ -220,14 +274,15 @@ def test_get_dated_events_builds_events_from_dictionary_rows(
         event_factory,
     )
 
-    events = get_dated_events(
-        date=datetime.date(2026, 12, 4),
+    config = SupabaseConfig(
         url="https://example.com",
         key="test-key",
         base_event_url="https://example.com/events/",
         base_event_img_url="https://example.com/images/",
     )
+    events = get_dated_events(config, date=datetime.date(2026, 12, 4))
 
+    client_factory.assert_called_once_with("https://example.com", "test-key")
     assert events == [expected_event]
     event_factory.assert_called_once_with(
         row,
@@ -237,12 +292,90 @@ def test_get_dated_events_builds_events_from_dictionary_rows(
     )
 
 
+def test_get_dated_events_keeps_supabase_configurations_independent(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Keep separate Supabase configurations independent across fetches."""
+    first_row = {"id": "first-event"}
+    second_row = {"id": "second-event"}
+    first_client = _fake_create_client_with_data([first_row])
+    second_client = _fake_create_client_with_data([second_row])
+
+    client_factory = MagicMock(side_effect=[first_client, second_client])
+    monkeypatch.setattr(
+        "apc_lemmy_bot.event.create_client",
+        client_factory,
+    )
+
+    first_event = MagicMock(spec=Event)
+    second_event = MagicMock(spec=Event)
+    event_factory = MagicMock(side_effect=[first_event, second_event])
+    monkeypatch.setattr("apc_lemmy_bot.event.Event", event_factory)
+
+    first_config = SupabaseConfig(
+        url="https://first.example",
+        key="first-key",
+        base_event_url="https://first.example/events/",
+        base_event_img_url="https://first.example/images/",
+    )
+    second_config = SupabaseConfig(
+        url="https://second.example",
+        key="second-key",
+        base_event_url="https://second.example/events/",
+        base_event_img_url="https://second.example/images/",
+    )
+
+    global_config_before = (
+        apc_lb_conf.supabase.url,
+        apc_lb_conf.supabase.key,
+        apc_lb_conf.supabase.base_event_url,
+        apc_lb_conf.supabase.base_event_img_url,
+    )
+
+    first_events = get_dated_events(
+        first_config,
+        date=datetime.date(2026, 12, 4),
+    )
+    second_events = get_dated_events(
+        second_config,
+        date=datetime.date(2026, 12, 4),
+    )
+
+    assert first_events == [first_event]
+    assert second_events == [second_event]
+    assert client_factory.call_count == 2
+    assert client_factory.call_args_list[0].args == (
+        "https://first.example",
+        "first-key",
+    )
+    assert client_factory.call_args_list[1].args == (
+        "https://second.example",
+        "second-key",
+    )
+    assert event_factory.call_args_list[0].args == (
+        first_row,
+        "https://first.example/events/",
+        "https://first.example/images/",
+        None,
+    )
+    assert event_factory.call_args_list[1].args == (
+        second_row,
+        "https://second.example/events/",
+        "https://second.example/images/",
+        None,
+    )
+    assert global_config_before == (
+        apc_lb_conf.supabase.url,
+        apc_lb_conf.supabase.key,
+        apc_lb_conf.supabase.base_event_url,
+        apc_lb_conf.supabase.base_event_img_url,
+    )
+
+
 def test_get_dated_events_rejects_non_dictionary_row(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Raise a TypeError when Supabase returns a non-dictionary event row."""
-    _preserve_supabase_config(monkeypatch)
-
     monkeypatch.setattr(
         "apc_lemmy_bot.event.create_client",
         _fake_create_client,
@@ -251,11 +384,13 @@ def test_get_dated_events_rejects_non_dictionary_row(
     # Non-dictionary rows must be rejected before creating Event objects.
     with pytest.raises(TypeError, match="Expected each Supabase event"):
         get_dated_events(
+            SupabaseConfig(
+                url="https://example.com",
+                key="test-key",
+                base_event_url="https://example.com/events/",
+                base_event_img_url="https://example.com/images/",
+            ),
             date=datetime.date(2026, 12, 4),
-            url="https://example.com",
-            key="test-key",
-            base_event_url="https://example.com/events/",
-            base_event_img_url="https://example.com/images/",
         )
 
 

@@ -845,10 +845,12 @@ def test_upload_img_raises_for_malformed_response(
 
 
 @pytest.mark.parametrize("use_language", [False, True])
-def test_create_post_forwards_language_and_post_options(
+@pytest.mark.parametrize("post_url", ["https://example.com/event", None])
+def test_create_post_forwards_language_options_and_optional_url(
     use_language: bool,
+    post_url: str | None,
 ) -> None:
-    """Pass the expected language ID and post options to the API."""
+    """Pass language and post options, including an optional URL, to the API."""
     language = next(iter(lemmy.LanguageType))
     langcode = language.name if use_language else None
     expected_language_id = language.value if use_language else 0
@@ -869,7 +871,7 @@ def test_create_post_forwards_language_and_post_options(
     result = lemmy._create_post(
         fake_client,
         title="Test title",
-        url="https://example.com/event",
+        url=post_url,
         body="Event body",
         nsfw=True,
         community="test",
@@ -881,7 +883,7 @@ def test_create_post_forwards_language_and_post_options(
     assert calls["community_id"] == 42
     assert calls["kwargs"]["language_id"] == expected_language_id
     assert calls["kwargs"]["name"] == "Test title"
-    assert calls["kwargs"]["url"] == "https://example.com/event"
+    assert calls["kwargs"]["url"] == post_url
     assert calls["kwargs"]["body"] == "Event body"
     assert calls["kwargs"]["nsfw"] is True
     assert calls["kwargs"]["honeypot"] == "test-honeypot"

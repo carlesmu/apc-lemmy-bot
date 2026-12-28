@@ -39,6 +39,73 @@ from apc_lemmy_bot.event import Event
 from apc_lemmy_bot.resilient_uuid import UUID as R_UUID
 
 
+def test_get_event_from_view_preserves_persisted_absolute_urls(
+    event_factory: Callable[..., Event],
+) -> None:
+    """Preserve absolute URLs stored in the database view."""
+    original = event_factory(imgSrc=None, imgAltText=None)
+    view = Database._create_view_from_event(original)
+
+    view.extended.base_event_url = "https://current.example/events/"
+    view.extended.event_url = "https://historical.example/old-event"
+    view.extended.base_event_img_url = "https://current.example/images/"
+    view.extended.img_url = "https://historical.example/old-image.jpg"
+
+    restored = Database._get_event_from_view(view)
+
+    assert restored.get_event_url() == "https://historical.example/old-event"
+    assert (
+        restored.get_image_url() == "https://historical.example/old-image.jpg"
+    )
+
+
+def test_get_event_from_view_derives_event_url_from_base_url(
+    event_factory: Callable[..., Event],
+) -> None:
+    """Derive the event URL when only its base URL is persisted."""
+    original = event_factory(imgSrc=None, imgAltText=None)
+    view = Database._create_view_from_event(original)
+
+    view.extended.base_event_url = "https://current.example/events/"
+    view.extended.event_url = None  # type: ignore[assignment]
+
+    restored = Database._get_event_from_view(view)
+
+    assert (
+        restored.get_event_url() == "https://current.example/events/test-title"
+    )
+
+
+def test_get_event_from_view_returns_none_without_event_urls(
+    event_factory: Callable[..., Event],
+) -> None:
+    """Return no event URL when neither absolute nor base URL exists."""
+    original = event_factory(imgSrc=None, imgAltText=None)
+    view = Database._create_view_from_event(original)
+
+    view.extended.base_event_url = None  # type: ignore[assignment]
+    view.extended.event_url = None  # type: ignore[assignment]
+
+    restored = Database._get_event_from_view(view)
+
+    assert restored.get_event_url() is None
+
+
+def test_get_event_from_view_does_not_create_url_for_missing_image(
+    event_factory: Callable[..., Event],
+) -> None:
+    """Do not create an image URL when the event has no image."""
+    original = event_factory(imgSrc=None, imgAltText=None)
+    view = Database._create_view_from_event(original)
+
+    view.extended.base_event_img_url = "https://current.example/images/"
+    view.extended.img_url = None  # type: ignore[assignment]
+
+    restored = Database._get_event_from_view(view)
+
+    assert restored.get_image_url() is None
+
+
 def test_large_binary_to_bytes_returns_bytes() -> None:
     """A ``bytes`` value must be returned unchanged."""
     assert large_binary_to_bytes(b"abc") == b"abc"

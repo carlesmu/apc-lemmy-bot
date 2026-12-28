@@ -399,6 +399,8 @@ class Database:
             },
             base_event_url=view.extended.base_event_url,
             base_event_img_url=view.extended.base_event_img_url,
+            event_url=view.extended.event_url,
+            img_url=view.extended.img_url,
         )
 
     @staticmethod

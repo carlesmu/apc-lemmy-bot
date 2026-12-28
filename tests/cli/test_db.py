@@ -32,6 +32,7 @@ from requests.exceptions import Timeout as RequestsTimeout
 
 from apc_lemmy_bot import apc_lb_conf, lemmy
 from apc_lemmy_bot.cli.db import _handle_from, _handle_to
+from apc_lemmy_bot.config import SupabaseConfig
 from apc_lemmy_bot.database import Database
 from apc_lemmy_bot.event import Event
 from apc_lemmy_bot.exceptions import LemmyError
@@ -99,7 +100,10 @@ def test_handle_from_supabase_fetches_and_adds_events(
 
     captured: dict[str, Any] = {}
 
-    def fake_get_dated_events(**kwargs: object) -> list[SimpleNamespace]:
+    def fake_get_dated_events(
+        config: SupabaseConfig, **kwargs: object
+    ) -> list[SimpleNamespace]:
+        captured["config"] = config
         captured.update(kwargs)
         return events
 
@@ -114,10 +118,12 @@ def test_handle_from_supabase_fetches_and_adds_events(
     _handle_from(database_obj, "SUPABASE", date_dt, "", silence=True)
 
     assert captured["date"] == date_dt
-    assert captured["url"] == "https://test.supabase.co"
-    assert captured["key"] == "test-key"
-    assert captured["base_event_url"] == "https://example.com/"
-    assert captured["base_event_img_url"] == "https://example.com/img/"
+    config = captured["config"]
+    assert isinstance(config, SupabaseConfig)
+    assert config.url == "https://test.supabase.co"
+    assert config.key == "test-key"
+    assert config.base_event_url == "https://example.com/"
+    assert config.base_event_img_url == "https://example.com/img/"
     assert captured["force_langcode"] is None
     assert database_obj.add_event.call_count == 2
 
@@ -130,7 +136,10 @@ def test_handle_from_supabase_uses_langcode(
 
     captured: dict[str, Any] = {}
 
-    def fake_get_dated_events(**kwargs: object) -> list[SimpleNamespace]:
+    def fake_get_dated_events(
+        config: SupabaseConfig, **kwargs: object
+    ) -> list[SimpleNamespace]:
+        captured["config"] = config
         captured.update(kwargs)
         return []
 
@@ -155,9 +164,14 @@ def test_handle_from_supabase_logs_when_not_silent(
     _configure_supabase(monkeypatch)
     event = _fake_event()
 
+    def fake_get_dated_events(
+        _config: SupabaseConfig, **_kwargs: object
+    ) -> list[SimpleNamespace]:
+        return [event]
+
     monkeypatch.setattr(
         "apc_lemmy_bot.cli.db.get_dated_events",
-        lambda **_: [event],
+        fake_get_dated_events,
     )
 
     database_obj = MagicMock()
