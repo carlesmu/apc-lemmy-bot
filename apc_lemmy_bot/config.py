@@ -20,7 +20,67 @@
 
 from dataclasses import dataclass, field
 
-__all__ = ["SupabaseConfig"]
+__all__ = ["LemmyConfig", "PostingConfig", "SupabaseConfig"]
+
+
+@dataclass(frozen=True, slots=True)
+class LemmyConfig:
+    """Immutable configuration for connecting to a Lemmy instance.
+
+    Parameters
+    ----------
+    instance : str
+        The Lemmy instance URL.
+    user : str
+        The username used to authenticate.
+    password : str
+        The password used to authenticate. Excluded from the object
+        representation.
+    community : str
+        The target community.
+    request_timeout_seconds : float, optional
+        The HTTP request timeout in seconds. The default is ``10.0``.
+
+    .. versionadded:: 0.11.0
+    """
+
+    instance: str
+    user: str
+    password: str = field(repr=False)
+    community: str
+    request_timeout_seconds: float = 10.0
+
+
+@dataclass(frozen=True, slots=True)
+class PostingConfig:
+    """Immutable configuration for publication behavior and timing.
+
+    Parameters
+    ----------
+    post_interval_seconds : int, optional
+        The interval between scheduled posts. The default is ``5400``.
+    post_lookup_retry_delay_seconds : float, optional
+        The delay between attempts to look up an existing post. The default
+        is ``1.0``.
+    network_error_recovery_delay_seconds : float, optional
+        The delay before checking whether a post was created after a network
+        error. The default is ``2.0``.
+    post_creation_retry_delay_seconds : float, optional
+        The delay before retrying post creation after a network error and a
+        successful lookup confirms that no recent matching post exists.
+        The default is ``5.0``.
+    default_language_code : str or None, optional
+        The default language code for published posts. The default is
+        ``None``.
+
+    .. versionadded:: 0.11.0
+    """
+
+    post_interval_seconds: int = 5400
+    post_lookup_retry_delay_seconds: float = 1.0
+    network_error_recovery_delay_seconds: float = 2.0
+    post_creation_retry_delay_seconds: float = 5.0
+    default_language_code: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

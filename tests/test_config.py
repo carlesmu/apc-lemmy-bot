@@ -22,7 +22,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from apc_lemmy_bot.config import SupabaseConfig
+from apc_lemmy_bot.config import LemmyConfig, PostingConfig, SupabaseConfig
 
 
 def test_supabase_config_stores_explicit_values() -> None:
@@ -80,3 +80,112 @@ def test_supabase_config_repr_hides_access_key() -> None:
     )
 
     assert "secret-key" not in repr(config)
+
+
+def test_lemmy_config_stores_explicit_values() -> None:
+    """Store the supplied Lemmy connection settings."""
+    config = LemmyConfig(
+        instance="https://lemmy.example",
+        user="bot",
+        password="secret-password",
+        community="events",
+        request_timeout_seconds=3.5,
+    )
+
+    assert config.instance == "https://lemmy.example"
+    assert config.user == "bot"
+    assert config.password == "secret-password"
+    assert config.community == "events"
+    assert config.request_timeout_seconds == 3.5
+
+
+def test_lemmy_config_defaults_request_timeout() -> None:
+    """Use the established HTTP request timeout by default."""
+    config = LemmyConfig(
+        instance="https://lemmy.example",
+        user="bot",
+        password="secret-password",
+        community="events",
+    )
+
+    assert config.request_timeout_seconds == 10.0
+
+
+def test_lemmy_config_is_immutable() -> None:
+    """Prevent changes to Lemmy connection settings."""
+    config = LemmyConfig(
+        instance="https://lemmy.example",
+        user="bot",
+        password="secret-password",
+        community="events",
+    )
+
+    with pytest.raises(FrozenInstanceError):
+        config.user = "another-user"  # type: ignore[misc]
+
+
+def test_lemmy_config_uses_slots() -> None:
+    """Prevent dynamic instance attributes."""
+    config = LemmyConfig(
+        instance="https://lemmy.example",
+        user="bot",
+        password="secret-password",
+        community="events",
+    )
+
+    assert not hasattr(config, "__dict__")
+
+
+def test_lemmy_config_repr_hides_password() -> None:
+    """Do not expose the password in the object representation."""
+    config = LemmyConfig(
+        instance="https://lemmy.example",
+        user="bot",
+        password="secret-password",
+        community="events",
+    )
+
+    assert "secret-password" not in repr(config)
+
+
+def test_posting_config_defaults_timing_and_language() -> None:
+    """Preserve the established publication timing defaults."""
+    config = PostingConfig()
+
+    assert config.post_interval_seconds == 5400
+    assert config.post_lookup_retry_delay_seconds == 1.0
+    assert config.network_error_recovery_delay_seconds == 2.0
+    assert config.post_creation_retry_delay_seconds == 5.0
+    assert config.default_language_code is None
+
+
+def test_posting_config_stores_explicit_values() -> None:
+    """Allow publication timing and language to be configured."""
+    config = PostingConfig(
+        post_interval_seconds=120,
+        post_lookup_retry_delay_seconds=0.5,
+        network_error_recovery_delay_seconds=1.5,
+        post_creation_retry_delay_seconds=4.0,
+        default_language_code="ca",
+    )
+
+    assert config.post_interval_seconds == 120
+    assert config.post_lookup_retry_delay_seconds == 0.5
+    assert config.network_error_recovery_delay_seconds == 1.5
+    assert config.post_creation_retry_delay_seconds == 4.0
+    assert config.default_language_code == "ca"
+
+
+def test_posting_config_is_immutable() -> None:
+    """Prevent changes to publication settings."""
+    config = PostingConfig()
+
+    with pytest.raises(FrozenInstanceError):
+        config.post_interval_seconds = 60  # type: ignore[misc]
+
+
+def test_posting_config_uses_slots() -> None:
+    """Prevent dynamic instance attributes."""
+    config = PostingConfig()
+
+    assert not hasattr(config, "__dict__")
