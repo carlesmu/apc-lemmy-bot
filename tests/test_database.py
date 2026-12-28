@@ -29,6 +29,7 @@ import pytest
 import sqlalchemy as sa
 import sqlalchemy.orm as saorm
 
+from apc_lemmy_bot import apc_lb_conf
 from apc_lemmy_bot.database import (
     Database,
     Events,
@@ -493,6 +494,68 @@ def test_selectin_loads_relations_in_one_query(
     # With selectin: 1 (events) + 5 (one per relation) = 6 queries.
     # Without selectin (lazy): 1 (events) + 5 * 3 (per object) = 16.
     assert query_count["n"] < 15, f"Too many queries: {query_count['n']}"
+
+
+def test_database_keeps_explicit_url_instance_scoped(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """An explicit database URL must not modify the global configuration."""
+    configured_url = "sqlite:///configured.db"
+    explicit_url = f"sqlite:///{tmp_path / 'explicit.db'}"
+    monkeypatch.setattr(apc_lb_conf, "database", configured_url)
+
+    with Database(database_url=explicit_url, echo=False) as database:
+        assert database.database_url == explicit_url
+        assert apc_lb_conf.database == configured_url
+
+
+def test_database_uses_current_global_url_when_omitted(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Use the current global database URL when no URL is provided."""
+    configured_url = f"sqlite:///{tmp_path / 'configured.db'}"
+    monkeypatch.setattr(apc_lb_conf, "database", configured_url)
+    monkeypatch.chdir(tmp_path)
+
+    with Database(echo=False) as database:
+        assert database.database_url == configured_url
+        assert apc_lb_conf.database == configured_url
+
+
+def test_database_instances_use_independent_databases(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Different Database instances must not share database state."""
+    configured_url = f"sqlite:///{tmp_path / 'configured.db'}"
+    first_path = tmp_path / "first.db"
+    second_path = tmp_path / "second.db"
+    first_url = f"sqlite:///{first_path}"
+    second_url = f"sqlite:///{second_path}"
+    monkeypatch.setattr(apc_lb_conf, "database", configured_url)
+
+    with (
+        Database(database_url=first_url, echo=False) as first,
+        Database(database_url=second_url, echo=False) as second,
+    ):
+        assert first.database_url == first_url
+        assert second.database_url == second_url
+        assert first.engine.url.database == str(first_path)
+        assert second.engine.url.database == str(second_path)
+
+        with saorm.Session(first.engine) as session:
+            session.add(Info(key="instance-isolation", value="first"))
+            session.commit()
+
+        with saorm.Session(second.engine) as session:
+            result = session.scalar(
+                sa.select(Info).where(Info.key == "instance-isolation")
+            )
+
+        assert result is None
+        assert apc_lb_conf.database == configured_url
 
 
 def test_database_context_manager(tmp_path: Path) -> None:
