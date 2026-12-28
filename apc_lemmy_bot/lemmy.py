@@ -56,6 +56,8 @@ def login(lemmy_config: LemmyConfig) -> Lemmy:
     LemmyError
         If the instance cannot be reached or authentication fails.
 
+    Notes
+    -----
     .. versionchanged:: 0.11.0
        Authentication settings are now supplied through ``LemmyConfig``.
     """
@@ -430,6 +432,8 @@ def create_event_post(
         If all creation attempts fail, the final creation exception
         is propagated.
 
+    Notes
+    -----
     .. versionchanged:: 0.11.0
        The destination community and publication retry delays are now
        supplied through ``LemmyConfig`` and ``PostingConfig``.

@@ -33,7 +33,17 @@ install the dependencies:
 Alternatively, install from the `.whl` or `.tar.gz` asset of the
 [latest release](https://github.com/carlesmu/apc-lemmy-bot/releases/latest).
 
-Then follow [Automated execution with cron](#automated-execution-with-cron).
+<!--
+Use an HTML anchor instead of a Markdown fragment link here because
+sphinx-mdinclude converts Markdown fragment links into Sphinx references,
+which require an explicit Sphinx label.
+Wrap the paragraph in a div so sphinx-mdinclude generates a raw HTML block
+instead of an inline raw-html-md role that triggers a Docutils warning.
+-->
+
+<div>
+Then follow <a href="#automated-execution-with-cron">Automated execution with cron</a>.
+</div>
 
 ## Automated execution with cron
 
@@ -61,7 +71,7 @@ still attempted and may publish outdated local data.
 ## Main dependencies
 
 The runtime dependencies (with links to their source repositories) are
-listed in the [Contributing guidelines](CONTRIBUTING.md#main-dependencies).
+listed in the [runtime dependency list](CONTRIBUTING.md#main-dependencies).
 
 ## License
 

@@ -76,14 +76,16 @@ def post_event(
         If all post creation attempts fail. The final creation exception
         is propagated unchanged.
 
-    .. versionchanged:: 0.10.1
-       ``post_event()`` now propagates posting errors instead of converting
-       them to ``typer.Exit``. ``CLI`` commands perform that conversion.
-
+    Notes
+    -----
     .. versionchanged:: 0.11.0
        ``LemmyConfig`` and ``PostingConfig`` are now explicit required
        arguments, allowing callers to control connection and publication
        settings independently.
+
+    .. versionchanged:: 0.10.1
+       ``post_event()`` now propagates posting errors instead of converting
+       them to ``typer.Exit``. ``CLI`` commands perform that conversion.
     """
     if not silence:
         logger.info(

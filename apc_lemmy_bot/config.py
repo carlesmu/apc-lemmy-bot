@@ -41,6 +41,8 @@ class LemmyConfig:
     request_timeout_seconds : float, optional
         The HTTP request timeout in seconds. The default is ``10.0``.
 
+    Notes
+    -----
     .. versionadded:: 0.11.0
     """
 
@@ -73,6 +75,8 @@ class PostingConfig:
         The default language code for published posts. The default is
         ``None``.
 
+    Notes
+    -----
     .. versionadded:: 0.11.0
     """
 
