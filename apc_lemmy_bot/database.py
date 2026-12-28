@@ -294,23 +294,26 @@ class Database:
 
     def __init__(
         self,
-        database_url: str | None = apc_lb_conf.database,
+        database_url: str | None = None,
         echo: bool | None = True,
     ) -> None:
         """
         Initialize a Database object.
 
+        .. versionchanged:: 0.11.0
+           Resolve the default database URL at initialization time. Passing an
+           explicit URL no longer modifies the global application configuration.
+
         Parameters
         ----------
         database_url : str or None, optional
-            The database URL. The default is ``apc_lb_conf.database``.
+            The database URL. When ``None``, the current value of
+            ``apc_lb_conf.database`` is used.
         echo : bool or None, optional
             Whether SQLAlchemy should log all SQL statements. The
             default is ``True``.
         """
-        if database_url:
-            apc_lb_conf.database = database_url
-        self.database_url = apc_lb_conf.database
+        self.database_url = database_url or apc_lb_conf.database
         self.engine = sa.create_engine(self.database_url, echo=echo)
         self.metadata = Base.metadata
         if not database_exists(self.database_url):
@@ -548,8 +551,11 @@ class Database:
             If the row does not exist in the database.
         """
         with saorm.sessionmaker(self.engine)() as session:
-            view_from_database = self.get_view_by_id(view.id_uuid, session)
-            if view_from_database is None:
+            if (
+                view_from_database := self.get_view_by_id(
+                    view.id_uuid, session
+                )
+            ) is None:
                 msg = f"View/row not found for {view.id_uuid}"
                 raise DatabaseError(msg)
 

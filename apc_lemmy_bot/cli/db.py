@@ -152,7 +152,7 @@ def _handle_from(
                 if not silence:
                     logger.info(
                         "- %s %s: %s...",
-                        apc_lb_conf.database,
+                        database_obj.database_url,
                         event.id,
                         event.slugTitle,
                     )
@@ -425,10 +425,9 @@ def db(
     apc_lb_conf.lemmy.user = lemmy_user
     apc_lb_conf.lemmy.password = lemmy_password
     apc_lb_conf.lemmy.community = lemmy_community
-    apc_lb_conf.database = database
 
     with apc_lemmy_bot.database.Database(
-        database_url=apc_lb_conf.database,
+        database_url=database,
         echo=False,
     ) as database_obj:
         date_dt = datetime.datetime.strptime(date, "%Y-%m-%d").astimezone(None)
