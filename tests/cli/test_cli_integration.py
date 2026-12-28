@@ -20,6 +20,7 @@
 """End-to-end tests for the command-line interface."""
 
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -79,7 +80,9 @@ def test_cli_version() -> None:
 def test_cli_unknown_option_suggests_valid_option() -> None:
     """Unknown options must fail normally and suggest valid options."""
     result = _run_cli("--bersion")
-    output = result.stdout + result.stderr
+    output = re.sub(
+        r"\x1b\[[0-?]*[ -/]*[@-~]", "", result.stdout + result.stderr
+    )
 
     assert result.returncode == 2, output
     assert "No such option: --bersion" in output
