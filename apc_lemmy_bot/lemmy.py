@@ -132,10 +132,17 @@ def _create_post(
     """Create a Lemmy post with an optional external URL.
 
     When no URL is available, Lemmy creates a text post.
+
+    Parameters
+    ----------
+    langcode : str or None, optional
+        Language code to assign to the post. When absent or empty,
+        ``language_id=0`` is sent to Lemmy, meaning that no language
+        restriction is specified.
     """
-    # Look for the language_id
-    language_id = 0  # any
-    if langcode is not None:
+    # Lemmy language ID 0 means no language restriction (any language).
+    language_id = 0
+    if langcode:
         try:
             language_id = LanguageType[langcode].value
         except KeyError:
@@ -398,7 +405,10 @@ def create_event_post(
     honeypot : str or None, optional
         Honeypot value passed to Lemmy.
     langcode : str or None, optional
-        Language code of the post.
+        Language code supplied by the event. If absent or empty,
+        ``posting_config.default_language_code`` is used when configured.
+        If neither provides a language, Lemmy receives language ID ``0``,
+        meaning that no language restriction is specified.
     retries : int, optional
         Maximum number of post creation attempts. The default is 3.
     check_retries : int, optional
@@ -438,6 +448,11 @@ def create_event_post(
        The destination community and publication retry delays are now
        supplied through ``LemmyConfig`` and ``PostingConfig``.
     """
+    # Prefer the event language; use the configured default when absent.
+    effective_langcode = (
+        langcode or posting_config.default_language_code or None
+    )
+
     # We post the image, if it not exists, the link to the event:
     if (_url := event.get_image_url()) is None:
         _url = event.get_event_url()
@@ -474,7 +489,7 @@ def create_event_post(
                 nsfw=event.NSFW or False,
                 community=lemmy_config.community,
                 honeypot=honeypot,
-                langcode=langcode,
+                langcode=effective_langcode,
             )
         except Exception as err:
             # The Lemmy client and transport expose different exception types.

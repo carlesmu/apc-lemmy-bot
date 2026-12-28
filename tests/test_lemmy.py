@@ -50,6 +50,59 @@ def _make_posting_config() -> PostingConfig:
     )
 
 
+@pytest.mark.parametrize(
+    ("event_langcode", "default_language", "expected_langcode"),
+    [
+        ("ca", "es", "ca"),
+        ("", "es", "es"),
+        (None, "es", "es"),
+        ("", None, None),
+        (None, None, None),
+        (None, "", None),
+    ],
+)
+def test_create_event_post_resolves_language(
+    event: Event,
+    monkeypatch: pytest.MonkeyPatch,
+    event_langcode: str | None,
+    default_language: str | None,
+    expected_langcode: str | None,
+) -> None:
+    """Prefer the event language, then the configured default."""
+    captured: dict[str, Any] = {}
+
+    def fake_create_post(
+        _lemmy: object,
+        *,
+        title: str,
+        url: str | None,
+        body: str,
+        nsfw: bool,
+        community: str,
+        honeypot: str | None = None,
+        langcode: str | None = None,
+    ) -> dict[str, Any]:
+        del title, url, body, nsfw, community, honeypot
+        captured["langcode"] = langcode
+        return {"post": {"id": 1}}
+
+    monkeypatch.setattr(lemmy, "_create_post", fake_create_post)
+
+    lemmy.create_event_post(
+        event,
+        SimpleNamespace(),  # type: ignore[arg-type]
+        _make_lemmy_config(),
+        langcode=event_langcode,
+        retries=1,
+        check_retries=1,
+        posting_config=PostingConfig(
+            default_language_code=default_language,
+        ),
+    )
+
+    assert captured["langcode"] == expected_langcode
+
+
 def test_create_event_post_uses_independent_retry_delays(
     event: Event,
     monkeypatch: pytest.MonkeyPatch,

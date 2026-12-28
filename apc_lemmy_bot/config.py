@@ -72,8 +72,10 @@ class PostingConfig:
         successful lookup confirms that no recent matching post exists.
         The default is ``5.0``.
     default_language_code : str or None, optional
-        The default language code for published posts. The default is
-        ``None``.
+        Language code used when a post does not specify one. If both this
+        setting and the post language are absent or empty, Lemmy receives
+        language ID ``0``, which means that no language restriction is
+        specified. The default is ``None``.
 
     Notes
     -----
