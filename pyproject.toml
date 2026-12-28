@@ -26,8 +26,9 @@ classifiers = [
 ]
 requires-python = ">=3.13,<3.14"
 dependencies = [
-    # Debian 13 (Trixie): 0.15.2.
-    "typer (>=0.15.2,<1.0.0)",
+    # Debian 13 (Trixie): 0.15.2. Poetry uses vendored Click.
+    # Stay below 0.29 to avoid the Pydantic CLI validation migration.
+    "typer (>=0.15.2,<0.29.0)",
     # Not available in Debian 13 (Trixie).
     "supabase (>=2.15.2,<3.0.0)",
     # Not available in Debian 13 (Trixie).
