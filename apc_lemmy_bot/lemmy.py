@@ -25,6 +25,7 @@ from pythorhead import Lemmy
 from pythorhead.types import LanguageType
 
 from apc_lemmy_bot import LEMMY_MAX_TITLE_LENGTH, apc_lb_conf
+from apc_lemmy_bot.config import LemmyConfig
 from apc_lemmy_bot.event import Event
 from apc_lemmy_bot.exceptions import LemmyError
 from apc_lemmy_bot.network import is_network_error, sleep_before_retry
@@ -37,29 +38,39 @@ _IMAGE_URL_KEY = "image_url"
 _DELETE_URL_KEY = "delete_url"
 
 
-def login(
-    instance: str | None = None,
-    user: str | None = None,
-    password: str | None = None,
-) -> Lemmy:
+def login(lemmy_config: LemmyConfig) -> Lemmy:
     """Login into a Lemmy instance.
 
-    .. versionchanged:: 0.10.1
-       Configuration defaults are resolved at call time. Explicit arguments
-       no longer modify the global Lemmy configuration.
-    """
-    instance = instance if instance is not None else apc_lb_conf.lemmy.instance
-    user = user if user is not None else apc_lb_conf.lemmy.user
-    password = password if password is not None else apc_lb_conf.lemmy.password
+    Parameters
+    ----------
+    lemmy_config : LemmyConfig
+        Immutable connection settings for the Lemmy instance.
 
-    lemmy = Lemmy(instance, raise_exceptions=True, request_timeout=10)
+    Returns
+    -------
+    Lemmy
+        The authenticated Lemmy client.
+
+    Raises
+    ------
+    LemmyError
+        If the instance cannot be reached or authentication fails.
+
+    .. versionchanged:: 0.11.0
+       Authentication settings are now supplied through ``LemmyConfig``.
+    """
+    lemmy = Lemmy(
+        lemmy_config.instance,
+        raise_exceptions=True,
+        request_timeout=lemmy_config.request_timeout_seconds,
+    )
     if not lemmy.nodeinfo:
-        msg = f"Sorry, cannot connect to the Lemmy instance {instance}."
+        msg = f"Sorry, cannot connect to the Lemmy instance {lemmy_config.instance}."
         raise LemmyError(msg)
 
-    if not lemmy.log_in(user, password):
+    if not lemmy.log_in(lemmy_config.user, lemmy_config.password):
         msg = (
-            f"Sorry, cannot login {user} into {instance}. Bad user "
+            f"Sorry, cannot login {lemmy_config.user} into {lemmy_config.instance}. Bad user "
             "or wrong password."
         )
         raise LemmyError(msg)

@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 import apc_lemmy_bot.database
+from apc_lemmy_bot.config import LemmyConfig
 from apc_lemmy_bot.event import Event
 from apc_lemmy_bot.exceptions import LemmyError
 from apc_lemmy_bot.lemmy import (
@@ -90,7 +91,13 @@ def post_event(
             "Logging to lemmy instance %s",
             lemmy_instance,
         )
-    lemmy = login(lemmy_instance, lemmy_user, lemmy_password)
+    lemmy_config = LemmyConfig(
+        instance=lemmy_instance,
+        user=lemmy_user,
+        password=lemmy_password,
+        community=lemmy_community,
+    )
+    lemmy = login(lemmy_config)
 
     if not silence:
         logger.info("Logged in.")

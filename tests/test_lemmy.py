@@ -25,6 +25,7 @@ import pytest
 from requests.exceptions import Timeout as RequestsTimeout
 
 from apc_lemmy_bot import lemmy
+from apc_lemmy_bot.config import LemmyConfig
 from apc_lemmy_bot.event import Event
 
 
@@ -677,20 +678,19 @@ def test_create_event_post_does_not_check_before_create_by_default(
     assert calls["find"] == 0
 
 
-def _preserve_lemmy_login_settings(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Restore the global Lemmy login settings after a test."""
-    settings = lemmy.apc_lb_conf.lemmy
-    for name in ("instance", "user", "password"):
-        monkeypatch.setattr(settings, name, getattr(settings, name))
-
-
+@pytest.mark.parametrize("request_timeout_seconds", [10.0, 3.5])
 def test_login_returns_authenticated_client(
     monkeypatch: pytest.MonkeyPatch,
+    request_timeout_seconds: float,
 ) -> None:
-    """Return the client after a successful connection and login."""
-    _preserve_lemmy_login_settings(monkeypatch)
+    """Build and authenticate the client with the supplied configuration."""
+    config = LemmyConfig(
+        instance="https://lemmy.example",
+        user="test-user",
+        password="test-password",
+        community="test-community",
+        request_timeout_seconds=request_timeout_seconds,
+    )
     calls: dict[str, Any] = {}
 
     def fake_login(user: str, password: str) -> bool:
@@ -709,18 +709,14 @@ def test_login_returns_authenticated_client(
 
     monkeypatch.setattr(lemmy, "Lemmy", fake_factory)
 
-    result = lemmy.login(
-        instance="https://lemmy.example",
-        user="test-user",
-        password="test-password",
-    )
+    result = lemmy.login(config)
 
     assert result is fake_client
-    assert calls["instance"] == "https://lemmy.example"
-    assert calls["credentials"] == ("test-user", "test-password")
+    assert calls["instance"] == config.instance
+    assert calls["credentials"] == (config.user, config.password)
     assert calls["constructor_kwargs"] == {
         "raise_exceptions": True,
-        "request_timeout": 10,
+        "request_timeout": request_timeout_seconds,
     }
 
 
@@ -738,8 +734,12 @@ def test_login_raises_for_connection_or_authentication_failure(
     message: str,
 ) -> None:
     """Raise LemmyError when the instance or credentials are invalid."""
-    _preserve_lemmy_login_settings(monkeypatch)
-
+    config = LemmyConfig(
+        instance="https://lemmy.example",
+        user="test-user",
+        password="test-password",
+        community="test-community",
+    )
     fake_client = SimpleNamespace(
         nodeinfo=nodeinfo,
         log_in=lambda _user, _password: login_result,
@@ -751,11 +751,7 @@ def test_login_raises_for_connection_or_authentication_failure(
     )
 
     with pytest.raises(lemmy.LemmyError, match=message):
-        lemmy.login(
-            instance="https://lemmy.example",
-            user="test-user",
-            password="test-password",
-        )
+        lemmy.login(config)
 
 
 def test_upload_img_returns_image_url() -> None:
@@ -952,95 +948,6 @@ def test_find_post_with_retries_rejects_zero_retries() -> None:
             "Test title",
             retries=0,
         )
-
-
-def test_login_uses_runtime_config_defaults(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Resolve login defaults from the current configuration."""
-    settings = lemmy.apc_lb_conf.lemmy
-    monkeypatch.setattr(settings, "instance", "https://configured.example")
-    monkeypatch.setattr(settings, "user", "configured-user")
-    monkeypatch.setattr(settings, "password", "configured-password")
-
-    calls: dict[str, Any] = {}
-
-    def fake_login(user: str, password: str) -> bool:
-        calls["credentials"] = (user, password)
-        return True
-
-    fake_client = SimpleNamespace(
-        nodeinfo={"version": "test"},
-        log_in=fake_login,
-    )
-
-    def fake_factory(instance: str, **_kwargs: object) -> SimpleNamespace:
-        calls["instance"] = instance
-        return fake_client
-
-    monkeypatch.setattr(lemmy, "Lemmy", fake_factory)
-
-    result = lemmy.login()
-
-    assert result is fake_client
-    assert calls["instance"] == "https://configured.example"
-    assert calls["credentials"] == (
-        "configured-user",
-        "configured-password",
-    )
-
-
-def test_login_does_not_mutate_global_settings(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Explicit login settings must be used without modifying global config."""
-    settings = lemmy.apc_lb_conf.lemmy
-    configured = (
-        "https://configured.example",
-        "configured-user",
-        "configured-password",
-    )
-    explicit = (
-        "https://explicit.example",
-        "explicit-user",
-        "explicit-password",
-    )
-
-    monkeypatch.setattr(settings, "instance", configured[0])
-    monkeypatch.setattr(settings, "user", configured[1])
-    monkeypatch.setattr(settings, "password", configured[2])
-
-    calls: dict[str, Any] = {}
-
-    def fake_login(user: str, password: str) -> bool:
-        calls["credentials"] = (user, password)
-        return True
-
-    fake_client = SimpleNamespace(
-        nodeinfo={"version": "test"},
-        log_in=fake_login,
-    )
-
-    def fake_factory(instance: str, **_kwargs: object) -> SimpleNamespace:
-        calls["instance"] = instance
-        return fake_client
-
-    monkeypatch.setattr(lemmy, "Lemmy", fake_factory)
-
-    result = lemmy.login(
-        instance=explicit[0],
-        user=explicit[1],
-        password=explicit[2],
-    )
-
-    assert result is fake_client
-    assert calls["instance"] == explicit[0]
-    assert calls["credentials"] == (explicit[1], explicit[2])
-    assert (
-        settings.instance,
-        settings.user,
-        settings.password,
-    ) == configured
 
 
 def test_create_event_post_uses_runtime_community_default(

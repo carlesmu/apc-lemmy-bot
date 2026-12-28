@@ -28,6 +28,7 @@ import pytest
 from requests.exceptions import Timeout as RequestsTimeout
 
 from apc_lemmy_bot import lemmy
+from apc_lemmy_bot.config import LemmyConfig
 from apc_lemmy_bot.event import Event
 from apc_lemmy_bot.services import posting
 
@@ -167,6 +168,43 @@ def test_post_event_happy_path_without_image(
         assert result == {
             "post_view": {"post": {"ap_id": "https://lemmy.ml/post/1"}}
         }
+
+
+def test_post_event_passes_lemmy_config_to_login(
+    event: Event,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Build the connection configuration before authenticating."""
+    received: list[LemmyConfig] = []
+
+    def fake_login(config: LemmyConfig) -> object:
+        received.append(config)
+        return object()
+
+    monkeypatch.setattr(posting, "login", fake_login)
+    monkeypatch.setattr(
+        posting,
+        "create_event_post",
+        lambda *_args, **_kwargs: {},
+    )
+
+    posting.post_event(
+        event,
+        "https://lemmy.example",
+        "test-user",
+        "test-password",
+        "test-community",
+        silence=True,
+    )
+
+    assert received == [
+        LemmyConfig(
+            instance="https://lemmy.example",
+            user="test-user",
+            password="test-password",
+            community="test-community",
+        )
+    ]
 
 
 def test_post_event_returns_existing_post_after_network_error(
