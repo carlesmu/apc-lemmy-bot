@@ -300,10 +300,6 @@ class Database:
         """
         Initialize a Database object.
 
-        .. versionchanged:: 0.11.0
-           Resolve the default database URL at initialization time. Passing an
-           explicit URL no longer modifies the global application configuration.
-
         Parameters
         ----------
         database_url : str or None, optional
@@ -312,6 +308,13 @@ class Database:
         echo : bool or None, optional
             Whether SQLAlchemy should log all SQL statements. The
             default is ``True``.
+
+        Notes
+        -----
+
+        .. versionchanged:: 0.11.0
+           Resolve the default database URL at initialization time. Passing an
+           explicit URL no longer modifies the global application configuration.
         """
         self.database_url = database_url or apc_lb_conf.database
         self.engine = sa.create_engine(self.database_url, echo=echo)
