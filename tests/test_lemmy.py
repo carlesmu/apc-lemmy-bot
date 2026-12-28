@@ -29,6 +29,18 @@ from apc_lemmy_bot.config import LemmyConfig
 from apc_lemmy_bot.event import Event
 
 
+def _make_lemmy_config(
+    community: str = "test-community",
+) -> LemmyConfig:
+    """Build a Lemmy configuration for publishing tests."""
+    return LemmyConfig(
+        instance="https://lemmy.example",
+        user="test-user",
+        password="test-password",
+        community=community,
+    )
+
+
 def test_create_event_post_raises_last_error_after_retries(
     event: Event,
     monkeypatch: pytest.MonkeyPatch,
@@ -61,6 +73,7 @@ def test_create_event_post_raises_last_error_after_retries(
         lemmy.create_event_post(
             event,  # <-- la fixture
             fake_lemmy,  # type: ignore[arg-type]
+            _make_lemmy_config(),
             retries=retries,
             check_delay=0.0,
         )
@@ -332,6 +345,7 @@ def test_create_event_post_does_not_retry_creation_when_lookup_fails(
         lemmy.create_event_post(
             event,
             fake_lemmy,  # type: ignore[arg-type]
+            _make_lemmy_config(),
             retries=3,
             check_retries=retries,
             check_delay=0.0,
@@ -372,6 +386,7 @@ def test_create_event_post_returns_wrapped_existing_post_before_creation(
     result = lemmy.create_event_post(
         event,
         object(),  # type: ignore[arg-type]
+        _make_lemmy_config(),
         retries=3,
         check_delay=0.0,
         check_before_create=True,
@@ -411,6 +426,7 @@ def test_create_event_post_returns_existing_post_after_network_error(
     result = lemmy.create_event_post(
         event,
         fake_lemmy,  # type: ignore[arg-type]
+        _make_lemmy_config(),
         retries=3,
         check_delay=0.0,
         network_error_delay=0.0,
@@ -446,6 +462,7 @@ def test_create_event_post_retries_after_network_error_without_post(
         lemmy.create_event_post(
             event,
             fake_lemmy,  # type: ignore[arg-type]
+            _make_lemmy_config(),
             retries=3,
             check_delay=0.0,
             network_error_delay=0.0,
@@ -480,6 +497,7 @@ def test_create_event_post_retries_after_validation_error(
         lemmy.create_event_post(
             event,
             fake_lemmy,  # type: ignore[arg-type]
+            _make_lemmy_config(),
             retries=3,
             check_delay=0.0,
             network_error_delay=0.0,
@@ -524,6 +542,7 @@ def test_create_event_post_ignores_old_post_from_find(
         lemmy.create_event_post(
             event,
             fake_lemmy,  # type: ignore[arg-type]
+            _make_lemmy_config(),
             retries=3,
             check_delay=0.0,
             network_error_delay=0.0,
@@ -562,6 +581,7 @@ def test_create_event_post_checks_before_create(
     result = lemmy.create_event_post(
         event,
         fake_lemmy,  # type: ignore[arg-type]
+        _make_lemmy_config(),
         check_before_create=True,
         check_delay=0.0,
         network_error_delay=0.0,
@@ -603,6 +623,7 @@ def test_create_event_post_retries_preflight_lookup(
     result = lemmy.create_event_post(
         event,
         object(),  # type: ignore[arg-type]
+        _make_lemmy_config(),
         check_before_create=True,
         check_retries=3,
         check_delay=0.0,
@@ -637,6 +658,7 @@ def test_create_event_post_aborts_preflight_when_lookup_fails(
         lemmy.create_event_post(
             event,
             object(),  # type: ignore[arg-type]
+            _make_lemmy_config(),
             check_before_create=True,
             check_retries=retries,
             check_delay=0.0,
@@ -669,6 +691,7 @@ def test_create_event_post_does_not_check_before_create_by_default(
     lemmy.create_event_post(
         event,
         fake_lemmy,  # type: ignore[arg-type]
+        _make_lemmy_config(),
         check_delay=0.0,
         network_error_delay=0.0,
         retry_delay=0.0,
@@ -950,16 +973,13 @@ def test_find_post_with_retries_rejects_zero_retries() -> None:
         )
 
 
-def test_create_event_post_uses_runtime_community_default(
+def test_create_event_post_uses_community_from_config(
     event: Event,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Use the current configured community without mutating it."""
-    settings = lemmy.apc_lb_conf.lemmy
+    """Use the destination community supplied by LemmyConfig."""
     configured_community = "configured-community"
-    monkeypatch.setattr(settings, "community", configured_community)
-
-    calls: dict[str, Any] = {}
+    calls: list[str] = []
     created = {"post": {"id": 123}}
 
     def fake_create_post(
@@ -968,7 +988,7 @@ def test_create_event_post_uses_runtime_community_default(
         community: str,
         **_kwargs: object,
     ) -> dict[str, Any]:
-        calls["community"] = community
+        calls.append(community)
         return created
 
     monkeypatch.setattr(lemmy, "_create_post", fake_create_post)
@@ -976,25 +996,19 @@ def test_create_event_post_uses_runtime_community_default(
     result = lemmy.create_event_post(
         event,
         SimpleNamespace(),  # type: ignore[arg-type]
+        _make_lemmy_config(community=configured_community),
     )
 
     assert result == created
-    assert calls["community"] == configured_community
-    assert settings.community == configured_community
+    assert calls == [configured_community]
 
 
-def test_create_event_post_uses_explicit_community_without_mutating_config(
+def test_create_event_post_uses_independent_communities(
     event: Event,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Use an explicit community without modifying the global configuration."""
-    settings = lemmy.apc_lb_conf.lemmy
-    configured_community = "configured-community"
-    explicit_community = "explicit-community"
-    monkeypatch.setattr(settings, "community", configured_community)
-
-    calls: dict[str, Any] = {}
-    created = {"post": {"id": 123}}
+    """Use each configuration's own destination community."""
+    calls: list[str] = []
 
     def fake_create_post(
         _lemmy: object,
@@ -1002,17 +1016,22 @@ def test_create_event_post_uses_explicit_community_without_mutating_config(
         community: str,
         **_kwargs: object,
     ) -> dict[str, Any]:
-        calls["community"] = community
-        return created
+        calls.append(community)
+        return {"post": {"community": community}}
 
     monkeypatch.setattr(lemmy, "_create_post", fake_create_post)
 
-    result = lemmy.create_event_post(
+    first = lemmy.create_event_post(
         event,
         SimpleNamespace(),  # type: ignore[arg-type]
-        community=explicit_community,
+        _make_lemmy_config(community="first-community"),
+    )
+    second = lemmy.create_event_post(
+        event,
+        SimpleNamespace(),  # type: ignore[arg-type]
+        _make_lemmy_config(community="second-community"),
     )
 
-    assert result == created
-    assert calls["community"] == explicit_community
-    assert settings.community == configured_community
+    assert calls == ["first-community", "second-community"]
+    assert first == {"post": {"community": "first-community"}}
+    assert second == {"post": {"community": "second-community"}}

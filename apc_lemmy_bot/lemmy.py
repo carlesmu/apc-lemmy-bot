@@ -24,7 +24,7 @@ from typing import Any, cast
 from pythorhead import Lemmy
 from pythorhead.types import LanguageType
 
-from apc_lemmy_bot import LEMMY_MAX_TITLE_LENGTH, apc_lb_conf
+from apc_lemmy_bot import LEMMY_MAX_TITLE_LENGTH
 from apc_lemmy_bot.config import LemmyConfig
 from apc_lemmy_bot.event import Event
 from apc_lemmy_bot.exceptions import LemmyError
@@ -362,7 +362,7 @@ def _is_recent_post(
 def create_event_post(
     event: Event,
     lemmy: Lemmy,
-    community: str | None = None,
+    lemmy_config: LemmyConfig,
     honeypot: str | None = None,
     langcode: str | None = None,
     retries: int = 3,
@@ -391,9 +391,9 @@ def create_event_post(
         Event whose content will be published.
     lemmy : Lemmy
         Authenticated Lemmy instance.
-    community : str or None, optional
-        Destination community. If None, use the configured default
-        at call time.
+    lemmy_config : LemmyConfig
+        Connection settings and destination community for the
+        authenticated Lemmy instance.
     honeypot : str or None, optional
         Honeypot value passed to Lemmy.
     langcode : str or None, optional
@@ -437,13 +437,9 @@ def create_event_post(
         If all creation attempts fail, the final creation exception
         is propagated.
 
-    .. versionchanged:: 0.10.1
-       The default community is resolved at call time. Passing an explicit
-       community no longer modifies the global Lemmy configuration.
+    .. versionchanged:: 0.11.0
+       The destination community is now supplied through ``LemmyConfig``.
     """
-    if community is None:
-        community = apc_lb_conf.lemmy.community
-
     # We post the image, if it not exists, the link to the event:
     if (_url := event.get_image_url()) is None:
         _url = event.get_event_url()
@@ -455,7 +451,7 @@ def create_event_post(
     if check_before_create:
         existing = _find_post_with_retries(
             lemmy,
-            community,
+            lemmy_config.community,
             title,
             retries=check_retries,
             delay=check_delay,
@@ -464,7 +460,7 @@ def create_event_post(
             logger.warning(
                 "Post %r already exists in community %r, skipping.",
                 title,
-                community,
+                lemmy_config.community,
             )
             return {"post_view": existing}
 
@@ -478,7 +474,7 @@ def create_event_post(
                 url=_url,
                 body=event.get_content(),
                 nsfw=event.NSFW or False,
-                community=community,
+                community=lemmy_config.community,
                 honeypot=honeypot,
                 langcode=langcode,
             )
@@ -512,7 +508,7 @@ def create_event_post(
             if (
                 existing := _find_post_with_retries(
                     lemmy,
-                    community,
+                    lemmy_config.community,
                     title,
                     retries=check_retries,
                     delay=check_delay,
@@ -523,14 +519,14 @@ def create_event_post(
                         "Post %r already exists in community %r "
                         "(created without confirmation), not retrying.",
                         title,
-                        community,
+                        lemmy_config.community,
                     )
                     return {"post_view": existing}
                 logger.warning(
                     "Post %r found in community %r but it is not recent, "
                     "ignoring it and retrying.",
                     title,
-                    community,
+                    lemmy_config.community,
                 )
 
             # Case 6: if the error was a network error and no recent

@@ -138,7 +138,7 @@ def post_event(
     ret = create_event_post(
         event,
         lemmy,
-        lemmy_community,
+        lemmy_config,
         langcode=event.langcode,
     )
 

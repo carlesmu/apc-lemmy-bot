@@ -176,16 +176,27 @@ def test_post_event_passes_lemmy_config_to_login(
 ) -> None:
     """Build the connection configuration before authenticating."""
     received: list[LemmyConfig] = []
+    published_configs: list[LemmyConfig] = []
 
     def fake_login(config: LemmyConfig) -> object:
         received.append(config)
         return object()
 
     monkeypatch.setattr(posting, "login", fake_login)
+
+    def fake_create_event_post(
+        _event: Event,
+        _lemmy: object,
+        lemmy_config: LemmyConfig,
+        **_kwargs: object,
+    ) -> dict[str, Any]:
+        published_configs.append(lemmy_config)
+        return {}
+
     monkeypatch.setattr(
         posting,
         "create_event_post",
-        lambda *_args, **_kwargs: {},
+        fake_create_event_post,
     )
 
     posting.post_event(
@@ -205,6 +216,9 @@ def test_post_event_passes_lemmy_config_to_login(
             community="test-community",
         )
     ]
+
+    assert len(published_configs) == 1
+    assert published_configs[0] is received[0]
 
 
 def test_post_event_returns_existing_post_after_network_error(
