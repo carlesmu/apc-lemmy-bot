@@ -32,6 +32,7 @@ from requests.exceptions import Timeout as RequestsTimeout
 
 from apc_lemmy_bot import apc_lb_conf, lemmy
 from apc_lemmy_bot.cli.db import _handle_from, _handle_to
+from apc_lemmy_bot.cli.db import db as db_command
 from apc_lemmy_bot.config import SupabaseConfig
 from apc_lemmy_bot.database import Database
 from apc_lemmy_bot.event import Event
@@ -175,6 +176,7 @@ def test_handle_from_supabase_logs_when_not_silent(
     )
 
     database_obj = MagicMock()
+    database_obj.database_url = "sqlite:///instance.db"
     date_dt = _fake_date()
 
     with caplog.at_level(logging.INFO, logger="apc_lemmy_bot.cli.db"):
@@ -182,7 +184,38 @@ def test_handle_from_supabase_logs_when_not_silent(
 
     assert "Fetching events for date" in caplog.text
     assert "1 fetched." in caplog.text
-    assert "sqlite:///test.db" in caplog.text
+    assert "sqlite:///instance.db" in caplog.text
+    assert "sqlite:///test.db" not in caplog.text
+
+
+def test_db_passes_explicit_database_url_without_mutating_global_config(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Pass the CLI database URL without changing the global configuration."""
+    configured_url = "sqlite:///configured.db"
+    explicit_url = "sqlite:///cli.db"
+    monkeypatch.setattr(apc_lb_conf, "database", configured_url)
+
+    database_factory = MagicMock()
+    monkeypatch.setattr(
+        "apc_lemmy_bot.cli.db.apc_lemmy_bot.database.Database",
+        database_factory,
+    )
+    monkeypatch.setattr("apc_lemmy_bot.cli.db._handle_from", MagicMock())
+    monkeypatch.setattr("apc_lemmy_bot.cli.db._handle_to", MagicMock())
+
+    db_command(
+        from_="DATABASE",
+        to_="SHOW",
+        date="2026-12-28",
+        database=explicit_url,
+    )
+
+    database_factory.assert_called_once_with(
+        database_url=explicit_url,
+        echo=False,
+    )
+    assert apc_lb_conf.database == configured_url
 
 
 def test_handle_from_database_is_noop(
