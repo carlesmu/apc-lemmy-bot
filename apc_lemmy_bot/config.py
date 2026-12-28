@@ -43,7 +43,6 @@ class LemmyConfig:
 
     Notes
     -----
-
     .. versionadded:: 0.11.0
     """
 
@@ -78,7 +77,6 @@ class PostingConfig:
 
     Notes
     -----
-
     .. versionadded:: 0.11.0
     """
 

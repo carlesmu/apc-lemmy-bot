@@ -78,7 +78,6 @@ def post_event(
 
     Notes
     -----
-
     .. versionchanged:: 0.11.0
        ``LemmyConfig`` and ``PostingConfig`` are now explicit required
        arguments, allowing callers to control connection and publication

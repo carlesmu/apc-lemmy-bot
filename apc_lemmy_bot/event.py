@@ -75,7 +75,6 @@ class Event:
 
         Notes
         -----
-
         .. versionchanged:: 0.11.0
            Accept persisted absolute event and image URLs and stop using
            global configuration as an implicit source for base URLs.
@@ -162,7 +161,6 @@ class Event:
 
         Notes
         -----
-
         .. versionchanged:: 0.11.0
            Include persisted absolute event and image URLs in the serialized
            representation.
@@ -180,7 +178,6 @@ class Event:
 
         Notes
         -----
-
         .. versionchanged:: 0.11.0
            Return ``None`` when neither a persisted URL nor a base URL is
            available.
@@ -207,7 +204,6 @@ class Event:
 
         Notes
         -----
-
         .. versionchanged:: 0.11.0
            Return absolute ``imgSrc`` values unchanged and resolve relative
            values only when an explicit base URL is available.
@@ -316,7 +312,6 @@ class Event:
 
         Notes
         -----
-
         .. versionchanged:: 0.8.0
            Truncate at a word boundary, then at a sentence boundary.
            The ``max_length`` now includes the placeholder (``"..."``).
@@ -405,7 +400,6 @@ class Event:
 
         Notes
         -----
-
         .. versionchanged:: 0.11.0
            Omit the source link when no absolute event URL is available.
 
@@ -492,7 +486,6 @@ class Event:
 
         Notes
         -----
-
         .. versionchanged:: 0.11.0
            Ignore persisted absolute URL snapshots when comparing events.
         """
@@ -519,7 +512,6 @@ class Event:
 
         Notes
         -----
-
         .. versionchanged:: 0.11.0
            Exclude persisted absolute URL snapshots from the hash.
         """
@@ -552,7 +544,6 @@ def get_dated_events(
 
     Notes
     -----
-
     .. versionchanged:: 0.11.0
        Require an explicit immutable ``SupabaseConfig`` instead of reading
        and modifying the global application configuration.

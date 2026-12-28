@@ -58,7 +58,6 @@ def login(lemmy_config: LemmyConfig) -> Lemmy:
 
     Notes
     -----
-
     .. versionchanged:: 0.11.0
        Authentication settings are now supplied through ``LemmyConfig``.
     """
@@ -435,7 +434,6 @@ def create_event_post(
 
     Notes
     -----
-
     .. versionchanged:: 0.11.0
        The destination community and publication retry delays are now
        supplied through ``LemmyConfig`` and ``PostingConfig``.

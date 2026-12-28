@@ -311,7 +311,6 @@ class Database:
 
         Notes
         -----
-
         .. versionchanged:: 0.11.0
            Resolve the default database URL at initialization time. Passing an
            explicit URL no longer modifies the global application configuration.

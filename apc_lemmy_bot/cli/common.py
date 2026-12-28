@@ -64,7 +64,6 @@ def parse_cli_date(date: str) -> datetime.datetime:
 
     Notes
     -----
-
     .. versionadded:: 0.11.0
     """
     return datetime.datetime.strptime(date, "%Y-%m-%d").astimezone(None)
@@ -97,7 +96,6 @@ def fetch_dated_events(
 
     Notes
     -----
-
     .. versionadded:: 0.11.0
     """
     event_date = parse_cli_date(date)
