@@ -56,10 +56,6 @@ class Event:
         """
         Initialize an Event object.
 
-        .. versionchanged:: 0.11.0
-           Accept persisted absolute event and image URLs and stop using
-           global configuration as an implicit source for base URLs.
-
         Parameters
         ----------
         event : dict
@@ -76,6 +72,12 @@ class Event:
             The persisted absolute URL of the event.
         img_url : str or None, optional
             The persisted absolute URL of the event image.
+
+        Notes
+        -----
+        .. versionchanged:: 0.11.0
+           Accept persisted absolute event and image URLs and stop using
+           global configuration as an implicit source for base URLs.
         """
         self.id: str | None = None
         self.title: str | None = None
@@ -152,15 +154,16 @@ class Event:
         """
         Get a serialization of the event.
 
-        .. versionchanged:: 0.11.0
-           Include persisted absolute event and image URLs in the serialized
-           representation.
-
         Returns
         -------
         str
             The serialized str of the event.
 
+        Notes
+        -----
+        .. versionchanged:: 0.11.0
+           Include persisted absolute event and image URLs in the serialized
+           representation.
         """
         return json.dumps(self.__dict__, indent=4, default=str)
 
@@ -168,15 +171,16 @@ class Event:
         """
         Return the original URL of the event when available.
 
-        .. versionchanged:: 0.11.0
-           Return ``None`` when neither a persisted URL nor a base URL is
-           available.
-
         Returns
         -------
         str or None
             The absolute event URL, or ``None`` when it is unavailable.
 
+        Notes
+        -----
+        .. versionchanged:: 0.11.0
+           Return ``None`` when neither a persisted URL nor a base URL is
+           available.
         """
         if self.event_url is not None:
             return self.event_url
@@ -193,15 +197,16 @@ class Event:
         resolved against ``base_event_img_url``. This method does not consult
         global configuration.
 
-        .. versionchanged:: 0.11.0
-           Return absolute ``imgSrc`` values unchanged and resolve relative
-           values only when an explicit base URL is available.
-
         Returns
         -------
         str or None
             The absolute image URL, or ``None`` when it cannot be resolved.
 
+        Notes
+        -----
+        .. versionchanged:: 0.11.0
+           Return absolute ``imgSrc`` values unchanged and resolve relative
+           values only when an explicit base URL is available.
         """
         if self.img_url is not None:
             return self.img_url
@@ -291,14 +296,6 @@ class Event:
         """
         Return a title built from the event's title and short description.
 
-        .. versionchanged:: 0.8.0
-           Truncate at a word boundary, then at a sentence boundary.
-           The ``max_length`` now includes the placeholder (``"..."``).
-           Common abbreviations are not treated as sentence ends.
-
-        .. versionchanged:: 0.7.0
-           It returns the text before the latest dot+space.
-
         Parameters
         ----------
         max_length : int or None, optional
@@ -312,6 +309,16 @@ class Event:
         str
             A title with at most ``max_length`` characters, or the full
             title and description when ``max_length`` is ``None``.
+
+        Notes
+        -----
+        .. versionchanged:: 0.8.0
+           Truncate at a word boundary, then at a sentence boundary.
+           The ``max_length`` now includes the placeholder (``"..."``).
+           Common abbreviations are not treated as sentence ends.
+
+        .. versionchanged:: 0.7.0
+           It returns the text before the latest dot+space.
         """
         title = self.title or ""
         otd = self.otd or ""
@@ -391,17 +398,18 @@ class Event:
         str
             The event content.
 
+        Notes
+        -----
         .. versionchanged:: 0.11.0
            Omit the source link when no absolute event URL is available.
-
-        .. versionchanged:: 0.5.6
-           Remove spaces from tags and their search link.
 
         .. versionchanged:: 0.10.0
            When ``NSFW`` is true, place the image description inside the
            spoiler block together with the image. Omit the description when
            ``imgAltText`` is empty or consists only of whitespace.
 
+        .. versionchanged:: 0.5.6
+           Remove spaces from tags and their search link.
         """
         ret = f"## {self.title}\n\n"
 
@@ -464,9 +472,6 @@ class Event:
         """
         Compare two Event objects.
 
-        .. versionchanged:: 0.11.0
-           Ignore persisted absolute URL snapshots when comparing events.
-
         Parameters
         ----------
         other : object
@@ -478,6 +483,11 @@ class Event:
             ``True`` if both events share the same content, ``False``
             otherwise. Returns ``NotImplemented`` if ``other`` is not
             an ``Event``.
+
+        Notes
+        -----
+        .. versionchanged:: 0.11.0
+           Ignore persisted absolute URL snapshots when comparing events.
         """
         if not isinstance(other, Event):
             return NotImplemented
@@ -495,14 +505,15 @@ class Event:
         """
         Return a hash consistent with event equality.
 
-        .. versionchanged:: 0.11.0
-           Exclude persisted absolute URL snapshots from the hash.
-
         Returns
         -------
         int
             The hash of the event's comparison data.
 
+        Notes
+        -----
+        .. versionchanged:: 0.11.0
+           Exclude persisted absolute URL snapshots from the hash.
         """
         return hash(repr(self._comparison_dict()))
 
@@ -514,10 +525,6 @@ def get_dated_events(
 ) -> list[Event]:
     """
     Get the dated events of a day from a Supabase database.
-
-    .. versionchanged:: 0.11.0
-       Require an explicit immutable ``SupabaseConfig`` instead of reading
-       and modifying the global application configuration.
 
     Parameters
     ----------
@@ -534,6 +541,12 @@ def get_dated_events(
     -------
     list of Event
         A list of events.
+
+    Notes
+    -----
+    .. versionchanged:: 0.11.0
+       Require an explicit immutable ``SupabaseConfig`` instead of reading
+       and modifying the global application configuration.
     """
     supabase: Client = create_client(supabase_config.url, supabase_config.key)
     response = (

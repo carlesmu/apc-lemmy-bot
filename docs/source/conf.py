@@ -14,8 +14,6 @@ import sys
 
 PROJECT = pathlib.Path(__file__).parents[2].resolve().as_posix()
 print(f"- Project: {PROJECT}")
-PROJECT_SRC = pathlib.Path(PROJECT) / "apc_lemmy_bot"
-print(f"- Source code: {PROJECT_SRC}")
 
 sys.path.insert(0, pathlib.Path(PROJECT).as_posix())
 
@@ -33,7 +31,8 @@ release = "0.10.2"
 # ----------------------------------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 extensions = [
-    "autoapi.extension",
+    "sphinx.ext.autodoc",
+    "sphinx.ext.autosummary",
     "numpydoc",
     "sphinx.ext.doctest",
     "sphinx.ext.duration",
@@ -100,21 +99,9 @@ html_theme_options = {
 # -- Options for extensions --------------------------------------------------
 # ----------------------------------------------------------------------------
 
-# autoapi.extension settings -------------------------------------------------
-# https://sphinx-autoapi.readthedocs.io/en/latest/reference/config.html
-autoapi_dirs = [
-    PROJECT_SRC,
-]
-autoapi_ignore = [
-    "*/__main__.py",
-]
-autoapi_options = [
-    "members",
-    "undoc-members",
-    "show-inheritance",
-    "show-module-summary",
-    "special-members",
-]
+# sphinx.ext.autodoc and sphinx.ext.autosummary settings ----------------------
+autosummary_generate = True
+autodoc_member_order = "bysource"
 
 # numpydoc settings ----------------------------------------------------------
 # https://numpydoc.readthedocs.io/en/latest/install.html
@@ -135,7 +122,10 @@ numpydoc_validation_checks = {
 # Silence validation for inherited methods from Exception / object.
 # Everything else is validated, including internal helpers and our own
 # __init__ / __eq__ / __hash__ methods.
+# SQLAlchemy generates ORM constructors dynamically, so numpydoc cannot
+# inspect their source code during validation (OSError).
 numpydoc_validation_exclude = {
+    r"\.database\.(Base|Info|Events|Images|Links|Tags|EventsExtended|EventsPosted)\.__init__$",
     r"\.__cause__$",
     r"\.__context__$",
     r"\.__delattr__$",
@@ -161,7 +151,10 @@ numpydoc_validation_exclude = {
 
 # sphinx.ext.intersphinx settings --------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/extensions/intersphinx.html
-intersphinx_mapping = {"python": ("https://docs.python.org/3", None)}
+intersphinx_mapping = {
+    "python": ("https://docs.python.org/3", None),
+    "sqlalchemy": ("https://docs.sqlalchemy.org/en/20/", None),
+}
 
 
 # ----------------------------------------------------------------------------

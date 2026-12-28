@@ -24,7 +24,8 @@ from typing import Any, cast
 from pythorhead import Lemmy
 from pythorhead.types import LanguageType
 
-from apc_lemmy_bot import LEMMY_MAX_TITLE_LENGTH, apc_lb_conf
+from apc_lemmy_bot import LEMMY_MAX_TITLE_LENGTH
+from apc_lemmy_bot.config import LemmyConfig, PostingConfig
 from apc_lemmy_bot.event import Event
 from apc_lemmy_bot.exceptions import LemmyError
 from apc_lemmy_bot.network import is_network_error, sleep_before_retry
@@ -37,29 +38,41 @@ _IMAGE_URL_KEY = "image_url"
 _DELETE_URL_KEY = "delete_url"
 
 
-def login(
-    instance: str | None = None,
-    user: str | None = None,
-    password: str | None = None,
-) -> Lemmy:
+def login(lemmy_config: LemmyConfig) -> Lemmy:
     """Login into a Lemmy instance.
 
-    .. versionchanged:: 0.10.1
-       Configuration defaults are resolved at call time. Explicit arguments
-       no longer modify the global Lemmy configuration.
-    """
-    instance = instance if instance is not None else apc_lb_conf.lemmy.instance
-    user = user if user is not None else apc_lb_conf.lemmy.user
-    password = password if password is not None else apc_lb_conf.lemmy.password
+    Parameters
+    ----------
+    lemmy_config : LemmyConfig
+        Immutable connection settings for the Lemmy instance.
 
-    lemmy = Lemmy(instance, raise_exceptions=True, request_timeout=10)
+    Returns
+    -------
+    Lemmy
+        The authenticated Lemmy client.
+
+    Raises
+    ------
+    LemmyError
+        If the instance cannot be reached or authentication fails.
+
+    Notes
+    -----
+    .. versionchanged:: 0.11.0
+       Authentication settings are now supplied through ``LemmyConfig``.
+    """
+    lemmy = Lemmy(
+        lemmy_config.instance,
+        raise_exceptions=True,
+        request_timeout=lemmy_config.request_timeout_seconds,
+    )
     if not lemmy.nodeinfo:
-        msg = f"Sorry, cannot connect to the Lemmy instance {instance}."
+        msg = f"Sorry, cannot connect to the Lemmy instance {lemmy_config.instance}."
         raise LemmyError(msg)
 
-    if not lemmy.log_in(user, password):
+    if not lemmy.log_in(lemmy_config.user, lemmy_config.password):
         msg = (
-            f"Sorry, cannot login {user} into {instance}. Bad user "
+            f"Sorry, cannot login {lemmy_config.user} into {lemmy_config.instance}. Bad user "
             "or wrong password."
         )
         raise LemmyError(msg)
@@ -119,10 +132,17 @@ def _create_post(
     """Create a Lemmy post with an optional external URL.
 
     When no URL is available, Lemmy creates a text post.
+
+    Parameters
+    ----------
+    langcode : str or None, optional
+        Language code to assign to the post. When absent or empty,
+        ``language_id=0`` is sent to Lemmy, meaning that no language
+        restriction is specified.
     """
-    # Look for the language_id
-    language_id = 0  # any
-    if langcode is not None:
+    # Lemmy language ID 0 means no language restriction (any language).
+    language_id = 0
+    if langcode:
         try:
             language_id = LanguageType[langcode].value
         except KeyError:
@@ -351,15 +371,14 @@ def _is_recent_post(
 def create_event_post(
     event: Event,
     lemmy: Lemmy,
-    community: str | None = None,
+    lemmy_config: LemmyConfig,
     honeypot: str | None = None,
     langcode: str | None = None,
     retries: int = 3,
     check_retries: int = 3,
-    check_delay: float = 1.0,
-    network_error_delay: float = 2.0,
-    retry_delay: float = 5.0,
     check_before_create: bool = False,
+    *,
+    posting_config: PostingConfig,
 ) -> dict[Any, Any] | None:
     """Create a Lemmy post using an event.
 
@@ -380,27 +399,21 @@ def create_event_post(
         Event whose content will be published.
     lemmy : Lemmy
         Authenticated Lemmy instance.
-    community : str or None, optional
-        Destination community. If None, use the configured default
-        at call time.
+    lemmy_config : LemmyConfig
+        Connection settings and destination community for the
+        authenticated Lemmy instance.
     honeypot : str or None, optional
         Honeypot value passed to Lemmy.
     langcode : str or None, optional
-        Language code of the post.
+        Language code supplied by the event. If absent or empty,
+        ``posting_config.default_language_code`` is used when configured.
+        If neither provides a language, Lemmy receives language ID ``0``,
+        meaning that no language restriction is specified.
     retries : int, optional
         Maximum number of post creation attempts. The default is 3.
     check_retries : int, optional
         Maximum number of attempts to verify whether a post exists.
         The default is 3.
-    check_delay : float, optional
-        Seconds to wait between lookup attempts. The default is 1.0.
-    network_error_delay : float, optional
-        Additional delay after a network error before checking for
-        a possibly created post. The default is 2.0.
-    retry_delay : float, optional
-        Additional delay before retrying creation after a network
-        error and a successful lookup confirming absence.
-        The default is 5.0.
     check_before_create : bool, optional
         Check for an existing post before the first creation attempt.
         The lookup compares titles among the ten most recent posts;
@@ -410,7 +423,10 @@ def create_event_post(
         same title. Enabling this option could therefore cause a
         legitimate publication to be skipped. The ``CLI`` does not enable
         this option. When enabled explicitly, the lookup uses
-        ``check_retries`` and ``check_delay``. The default is False.
+        ``check_retries`` and the lookup retry delay in
+        ``posting_config``. The default is False.
+    posting_config : PostingConfig
+        Publication timing settings used for lookup and creation retries.
 
     Returns
     -------
@@ -426,12 +442,16 @@ def create_event_post(
         If all creation attempts fail, the final creation exception
         is propagated.
 
-    .. versionchanged:: 0.10.1
-       The default community is resolved at call time. Passing an explicit
-       community no longer modifies the global Lemmy configuration.
+    Notes
+    -----
+    .. versionchanged:: 0.11.0
+       The destination community and publication retry delays are now
+       supplied through ``LemmyConfig`` and ``PostingConfig``.
     """
-    if community is None:
-        community = apc_lb_conf.lemmy.community
+    # Prefer the event language; use the configured default when absent.
+    effective_langcode = (
+        langcode or posting_config.default_language_code or None
+    )
 
     # We post the image, if it not exists, the link to the event:
     if (_url := event.get_image_url()) is None:
@@ -444,16 +464,16 @@ def create_event_post(
     if check_before_create:
         existing = _find_post_with_retries(
             lemmy,
-            community,
+            lemmy_config.community,
             title,
             retries=check_retries,
-            delay=check_delay,
+            delay=posting_config.post_lookup_retry_delay_seconds,
         )
         if existing is not None:
             logger.warning(
                 "Post %r already exists in community %r, skipping.",
                 title,
-                community,
+                lemmy_config.community,
             )
             return {"post_view": existing}
 
@@ -467,9 +487,9 @@ def create_event_post(
                 url=_url,
                 body=event.get_content(),
                 nsfw=event.NSFW or False,
-                community=community,
+                community=lemmy_config.community,
                 honeypot=honeypot,
-                langcode=langcode,
+                langcode=effective_langcode,
             )
         except Exception as err:
             # The Lemmy client and transport expose different exception types.
@@ -492,7 +512,7 @@ def create_event_post(
             # before checking.
             if is_network:
                 sleep_before_retry(
-                    network_error_delay,
+                    posting_config.network_error_recovery_delay_seconds,
                     "network error, the post may have been created",
                     logger,
                 )
@@ -501,10 +521,10 @@ def create_event_post(
             if (
                 existing := _find_post_with_retries(
                     lemmy,
-                    community,
+                    lemmy_config.community,
                     title,
                     retries=check_retries,
-                    delay=check_delay,
+                    delay=posting_config.post_lookup_retry_delay_seconds,
                 )
             ) is not None:
                 if _is_recent_post(existing):
@@ -512,21 +532,21 @@ def create_event_post(
                         "Post %r already exists in community %r "
                         "(created without confirmation), not retrying.",
                         title,
-                        community,
+                        lemmy_config.community,
                     )
                     return {"post_view": existing}
                 logger.warning(
                     "Post %r found in community %r but it is not recent, "
                     "ignoring it and retrying.",
                     title,
-                    community,
+                    lemmy_config.community,
                 )
 
             # Case 6: if the error was a network error and no recent
             # matching post was found, wait a bit more before retrying.
             if is_network:
                 sleep_before_retry(
-                    retry_delay,
+                    posting_config.post_creation_retry_delay_seconds,
                     "network error and post not found, retrying",
                     logger,
                 )

@@ -25,7 +25,156 @@ import pytest
 from requests.exceptions import Timeout as RequestsTimeout
 
 from apc_lemmy_bot import lemmy
+from apc_lemmy_bot.config import LemmyConfig, PostingConfig
 from apc_lemmy_bot.event import Event
+
+
+def _make_lemmy_config(
+    community: str = "test-community",
+) -> LemmyConfig:
+    """Build a Lemmy configuration for publishing tests."""
+    return LemmyConfig(
+        instance="https://lemmy.example",
+        user="test-user",
+        password="test-password",
+        community=community,
+    )
+
+
+def _make_posting_config() -> PostingConfig:
+    """Build zero-delay publication settings for retry tests."""
+    return PostingConfig(
+        post_lookup_retry_delay_seconds=0.0,
+        network_error_recovery_delay_seconds=0.0,
+        post_creation_retry_delay_seconds=0.0,
+    )
+
+
+@pytest.mark.parametrize(
+    ("event_langcode", "default_language", "expected_langcode"),
+    [
+        ("ca", "es", "ca"),
+        ("", "es", "es"),
+        (None, "es", "es"),
+        ("", None, None),
+        (None, None, None),
+        (None, "", None),
+    ],
+)
+def test_create_event_post_resolves_language(
+    event: Event,
+    monkeypatch: pytest.MonkeyPatch,
+    event_langcode: str | None,
+    default_language: str | None,
+    expected_langcode: str | None,
+) -> None:
+    """Prefer the event language, then the configured default."""
+    captured: dict[str, Any] = {}
+
+    def fake_create_post(
+        _lemmy: object,
+        *,
+        title: str,
+        url: str | None,
+        body: str,
+        nsfw: bool,
+        community: str,
+        honeypot: str | None = None,
+        langcode: str | None = None,
+    ) -> dict[str, Any]:
+        del title, url, body, nsfw, community, honeypot
+        captured["langcode"] = langcode
+        return {"post": {"id": 1}}
+
+    monkeypatch.setattr(lemmy, "_create_post", fake_create_post)
+
+    lemmy.create_event_post(
+        event,
+        SimpleNamespace(),  # type: ignore[arg-type]
+        _make_lemmy_config(),
+        langcode=event_langcode,
+        retries=1,
+        check_retries=1,
+        posting_config=PostingConfig(
+            default_language_code=default_language,
+        ),
+    )
+
+    assert captured["langcode"] == expected_langcode
+
+
+def test_create_event_post_uses_independent_retry_delays(
+    event: Event,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Keep retry delays independent between publication configurations."""
+    configurations = (
+        PostingConfig(
+            post_lookup_retry_delay_seconds=0.25,
+            network_error_recovery_delay_seconds=0.5,
+            post_creation_retry_delay_seconds=0.75,
+        ),
+        PostingConfig(
+            post_lookup_retry_delay_seconds=1.25,
+            network_error_recovery_delay_seconds=1.5,
+            post_creation_retry_delay_seconds=1.75,
+        ),
+    )
+    create_calls = 0
+    lookup_delays: list[object] = []
+    sleep_delays: list[float] = []
+    created = {"post": {"id": 123}}
+
+    def fake_create_post(
+        *_args: object,
+        **_kwargs: object,
+    ) -> dict[str, Any]:
+        nonlocal create_calls
+        create_calls += 1
+        if create_calls % 2:
+            msg = "timeout"
+            raise RequestsTimeout(msg)
+        return created
+
+    def fake_find_post(
+        *_args: object,
+        **kwargs: object,
+    ) -> None:
+        lookup_delays.append(kwargs["delay"])
+
+    def fake_sleep_before_retry(
+        delay: float,
+        *_args: object,
+        **_kwargs: object,
+    ) -> None:
+        sleep_delays.append(delay)
+
+    monkeypatch.setattr(lemmy, "_create_post", fake_create_post)
+    monkeypatch.setattr(
+        lemmy,
+        "_find_post_with_retries",
+        fake_find_post,
+    )
+    monkeypatch.setattr(
+        lemmy,
+        "sleep_before_retry",
+        fake_sleep_before_retry,
+    )
+
+    for posting_config in configurations:
+        result = lemmy.create_event_post(
+            event,
+            object(),  # type: ignore[arg-type]
+            _make_lemmy_config(),
+            posting_config=posting_config,
+            retries=2,
+            check_before_create=True,
+        )
+        assert result == created
+
+    assert create_calls == 4
+    assert lookup_delays == [0.25, 0.25, 1.25, 1.25]
+    assert sleep_delays == [0.5, 0.75, 1.5, 1.75]
 
 
 def test_create_event_post_raises_last_error_after_retries(
@@ -60,8 +209,9 @@ def test_create_event_post_raises_last_error_after_retries(
         lemmy.create_event_post(
             event,  # <-- la fixture
             fake_lemmy,  # type: ignore[arg-type]
+            _make_lemmy_config(),
+            posting_config=_make_posting_config(),
             retries=retries,
-            check_delay=0.0,
         )
 
     assert len(calls) == retries
@@ -331,11 +481,10 @@ def test_create_event_post_does_not_retry_creation_when_lookup_fails(
         lemmy.create_event_post(
             event,
             fake_lemmy,  # type: ignore[arg-type]
+            _make_lemmy_config(),
+            posting_config=_make_posting_config(),
             retries=3,
             check_retries=retries,
-            check_delay=0.0,
-            network_error_delay=0.0,
-            retry_delay=0.0,
         )
 
     assert calls["create"] == 1
@@ -371,8 +520,9 @@ def test_create_event_post_returns_wrapped_existing_post_before_creation(
     result = lemmy.create_event_post(
         event,
         object(),  # type: ignore[arg-type]
+        _make_lemmy_config(),
+        posting_config=_make_posting_config(),
         retries=3,
-        check_delay=0.0,
         check_before_create=True,
     )
 
@@ -410,10 +560,9 @@ def test_create_event_post_returns_existing_post_after_network_error(
     result = lemmy.create_event_post(
         event,
         fake_lemmy,  # type: ignore[arg-type]
+        _make_lemmy_config(),
+        posting_config=_make_posting_config(),
         retries=3,
-        check_delay=0.0,
-        network_error_delay=0.0,
-        retry_delay=0.0,
     )
 
     assert result == {"post_view": existing_post}
@@ -445,10 +594,9 @@ def test_create_event_post_retries_after_network_error_without_post(
         lemmy.create_event_post(
             event,
             fake_lemmy,  # type: ignore[arg-type]
+            _make_lemmy_config(),
+            posting_config=_make_posting_config(),
             retries=3,
-            check_delay=0.0,
-            network_error_delay=0.0,
-            retry_delay=0.0,
         )
 
     assert calls["create"] == 3
@@ -479,10 +627,9 @@ def test_create_event_post_retries_after_validation_error(
         lemmy.create_event_post(
             event,
             fake_lemmy,  # type: ignore[arg-type]
+            _make_lemmy_config(),
+            posting_config=_make_posting_config(),
             retries=3,
-            check_delay=0.0,
-            network_error_delay=0.0,
-            retry_delay=0.0,
         )
 
     assert calls["create"] == 3
@@ -523,10 +670,9 @@ def test_create_event_post_ignores_old_post_from_find(
         lemmy.create_event_post(
             event,
             fake_lemmy,  # type: ignore[arg-type]
+            _make_lemmy_config(),
+            posting_config=_make_posting_config(),
             retries=3,
-            check_delay=0.0,
-            network_error_delay=0.0,
-            retry_delay=0.0,
         )
 
     assert calls["create"] == 3
@@ -561,10 +707,9 @@ def test_create_event_post_checks_before_create(
     result = lemmy.create_event_post(
         event,
         fake_lemmy,  # type: ignore[arg-type]
+        _make_lemmy_config(),
+        posting_config=_make_posting_config(),
         check_before_create=True,
-        check_delay=0.0,
-        network_error_delay=0.0,
-        retry_delay=0.0,
     )
 
     assert result == {"post_view": existing_post}
@@ -602,9 +747,10 @@ def test_create_event_post_retries_preflight_lookup(
     result = lemmy.create_event_post(
         event,
         object(),  # type: ignore[arg-type]
+        _make_lemmy_config(),
+        posting_config=_make_posting_config(),
         check_before_create=True,
         check_retries=3,
-        check_delay=0.0,
     )
 
     assert result == {"post_view": existing_post}
@@ -636,9 +782,10 @@ def test_create_event_post_aborts_preflight_when_lookup_fails(
         lemmy.create_event_post(
             event,
             object(),  # type: ignore[arg-type]
+            _make_lemmy_config(),
+            posting_config=_make_posting_config(),
             check_before_create=True,
             check_retries=retries,
-            check_delay=0.0,
         )
 
     assert calls["find"] == retries
@@ -668,29 +815,27 @@ def test_create_event_post_does_not_check_before_create_by_default(
     lemmy.create_event_post(
         event,
         fake_lemmy,  # type: ignore[arg-type]
-        check_delay=0.0,
-        network_error_delay=0.0,
-        retry_delay=0.0,
+        _make_lemmy_config(),
+        posting_config=_make_posting_config(),
     )
 
     assert calls["create"] == 1
     assert calls["find"] == 0
 
 
-def _preserve_lemmy_login_settings(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Restore the global Lemmy login settings after a test."""
-    settings = lemmy.apc_lb_conf.lemmy
-    for name in ("instance", "user", "password"):
-        monkeypatch.setattr(settings, name, getattr(settings, name))
-
-
+@pytest.mark.parametrize("request_timeout_seconds", [10.0, 3.5])
 def test_login_returns_authenticated_client(
     monkeypatch: pytest.MonkeyPatch,
+    request_timeout_seconds: float,
 ) -> None:
-    """Return the client after a successful connection and login."""
-    _preserve_lemmy_login_settings(monkeypatch)
+    """Build and authenticate the client with the supplied configuration."""
+    config = LemmyConfig(
+        instance="https://lemmy.example",
+        user="test-user",
+        password="test-password",
+        community="test-community",
+        request_timeout_seconds=request_timeout_seconds,
+    )
     calls: dict[str, Any] = {}
 
     def fake_login(user: str, password: str) -> bool:
@@ -709,18 +854,14 @@ def test_login_returns_authenticated_client(
 
     monkeypatch.setattr(lemmy, "Lemmy", fake_factory)
 
-    result = lemmy.login(
-        instance="https://lemmy.example",
-        user="test-user",
-        password="test-password",
-    )
+    result = lemmy.login(config)
 
     assert result is fake_client
-    assert calls["instance"] == "https://lemmy.example"
-    assert calls["credentials"] == ("test-user", "test-password")
+    assert calls["instance"] == config.instance
+    assert calls["credentials"] == (config.user, config.password)
     assert calls["constructor_kwargs"] == {
         "raise_exceptions": True,
-        "request_timeout": 10,
+        "request_timeout": request_timeout_seconds,
     }
 
 
@@ -738,8 +879,12 @@ def test_login_raises_for_connection_or_authentication_failure(
     message: str,
 ) -> None:
     """Raise LemmyError when the instance or credentials are invalid."""
-    _preserve_lemmy_login_settings(monkeypatch)
-
+    config = LemmyConfig(
+        instance="https://lemmy.example",
+        user="test-user",
+        password="test-password",
+        community="test-community",
+    )
     fake_client = SimpleNamespace(
         nodeinfo=nodeinfo,
         log_in=lambda _user, _password: login_result,
@@ -751,11 +896,7 @@ def test_login_raises_for_connection_or_authentication_failure(
     )
 
     with pytest.raises(lemmy.LemmyError, match=message):
-        lemmy.login(
-            instance="https://lemmy.example",
-            user="test-user",
-            password="test-password",
-        )
+        lemmy.login(config)
 
 
 def test_upload_img_returns_image_url() -> None:
@@ -954,105 +1095,13 @@ def test_find_post_with_retries_rejects_zero_retries() -> None:
         )
 
 
-def test_login_uses_runtime_config_defaults(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Resolve login defaults from the current configuration."""
-    settings = lemmy.apc_lb_conf.lemmy
-    monkeypatch.setattr(settings, "instance", "https://configured.example")
-    monkeypatch.setattr(settings, "user", "configured-user")
-    monkeypatch.setattr(settings, "password", "configured-password")
-
-    calls: dict[str, Any] = {}
-
-    def fake_login(user: str, password: str) -> bool:
-        calls["credentials"] = (user, password)
-        return True
-
-    fake_client = SimpleNamespace(
-        nodeinfo={"version": "test"},
-        log_in=fake_login,
-    )
-
-    def fake_factory(instance: str, **_kwargs: object) -> SimpleNamespace:
-        calls["instance"] = instance
-        return fake_client
-
-    monkeypatch.setattr(lemmy, "Lemmy", fake_factory)
-
-    result = lemmy.login()
-
-    assert result is fake_client
-    assert calls["instance"] == "https://configured.example"
-    assert calls["credentials"] == (
-        "configured-user",
-        "configured-password",
-    )
-
-
-def test_login_does_not_mutate_global_settings(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Explicit login settings must be used without modifying global config."""
-    settings = lemmy.apc_lb_conf.lemmy
-    configured = (
-        "https://configured.example",
-        "configured-user",
-        "configured-password",
-    )
-    explicit = (
-        "https://explicit.example",
-        "explicit-user",
-        "explicit-password",
-    )
-
-    monkeypatch.setattr(settings, "instance", configured[0])
-    monkeypatch.setattr(settings, "user", configured[1])
-    monkeypatch.setattr(settings, "password", configured[2])
-
-    calls: dict[str, Any] = {}
-
-    def fake_login(user: str, password: str) -> bool:
-        calls["credentials"] = (user, password)
-        return True
-
-    fake_client = SimpleNamespace(
-        nodeinfo={"version": "test"},
-        log_in=fake_login,
-    )
-
-    def fake_factory(instance: str, **_kwargs: object) -> SimpleNamespace:
-        calls["instance"] = instance
-        return fake_client
-
-    monkeypatch.setattr(lemmy, "Lemmy", fake_factory)
-
-    result = lemmy.login(
-        instance=explicit[0],
-        user=explicit[1],
-        password=explicit[2],
-    )
-
-    assert result is fake_client
-    assert calls["instance"] == explicit[0]
-    assert calls["credentials"] == (explicit[1], explicit[2])
-    assert (
-        settings.instance,
-        settings.user,
-        settings.password,
-    ) == configured
-
-
-def test_create_event_post_uses_runtime_community_default(
+def test_create_event_post_uses_community_from_config(
     event: Event,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Use the current configured community without mutating it."""
-    settings = lemmy.apc_lb_conf.lemmy
+    """Use the destination community supplied by LemmyConfig."""
     configured_community = "configured-community"
-    monkeypatch.setattr(settings, "community", configured_community)
-
-    calls: dict[str, Any] = {}
+    calls: list[str] = []
     created = {"post": {"id": 123}}
 
     def fake_create_post(
@@ -1061,7 +1110,7 @@ def test_create_event_post_uses_runtime_community_default(
         community: str,
         **_kwargs: object,
     ) -> dict[str, Any]:
-        calls["community"] = community
+        calls.append(community)
         return created
 
     monkeypatch.setattr(lemmy, "_create_post", fake_create_post)
@@ -1069,25 +1118,20 @@ def test_create_event_post_uses_runtime_community_default(
     result = lemmy.create_event_post(
         event,
         SimpleNamespace(),  # type: ignore[arg-type]
+        _make_lemmy_config(community=configured_community),
+        posting_config=_make_posting_config(),
     )
 
     assert result == created
-    assert calls["community"] == configured_community
-    assert settings.community == configured_community
+    assert calls == [configured_community]
 
 
-def test_create_event_post_uses_explicit_community_without_mutating_config(
+def test_create_event_post_uses_independent_communities(
     event: Event,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Use an explicit community without modifying the global configuration."""
-    settings = lemmy.apc_lb_conf.lemmy
-    configured_community = "configured-community"
-    explicit_community = "explicit-community"
-    monkeypatch.setattr(settings, "community", configured_community)
-
-    calls: dict[str, Any] = {}
-    created = {"post": {"id": 123}}
+    """Use each configuration's own destination community."""
+    calls: list[str] = []
 
     def fake_create_post(
         _lemmy: object,
@@ -1095,17 +1139,24 @@ def test_create_event_post_uses_explicit_community_without_mutating_config(
         community: str,
         **_kwargs: object,
     ) -> dict[str, Any]:
-        calls["community"] = community
-        return created
+        calls.append(community)
+        return {"post": {"community": community}}
 
     monkeypatch.setattr(lemmy, "_create_post", fake_create_post)
 
-    result = lemmy.create_event_post(
+    first = lemmy.create_event_post(
         event,
         SimpleNamespace(),  # type: ignore[arg-type]
-        community=explicit_community,
+        _make_lemmy_config(community="first-community"),
+        posting_config=_make_posting_config(),
+    )
+    second = lemmy.create_event_post(
+        event,
+        SimpleNamespace(),  # type: ignore[arg-type]
+        _make_lemmy_config(community="second-community"),
+        posting_config=_make_posting_config(),
     )
 
-    assert result == created
-    assert calls["community"] == explicit_community
-    assert settings.community == configured_community
+    assert calls == ["first-community", "second-community"]
+    assert first == {"post": {"community": "first-community"}}
+    assert second == {"post": {"community": "second-community"}}

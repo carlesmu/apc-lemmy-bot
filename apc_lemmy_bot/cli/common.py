@@ -52,8 +52,6 @@ def parse_cli_date(date: str) -> datetime.datetime:
     """
     Parse a ``CLI`` date into a local-time-aware datetime.
 
-    .. versionadded:: 0.11.0
-
     Parameters
     ----------
     date : str
@@ -63,6 +61,10 @@ def parse_cli_date(date: str) -> datetime.datetime:
     -------
     datetime.datetime
         The parsed date with the local timezone.
+
+    Notes
+    -----
+    .. versionadded:: 0.11.0
     """
     return datetime.datetime.strptime(date, "%Y-%m-%d").astimezone(None)
 
@@ -74,8 +76,6 @@ def fetch_dated_events(
 ) -> list[Event]:
     """
     Fetch dated events using the command-line date and language options.
-
-    .. versionadded:: 0.11.0
 
     Convert the date string to a local-time-aware datetime and normalize
     an empty language code to ``None`` before retrieving the events.
@@ -94,6 +94,9 @@ def fetch_dated_events(
     list[Event]
         The events returned by Supabase for the requested date.
 
+    Notes
+    -----
+    .. versionadded:: 0.11.0
     """
     event_date = parse_cli_date(date)
     return get_dated_events(

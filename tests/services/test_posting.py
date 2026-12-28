@@ -28,6 +28,7 @@ import pytest
 from requests.exceptions import Timeout as RequestsTimeout
 
 from apc_lemmy_bot import lemmy
+from apc_lemmy_bot.config import LemmyConfig, PostingConfig
 from apc_lemmy_bot.event import Event
 from apc_lemmy_bot.services import posting
 
@@ -42,6 +43,21 @@ def _make_database_with_image() -> MagicMock:
     db = MagicMock()
     db.get_view_by_id.return_value = view
     return db
+
+
+def _make_lemmy_config(
+    instance: str = "https://lemmy.ml",
+    user: str = "user",
+    password: str = "password",
+    community: str = "community@lemmy.ml",
+) -> LemmyConfig:
+    """Build a Lemmy configuration for posting tests."""
+    return LemmyConfig(
+        instance=instance,
+        user=user,
+        password=password,
+        community=community,
+    )
 
 
 def test_post_event_uploads_image_when_database_has_one(
@@ -77,12 +93,10 @@ def test_post_event_uploads_image_when_database_has_one(
         upload_calls = {"n": 0}
         result = posting.post_event(
             event,
-            "https://lemmy.ml",
-            "user",
-            "password",
-            "community@lemmy.ml",
+            _make_lemmy_config(),
             database_obj=db,
             silence=silence,
+            posting_config=PostingConfig(),
         )
 
         assert upload_calls["n"] == 1
@@ -120,12 +134,10 @@ def test_post_event_does_not_upload_image_without_database(
         upload_calls = {"n": 0}
         result = posting.post_event(
             event,
-            "https://lemmy.ml",
-            "user",
-            "password",
-            "community@lemmy.ml",
+            _make_lemmy_config(),
             database_obj=None,
             silence=silence,
+            posting_config=PostingConfig(),
         )
 
         assert upload_calls["n"] == 0
@@ -155,18 +167,75 @@ def test_post_event_happy_path_without_image(
         create_calls = {"n": 0}
         result = posting.post_event(
             event,
-            "https://lemmy.ml",
-            "user",
-            "password",
-            "community@lemmy.ml",
+            _make_lemmy_config(),
             database_obj=None,
             silence=silence,
+            posting_config=PostingConfig(),
         )
 
         assert create_calls["n"] == 1
         assert result == {
             "post_view": {"post": {"ap_id": "https://lemmy.ml/post/1"}}
         }
+
+
+def test_post_event_passes_lemmy_config_to_login(
+    event: Event,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Pass the injected configurations to login and post creation."""
+    lemmy_config = _make_lemmy_config(
+        instance="https://lemmy.example",
+        user="test-user",
+        password="test-password",
+        community="test-community",
+    )
+    received: list[LemmyConfig] = []
+    published_configs: list[LemmyConfig] = []
+    published_posting_configs: list[PostingConfig] = []
+    posting_config = PostingConfig(
+        post_lookup_retry_delay_seconds=0.25,
+        network_error_recovery_delay_seconds=0.5,
+        post_creation_retry_delay_seconds=0.75,
+    )
+
+    def fake_login(config: LemmyConfig) -> object:
+        received.append(config)
+        return object()
+
+    monkeypatch.setattr(posting, "login", fake_login)
+
+    def fake_create_event_post(
+        _event: Event,
+        _lemmy: object,
+        lemmy_config: LemmyConfig,
+        posting_config: PostingConfig,
+        **_kwargs: object,
+    ) -> dict[str, Any]:
+        published_configs.append(lemmy_config)
+        published_posting_configs.append(posting_config)
+        return {}
+
+    monkeypatch.setattr(
+        posting,
+        "create_event_post",
+        fake_create_event_post,
+    )
+
+    posting.post_event(
+        event,
+        lemmy_config,
+        posting_config,
+        silence=True,
+    )
+
+    assert received == [lemmy_config]
+    assert received[0] is lemmy_config
+
+    assert len(published_configs) == 1
+    assert published_configs[0] is lemmy_config
+    assert published_posting_configs == [posting_config]
+    assert published_posting_configs[0] is posting_config
 
 
 def test_post_event_returns_existing_post_after_network_error(
@@ -196,10 +265,8 @@ def test_post_event_returns_existing_post_after_network_error(
 
     result = posting.post_event(
         event,
-        "https://lemmy.ml",
-        "user",
-        "password",
-        "community@lemmy.ml",
+        _make_lemmy_config(),
+        posting_config=PostingConfig(),
     )
 
     assert result == {"post_view": existing_post}
@@ -220,11 +287,9 @@ def test_post_event_propagates_lemmy_error_on_login_error(
     with pytest.raises(posting.LemmyError, match="cannot connect"):
         posting.post_event(
             event,
-            "https://lemmy.ml",
-            "user",
-            "password",
-            "community@lemmy.ml",
+            _make_lemmy_config(),
             silence=False,
+            posting_config=PostingConfig(),
         )
 
 
@@ -245,11 +310,9 @@ def test_post_event_propagates_lemmy_error_on_create_error(
     with pytest.raises(posting.LemmyError, match="cannot create"):
         posting.post_event(
             event,
-            "https://lemmy.ml",
-            "user",
-            "password",
-            "community@lemmy.ml",
+            _make_lemmy_config(),
             silence=False,
+            posting_config=PostingConfig(),
         )
 
 
@@ -277,12 +340,10 @@ def test_post_event_propagates_lemmy_error_on_upload_error(
     with pytest.raises(posting.LemmyError, match="cannot upload"):
         posting.post_event(
             event,
-            "https://lemmy.ml",
-            "user",
-            "password",
-            "community@lemmy.ml",
+            _make_lemmy_config(),
             database_obj=db,
             silence=False,
+            posting_config=PostingConfig(),
         )
 
     assert not uploaded_files[0].exists()
@@ -313,12 +374,10 @@ def test_post_event_cleans_up_temporary_image_on_unexpected_upload_error(
     with pytest.raises(RuntimeError, match="unexpected upload failure"):
         posting.post_event(
             event,
-            "https://lemmy.ml",
-            "user",
-            "password",
-            "community@lemmy.ml",
+            _make_lemmy_config(),
             database_obj=db,
             silence=True,
+            posting_config=PostingConfig(),
         )
 
     assert not uploaded_file["path"].exists()
@@ -361,12 +420,10 @@ def test_post_event_does_not_upload_if_img_url_already_set(
         upload_calls = {"n": 0}
         posting.post_event(
             event,
-            "https://lemmy.ml",
-            "user",
-            "password",
-            "community@lemmy.ml",
+            _make_lemmy_config(),
             database_obj=db,
             silence=silence,
+            posting_config=PostingConfig(),
         )
 
         assert upload_calls["n"] == 0
