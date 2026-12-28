@@ -25,7 +25,7 @@ import pytest
 from requests.exceptions import Timeout as RequestsTimeout
 
 from apc_lemmy_bot import lemmy
-from apc_lemmy_bot.config import LemmyConfig
+from apc_lemmy_bot.config import LemmyConfig, PostingConfig
 from apc_lemmy_bot.event import Event
 
 
@@ -39,6 +39,89 @@ def _make_lemmy_config(
         password="test-password",
         community=community,
     )
+
+
+def _make_posting_config() -> PostingConfig:
+    """Build zero-delay publication settings for retry tests."""
+    return PostingConfig(
+        post_lookup_retry_delay_seconds=0.0,
+        network_error_recovery_delay_seconds=0.0,
+        post_creation_retry_delay_seconds=0.0,
+    )
+
+
+def test_create_event_post_uses_independent_retry_delays(
+    event: Event,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Keep retry delays independent between publication configurations."""
+    configurations = (
+        PostingConfig(
+            post_lookup_retry_delay_seconds=0.25,
+            network_error_recovery_delay_seconds=0.5,
+            post_creation_retry_delay_seconds=0.75,
+        ),
+        PostingConfig(
+            post_lookup_retry_delay_seconds=1.25,
+            network_error_recovery_delay_seconds=1.5,
+            post_creation_retry_delay_seconds=1.75,
+        ),
+    )
+    create_calls = 0
+    lookup_delays: list[object] = []
+    sleep_delays: list[float] = []
+    created = {"post": {"id": 123}}
+
+    def fake_create_post(
+        *_args: object,
+        **_kwargs: object,
+    ) -> dict[str, Any]:
+        nonlocal create_calls
+        create_calls += 1
+        if create_calls % 2:
+            msg = "timeout"
+            raise RequestsTimeout(msg)
+        return created
+
+    def fake_find_post(
+        *_args: object,
+        **kwargs: object,
+    ) -> None:
+        lookup_delays.append(kwargs["delay"])
+
+    def fake_sleep_before_retry(
+        delay: float,
+        *_args: object,
+        **_kwargs: object,
+    ) -> None:
+        sleep_delays.append(delay)
+
+    monkeypatch.setattr(lemmy, "_create_post", fake_create_post)
+    monkeypatch.setattr(
+        lemmy,
+        "_find_post_with_retries",
+        fake_find_post,
+    )
+    monkeypatch.setattr(
+        lemmy,
+        "sleep_before_retry",
+        fake_sleep_before_retry,
+    )
+
+    for posting_config in configurations:
+        result = lemmy.create_event_post(
+            event,
+            object(),  # type: ignore[arg-type]
+            _make_lemmy_config(),
+            posting_config=posting_config,
+            retries=2,
+            check_before_create=True,
+        )
+        assert result == created
+
+    assert create_calls == 4
+    assert lookup_delays == [0.25, 0.25, 1.25, 1.25]
+    assert sleep_delays == [0.5, 0.75, 1.5, 1.75]
 
 
 def test_create_event_post_raises_last_error_after_retries(
@@ -74,8 +157,8 @@ def test_create_event_post_raises_last_error_after_retries(
             event,  # <-- la fixture
             fake_lemmy,  # type: ignore[arg-type]
             _make_lemmy_config(),
+            posting_config=_make_posting_config(),
             retries=retries,
-            check_delay=0.0,
         )
 
     assert len(calls) == retries
@@ -346,11 +429,9 @@ def test_create_event_post_does_not_retry_creation_when_lookup_fails(
             event,
             fake_lemmy,  # type: ignore[arg-type]
             _make_lemmy_config(),
+            posting_config=_make_posting_config(),
             retries=3,
             check_retries=retries,
-            check_delay=0.0,
-            network_error_delay=0.0,
-            retry_delay=0.0,
         )
 
     assert calls["create"] == 1
@@ -387,8 +468,8 @@ def test_create_event_post_returns_wrapped_existing_post_before_creation(
         event,
         object(),  # type: ignore[arg-type]
         _make_lemmy_config(),
+        posting_config=_make_posting_config(),
         retries=3,
-        check_delay=0.0,
         check_before_create=True,
     )
 
@@ -427,10 +508,8 @@ def test_create_event_post_returns_existing_post_after_network_error(
         event,
         fake_lemmy,  # type: ignore[arg-type]
         _make_lemmy_config(),
+        posting_config=_make_posting_config(),
         retries=3,
-        check_delay=0.0,
-        network_error_delay=0.0,
-        retry_delay=0.0,
     )
 
     assert result == {"post_view": existing_post}
@@ -463,10 +542,8 @@ def test_create_event_post_retries_after_network_error_without_post(
             event,
             fake_lemmy,  # type: ignore[arg-type]
             _make_lemmy_config(),
+            posting_config=_make_posting_config(),
             retries=3,
-            check_delay=0.0,
-            network_error_delay=0.0,
-            retry_delay=0.0,
         )
 
     assert calls["create"] == 3
@@ -498,10 +575,8 @@ def test_create_event_post_retries_after_validation_error(
             event,
             fake_lemmy,  # type: ignore[arg-type]
             _make_lemmy_config(),
+            posting_config=_make_posting_config(),
             retries=3,
-            check_delay=0.0,
-            network_error_delay=0.0,
-            retry_delay=0.0,
         )
 
     assert calls["create"] == 3
@@ -543,10 +618,8 @@ def test_create_event_post_ignores_old_post_from_find(
             event,
             fake_lemmy,  # type: ignore[arg-type]
             _make_lemmy_config(),
+            posting_config=_make_posting_config(),
             retries=3,
-            check_delay=0.0,
-            network_error_delay=0.0,
-            retry_delay=0.0,
         )
 
     assert calls["create"] == 3
@@ -582,10 +655,8 @@ def test_create_event_post_checks_before_create(
         event,
         fake_lemmy,  # type: ignore[arg-type]
         _make_lemmy_config(),
+        posting_config=_make_posting_config(),
         check_before_create=True,
-        check_delay=0.0,
-        network_error_delay=0.0,
-        retry_delay=0.0,
     )
 
     assert result == {"post_view": existing_post}
@@ -624,9 +695,9 @@ def test_create_event_post_retries_preflight_lookup(
         event,
         object(),  # type: ignore[arg-type]
         _make_lemmy_config(),
+        posting_config=_make_posting_config(),
         check_before_create=True,
         check_retries=3,
-        check_delay=0.0,
     )
 
     assert result == {"post_view": existing_post}
@@ -659,9 +730,9 @@ def test_create_event_post_aborts_preflight_when_lookup_fails(
             event,
             object(),  # type: ignore[arg-type]
             _make_lemmy_config(),
+            posting_config=_make_posting_config(),
             check_before_create=True,
             check_retries=retries,
-            check_delay=0.0,
         )
 
     assert calls["find"] == retries
@@ -692,9 +763,7 @@ def test_create_event_post_does_not_check_before_create_by_default(
         event,
         fake_lemmy,  # type: ignore[arg-type]
         _make_lemmy_config(),
-        check_delay=0.0,
-        network_error_delay=0.0,
-        retry_delay=0.0,
+        posting_config=_make_posting_config(),
     )
 
     assert calls["create"] == 1
@@ -997,6 +1066,7 @@ def test_create_event_post_uses_community_from_config(
         event,
         SimpleNamespace(),  # type: ignore[arg-type]
         _make_lemmy_config(community=configured_community),
+        posting_config=_make_posting_config(),
     )
 
     assert result == created
@@ -1025,11 +1095,13 @@ def test_create_event_post_uses_independent_communities(
         event,
         SimpleNamespace(),  # type: ignore[arg-type]
         _make_lemmy_config(community="first-community"),
+        posting_config=_make_posting_config(),
     )
     second = lemmy.create_event_post(
         event,
         SimpleNamespace(),  # type: ignore[arg-type]
         _make_lemmy_config(community="second-community"),
+        posting_config=_make_posting_config(),
     )
 
     assert calls == ["first-community", "second-community"]

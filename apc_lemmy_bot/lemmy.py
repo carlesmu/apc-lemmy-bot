@@ -25,7 +25,7 @@ from pythorhead import Lemmy
 from pythorhead.types import LanguageType
 
 from apc_lemmy_bot import LEMMY_MAX_TITLE_LENGTH
-from apc_lemmy_bot.config import LemmyConfig
+from apc_lemmy_bot.config import LemmyConfig, PostingConfig
 from apc_lemmy_bot.event import Event
 from apc_lemmy_bot.exceptions import LemmyError
 from apc_lemmy_bot.network import is_network_error, sleep_before_retry
@@ -367,10 +367,9 @@ def create_event_post(
     langcode: str | None = None,
     retries: int = 3,
     check_retries: int = 3,
-    check_delay: float = 1.0,
-    network_error_delay: float = 2.0,
-    retry_delay: float = 5.0,
     check_before_create: bool = False,
+    *,
+    posting_config: PostingConfig,
 ) -> dict[Any, Any] | None:
     """Create a Lemmy post using an event.
 
@@ -403,15 +402,6 @@ def create_event_post(
     check_retries : int, optional
         Maximum number of attempts to verify whether a post exists.
         The default is 3.
-    check_delay : float, optional
-        Seconds to wait between lookup attempts. The default is 1.0.
-    network_error_delay : float, optional
-        Additional delay after a network error before checking for
-        a possibly created post. The default is 2.0.
-    retry_delay : float, optional
-        Additional delay before retrying creation after a network
-        error and a successful lookup confirming absence.
-        The default is 5.0.
     check_before_create : bool, optional
         Check for an existing post before the first creation attempt.
         The lookup compares titles among the ten most recent posts;
@@ -421,7 +411,10 @@ def create_event_post(
         same title. Enabling this option could therefore cause a
         legitimate publication to be skipped. The ``CLI`` does not enable
         this option. When enabled explicitly, the lookup uses
-        ``check_retries`` and ``check_delay``. The default is False.
+        ``check_retries`` and the lookup retry delay in
+        ``posting_config``. The default is False.
+    posting_config : PostingConfig
+        Publication timing settings used for lookup and creation retries.
 
     Returns
     -------
@@ -438,7 +431,8 @@ def create_event_post(
         is propagated.
 
     .. versionchanged:: 0.11.0
-       The destination community is now supplied through ``LemmyConfig``.
+       The destination community and publication retry delays are now
+       supplied through ``LemmyConfig`` and ``PostingConfig``.
     """
     # We post the image, if it not exists, the link to the event:
     if (_url := event.get_image_url()) is None:
@@ -454,7 +448,7 @@ def create_event_post(
             lemmy_config.community,
             title,
             retries=check_retries,
-            delay=check_delay,
+            delay=posting_config.post_lookup_retry_delay_seconds,
         )
         if existing is not None:
             logger.warning(
@@ -499,7 +493,7 @@ def create_event_post(
             # before checking.
             if is_network:
                 sleep_before_retry(
-                    network_error_delay,
+                    posting_config.network_error_recovery_delay_seconds,
                     "network error, the post may have been created",
                     logger,
                 )
@@ -511,7 +505,7 @@ def create_event_post(
                     lemmy_config.community,
                     title,
                     retries=check_retries,
-                    delay=check_delay,
+                    delay=posting_config.post_lookup_retry_delay_seconds,
                 )
             ) is not None:
                 if _is_recent_post(existing):
@@ -533,7 +527,7 @@ def create_event_post(
             # matching post was found, wait a bit more before retrying.
             if is_network:
                 sleep_before_retry(
-                    retry_delay,
+                    posting_config.post_creation_retry_delay_seconds,
                     "network error and post not found, retrying",
                     logger,
                 )

@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any
 
 import apc_lemmy_bot.database
-from apc_lemmy_bot.config import LemmyConfig
+from apc_lemmy_bot.config import LemmyConfig, PostingConfig
 from apc_lemmy_bot.event import Event
 from apc_lemmy_bot.exceptions import LemmyError
 from apc_lemmy_bot.lemmy import (
@@ -41,10 +41,8 @@ logger = logging.getLogger(__name__)
 
 def post_event(
     event: Event,
-    lemmy_instance: str,
-    lemmy_user: str,
-    lemmy_password: str,
-    lemmy_community: str,
+    lemmy_config: LemmyConfig,
+    posting_config: PostingConfig,
     database_obj: apc_lemmy_bot.database.Database | None = None,
     silence: bool = False,
 ) -> dict[Any, Any] | None:
@@ -55,14 +53,10 @@ def post_event(
     ----------
     event : Event
         The event to post.
-    lemmy_instance : str
-        The Lemmy instance URL.
-    lemmy_user : str
-        The Lemmy user.
-    lemmy_password : str
-        The Lemmy user's password.
-    lemmy_community : str
-        The community where the post will be created.
+    lemmy_config : LemmyConfig
+        Lemmy connection and community configuration.
+    posting_config : PostingConfig
+        Publication timing and retry settings.
     database_obj : Database or None, optional
         The database object, if the event has images to upload. The
         default is ``None``.
@@ -85,18 +79,17 @@ def post_event(
     .. versionchanged:: 0.10.1
        ``post_event()`` now propagates posting errors instead of converting
        them to ``typer.Exit``. ``CLI`` commands perform that conversion.
+
+    .. versionchanged:: 0.11.0
+       ``LemmyConfig`` and ``PostingConfig`` are now explicit required
+       arguments, allowing callers to control connection and publication
+       settings independently.
     """
     if not silence:
         logger.info(
             "Logging to lemmy instance %s",
-            lemmy_instance,
+            lemmy_config.instance,
         )
-    lemmy_config = LemmyConfig(
-        instance=lemmy_instance,
-        user=lemmy_user,
-        password=lemmy_password,
-        community=lemmy_community,
-    )
     lemmy = login(lemmy_config)
 
     if not silence:
@@ -140,6 +133,7 @@ def post_event(
         lemmy,
         lemmy_config,
         langcode=event.langcode,
+        posting_config=posting_config,
     )
 
     if not silence:

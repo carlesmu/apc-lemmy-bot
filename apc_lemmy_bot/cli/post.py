@@ -23,7 +23,7 @@ from typing import Annotated
 import typer
 
 from apc_lemmy_bot import apc_lb_conf
-from apc_lemmy_bot.config import SupabaseConfig
+from apc_lemmy_bot.config import LemmyConfig, PostingConfig, SupabaseConfig
 from apc_lemmy_bot.event import Event
 from apc_lemmy_bot.exceptions import LemmyError
 from apc_lemmy_bot.services.posting import post_event
@@ -47,10 +47,13 @@ def _create_event_post(
     try:
         post_event(
             event,
-            lemmy_instance,
-            lemmy_user,
-            lemmy_password,
-            lemmy_community,
+            LemmyConfig(
+                instance=lemmy_instance,
+                user=lemmy_user,
+                password=lemmy_password,
+                community=lemmy_community,
+            ),
+            PostingConfig(),
             database_obj=None,
             silence=silence,
         )
