@@ -2,8 +2,6 @@
 #
 #    SPDX-License-Identifier: AGPL-3.0-or-later
 #
-#    Assisted-by: DeepSeek (2026-12) (https://deepseek.com)
-#
 #    This program is free software: you can redistribute it and/or modify
 #    it under the terms of the GNU Affero General Public License as
 #    published by the Free Software Foundation, either version 3 of the
@@ -33,7 +31,7 @@ from urllib.parse import quote, urlsplit
 # https://github.com/supabase-community/supabase-py
 from supabase import Client, create_client
 
-from apc_lemmy_bot import apc_lb_conf
+from apc_lemmy_bot.config import SupabaseConfig
 
 __all__ = ["Event", "get_dated_events"]
 
@@ -51,9 +49,16 @@ class Event:
         base_event_url: str | None = None,
         base_event_img_url: str | None = None,
         force_langcode: str | None = None,
+        *,
+        event_url: str | None = None,
+        img_url: str | None = None,
     ) -> None:
         """
         Initialize an Event object.
+
+        .. versionchanged:: 0.11.0
+           Accept persisted absolute event and image URLs and stop using
+           global configuration as an implicit source for base URLs.
 
         Parameters
         ----------
@@ -67,6 +72,10 @@ class Event:
         force_langcode : str or None, optional
             The ISO 639-2 language code of the event. The default is
             ``None``.
+        event_url : str or None, optional
+            The persisted absolute URL of the event.
+        img_url : str or None, optional
+            The persisted absolute URL of the event image.
         """
         self.id: str | None = None
         self.title: str | None = None
@@ -87,23 +96,18 @@ class Event:
         else:
             self.langcode = ""
 
-        self.base_event_url: str = (
-            base_event_url
-            if base_event_url is not None
-            else apc_lb_conf.supabase.base_event_url
-        )
-
-        self.base_event_img_url: str = (
-            base_event_img_url
-            if base_event_img_url is not None
-            else apc_lb_conf.supabase.base_event_img_url
-        )
+        self.base_event_url: str | None = base_event_url or None
+        self.base_event_img_url: str | None = base_event_img_url or None
+        self.event_url: str | None = event_url or None
+        self.img_url: str | None = img_url or None
 
         if event.keys() != self.__dict__.keys():
             for missed_dict in [x for x in self.__dict__ if x not in event]:
                 if missed_dict not in [
                     "base_event_url",
                     "base_event_img_url",
+                    "event_url",
+                    "img_url",
                     "langcode",
                 ]:
                     warnings.warn(
@@ -148,6 +152,10 @@ class Event:
         """
         Get a serialization of the event.
 
+        .. versionchanged:: 0.11.0
+           Include persisted absolute event and image URLs in the serialized
+           representation.
+
         Returns
         -------
         str
@@ -156,30 +164,54 @@ class Event:
         """
         return json.dumps(self.__dict__, indent=4, default=str)
 
-    def get_event_url(self) -> str:
+    def get_event_url(self) -> str | None:
         """
-        Return the original URL of the event.
+        Return the original URL of the event when available.
+
+        .. versionchanged:: 0.11.0
+           Return ``None`` when neither a persisted URL nor a base URL is
+           available.
 
         Returns
         -------
-        str
-            The URL of the event.
+        str or None
+            The absolute event URL, or ``None`` when it is unavailable.
 
         """
-        return f"{self.base_event_url}{self.slugTitle}"
+        if self.event_url is not None:
+            return self.event_url
+        if self.base_event_url is not None:
+            return f"{self.base_event_url}{self.slugTitle}"
+        return None
 
     def get_image_url(self) -> str | None:
         """
-        Return the original image URL.
+        Return the absolute URL of the image when available.
+
+        A persisted ``img_url`` takes precedence. An absolute URL in
+        ``imgSrc`` is returned unchanged, while a relative ``imgSrc`` is
+        resolved against ``base_event_img_url``. This method does not consult
+        global configuration.
+
+        .. versionchanged:: 0.11.0
+           Return absolute ``imgSrc`` values unchanged and resolve relative
+           values only when an explicit base URL is available.
 
         Returns
         -------
-        Optional[str]
-            The original URL of the image, or `None` if there were not image.
+        str or None
+            The absolute image URL, or ``None`` when it cannot be resolved.
 
         """
+        if self.img_url is not None:
+            return self.img_url
         if self.imgSrc:
-            return f"{self.base_event_img_url}{self.imgSrc}"
+            image_source = urlsplit(self.imgSrc)
+            # Absolute image URLs are complete and do not require a base URL.
+            if image_source.scheme and image_source.netloc:
+                return self.imgSrc
+            if self.base_event_img_url is not None:
+                return f"{self.base_event_img_url}{self.imgSrc}"
         return None
 
     # Sentence boundary: . ! ? followed by white space or end of string.
@@ -359,6 +391,9 @@ class Event:
         str
             The event content.
 
+        .. versionchanged:: 0.11.0
+           Omit the source link when no absolute event URL is available.
+
         .. versionchanged:: 0.5.6
            Remove spaces from tags and their search link.
 
@@ -419,16 +454,18 @@ class Event:
                     ret += "."
             ret += "\n"
 
-        ret += (
-            f"- Source: [{urlsplit(self.get_event_url()).netloc}]"
-            f"({self.get_event_url()})"
-        )
+        event_url = self.get_event_url()
+        if event_url is not None:
+            ret += f"- Source: [{urlsplit(event_url).netloc}]({event_url})"
 
         return ret
 
     def __eq__(self, other: object) -> bool:
         """
         Compare two Event objects.
+
+        .. versionchanged:: 0.11.0
+           Ignore persisted absolute URL snapshots when comparing events.
 
         Parameters
         ----------
@@ -444,49 +481,51 @@ class Event:
         """
         if not isinstance(other, Event):
             return NotImplemented
-        return self.__dict__ == other.__dict__
+        return self._comparison_dict() == other._comparison_dict()
+
+    def _comparison_dict(self) -> dict[str, Any]:
+        """Return event data without persisted absolute URL snapshots."""
+        return {
+            key: value
+            for key, value in self.__dict__.items()
+            if key not in {"event_url", "img_url"}
+        }
 
     def __hash__(self) -> int:
         """
-        Return a hash of the object.
+        Return a hash consistent with event equality.
+
+        .. versionchanged:: 0.11.0
+           Exclude persisted absolute URL snapshots from the hash.
 
         Returns
         -------
         int
-            The hashed integer of the representation of the object __dict__.
+            The hash of the event's comparison data.
 
         """
-        return hash(repr(self.__dict__))
+        return hash(repr(self._comparison_dict()))
 
 
 def get_dated_events(
+    supabase_config: SupabaseConfig,
     date: datetime.date = TODAY,
-    url: str | None = apc_lb_conf.supabase.url,
-    key: str | None = apc_lb_conf.supabase.key,
-    base_event_url: str | None = apc_lb_conf.supabase.base_event_url,
-    base_event_img_url: str | None = apc_lb_conf.supabase.base_event_img_url,
     force_langcode: str | None = None,
 ) -> list[Event]:
     """
     Get the dated events of a day from a Supabase database.
 
+    .. versionchanged:: 0.11.0
+       Require an explicit immutable ``SupabaseConfig`` instead of reading
+       and modifying the global application configuration.
+
     Parameters
     ----------
+    supabase_config : SupabaseConfig
+        The Supabase connection and event URL configuration.
     date : datetime.date, optional
         The date to look for events. The default is the current UTC
         date.
-    url : str or None, optional
-        The URL of the Supabase database. The default is
-        ``apc_lb_conf.supabase.url``.
-    key : str or None, optional
-        The access key to the Supabase database. The default is
-        ``apc_lb_conf.supabase.key``.
-    base_event_url : str or None, optional
-        The base URL where the event can be shown. The default is
-        ``apc_lb_conf.supabase.base_event_url``.
-    base_event_img_url : str or None, optional
-        The base URL where the event image can be shown. The default is
-        ``apc_lb_conf.supabase.base_event_img_url``.
     force_langcode : str or None, optional
         The ISO 639-2 language code of the event. The default is
         ``None``.
@@ -496,15 +535,7 @@ def get_dated_events(
     list of Event
         A list of events.
     """
-    apc_lb_conf.supabase.url = url or ""
-    apc_lb_conf.supabase.key = key or ""
-    apc_lb_conf.supabase.base_event_url = base_event_url or ""
-    apc_lb_conf.supabase.base_event_img_url = base_event_img_url or ""
-
-    supabase: Client = create_client(
-        apc_lb_conf.supabase.url,
-        apc_lb_conf.supabase.key,
-    )
+    supabase: Client = create_client(supabase_config.url, supabase_config.key)
     response = (
         supabase.table("events")
         .select("*")
@@ -520,7 +551,12 @@ def get_dated_events(
             msg = "Expected each Supabase event to be a dictionary"
             raise TypeError(msg)
         events.append(
-            Event(ev, base_event_url, base_event_img_url, force_langcode)
+            Event(
+                ev,
+                supabase_config.base_event_url,
+                supabase_config.base_event_img_url,
+                force_langcode,
+            )
         )
 
     return events

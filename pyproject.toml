@@ -242,7 +242,7 @@ score = true
 max-spelling-suggestions = 6
 spelling-dict = "en_US"
 spelling-private-dict-file = "scripts/extended-dictionary.txt"
-spelling-ignore-words = "bool, datetime"
+spelling-ignore-words = "bool, datetime, versionadded"
 
 [tool.pylint.typecheck]
 

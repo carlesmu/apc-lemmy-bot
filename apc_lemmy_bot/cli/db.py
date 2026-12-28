@@ -26,6 +26,7 @@ import typer
 import apc_lemmy_bot.database
 from apc_lemmy_bot import apc_lb_conf
 from apc_lemmy_bot.cli.formatting import format_event
+from apc_lemmy_bot.config import SupabaseConfig
 from apc_lemmy_bot.event import Event, get_dated_events
 from apc_lemmy_bot.exceptions import LemmyError
 from apc_lemmy_bot.resilient_uuid import UUID
@@ -126,20 +127,23 @@ def _handle_from(
 
     Notes
     -----
-    The Supabase settings are read from the global ``apc_lb_conf``
-    object, which must be set before calling this function.
+    The Supabase settings are read from ``apc_lb_conf`` and copied into
+    an immutable ``SupabaseConfig`` for the fetch operation.
     """
     match from_:
         case "SUPABASE":
             if not silence:
                 d_str = date_dt.strftime("%d %B")
                 logger.info("Fetching events for date %s", d_str)
-            events = get_dated_events(
-                date=date_dt,
+            supabase_config = SupabaseConfig(
                 url=apc_lb_conf.supabase.url,
                 key=apc_lb_conf.supabase.key,
                 base_event_url=apc_lb_conf.supabase.base_event_url,
                 base_event_img_url=apc_lb_conf.supabase.base_event_img_url,
+            )
+            events = get_dated_events(
+                supabase_config,
+                date=date_dt,
                 force_langcode=langcode or None,
             )
             if not silence:
@@ -160,6 +164,49 @@ def _handle_from(
         case _:
             msg = f"Error: unexpected FROM '{from_}'"
             raise typer.BadParameter(msg)
+
+
+def _get_random_event(
+    database_obj: apc_lemmy_bot.database.Database,
+    date_dt: datetime.datetime,
+    silence: bool,
+) -> Event | None:
+    """
+    Select a random event for the requested date.
+
+    Parameters
+    ----------
+    database_obj : Database
+        The database containing the events.
+    date_dt : datetime.datetime
+        The date used to select the events.
+    silence : bool
+        Whether to suppress informational log messages.
+
+    Returns
+    -------
+    Event or None
+        The selected event, or ``None`` if no event is available.
+    """
+    views = database_obj.get_views_by_month_day(date_dt.month, date_dt.day)
+    if not silence:
+        logger.info(
+            "%d found in the database.",
+            0 if not views else len(views),
+        )
+    if not views:
+        logger.warning(
+            "There are not events for today or all has been posted."
+        )
+        return None
+
+    if not (
+        random_event := database_obj.get_random_dated_event(views, date_dt)
+    ):
+        logger.warning(
+            "There are not events for today or all has been posted."
+        )
+    return random_event
 
 
 def _handle_to_lemmy(
@@ -184,19 +231,7 @@ def _handle_to_lemmy(
     The Lemmy settings are read from the global ``apc_lb_conf``
     object, which must be set before calling this function.
     """
-    views = database_obj.get_views_by_month_day(date_dt.month, date_dt.day)
-    if not silence:
-        logger.info(
-            "%d found in the database.",
-            0 if not views else len(views),
-        )
-    random_event = None
-    if views:
-        random_event = database_obj.get_random_dated_event(views, date_dt)
-    if not random_event:
-        logger.warning(
-            "There are not events for today or all has been posted."
-        )
+    if not (random_event := _get_random_event(database_obj, date_dt, silence)):
         return
     post = _create_event_post(
         random_event,
@@ -235,19 +270,7 @@ def _handle_to_show(
     silence : bool
         Whether to suppress the log messages.
     """
-    views = database_obj.get_views_by_month_day(date_dt.month, date_dt.day)
-    if not silence:
-        logger.info(
-            "%d found in the database.",
-            0 if not views else len(views),
-        )
-    random_event = None
-    if views:
-        random_event = database_obj.get_random_dated_event(views, date_dt)
-    if not random_event:
-        logger.warning(
-            "There are not events for today or all has been posted."
-        )
+    if not (random_event := _get_random_event(database_obj, date_dt, silence)):
         return
     format_event(random_event, output_format)
 

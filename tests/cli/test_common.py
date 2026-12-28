@@ -18,7 +18,12 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Tests for the apc_lemmy_bot.cli.common module."""
 
+import datetime
+from unittest.mock import patch
+
 from apc_lemmy_bot.cli import common
+from apc_lemmy_bot.cli.common import fetch_dated_events
+from apc_lemmy_bot.config import SupabaseConfig
 
 
 def test_val_supabase_url_default() -> None:
@@ -79,3 +84,49 @@ def test_silence_default() -> None:
 def test_version_default() -> None:
     """The default version is False."""
     assert common.VERSION is False
+
+
+def test_parse_cli_date_returns_local_time_aware_datetime() -> None:
+    """Parse the CLI date using the local timezone."""
+    expected = datetime.datetime(2026, 12, 4).astimezone(None)
+
+    assert common.parse_cli_date("2026-12-04") == expected
+
+
+def test_fetch_dated_events_converts_cli_options() -> None:
+    """Convert the CLI date and language before fetching events."""
+    config = SupabaseConfig(
+        url="https://project.example",
+        key="test-key",
+    )
+    expected_date = datetime.datetime(2026, 12, 4).astimezone(None)
+
+    with patch(
+        "apc_lemmy_bot.cli.common.get_dated_events",
+        return_value=[],
+    ) as get_events:
+        result = fetch_dated_events(config, "2026-12-04", "ca")
+
+    assert result == []
+    get_events.assert_called_once_with(
+        config,
+        date=expected_date,
+        force_langcode="ca",
+    )
+
+
+def test_fetch_dated_events_converts_empty_language() -> None:
+    """Pass None when the CLI language option is empty."""
+    config = SupabaseConfig(
+        url="https://project.example",
+        key="test-key",
+    )
+
+    with patch(
+        "apc_lemmy_bot.cli.common.get_dated_events",
+        return_value=[],
+    ) as get_events:
+        fetch_dated_events(config, "2026-12-04", "")
+
+    get_events.assert_called_once()
+    assert get_events.call_args.kwargs["force_langcode"] is None

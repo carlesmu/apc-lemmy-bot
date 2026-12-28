@@ -17,7 +17,6 @@
 
 """apc_lemmy_bot.cli show module."""
 
-import datetime
 import logging
 from typing import Annotated
 
@@ -25,7 +24,7 @@ import typer
 
 from apc_lemmy_bot import apc_lb_conf
 from apc_lemmy_bot.cli.formatting import format_event
-from apc_lemmy_bot.event import get_dated_events
+from apc_lemmy_bot.config import SupabaseConfig
 
 from . import app, callbacks, common
 
@@ -64,20 +63,19 @@ def show(
     apc_lb_conf.supabase.base_event_img_url = base_event_img_url
 
     if not silence:
-        d_str = (
-            datetime.datetime.strptime(date, "%Y-%m-%d")
-            .astimezone(None)
-            .strftime("%d %B")
-        )
+        d_str = common.parse_cli_date(date).strftime("%d %B")
         logger.info("Fetching events for date %s:", d_str)
 
-    events = get_dated_events(
-        date=datetime.datetime.strptime(date, "%Y-%m-%d").astimezone(None),
+    supabase_config = SupabaseConfig(
         url=supabase_url,
         key=supabase_key,
         base_event_url=base_event_url,
         base_event_img_url=base_event_img_url,
-        force_langcode=None if langcode == "" else langcode,
+    )
+    events = common.fetch_dated_events(
+        supabase_config,
+        date,
+        langcode,
     )
 
     for event in events:

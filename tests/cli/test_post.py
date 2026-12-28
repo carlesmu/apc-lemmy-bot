@@ -28,6 +28,7 @@ import typer
 
 from apc_lemmy_bot import apc_lb_conf
 from apc_lemmy_bot.cli.post import _create_event_post, post
+from apc_lemmy_bot.config import SupabaseConfig
 from apc_lemmy_bot.exceptions import LemmyError
 
 
@@ -130,7 +131,7 @@ def test_post_silent(caplog: pytest.LogCaptureFixture) -> None:
     """Silent mode logs nothing."""
     caplog.set_level(logging.INFO)
     with (
-        patch("apc_lemmy_bot.cli.post.get_dated_events", return_value=[]),
+        patch("apc_lemmy_bot.cli.common.get_dated_events", return_value=[]),
         patch("apc_lemmy_bot.cli.post.sched.scheduler") as sched_cls,
     ):
         sched = MagicMock()
@@ -146,7 +147,7 @@ def test_post_not_silent_logs_fetch(
     """Non-silent mode logs the fetch count."""
     caplog.set_level(logging.INFO)
     with (
-        patch("apc_lemmy_bot.cli.post.get_dated_events", return_value=[]),
+        patch("apc_lemmy_bot.cli.common.get_dated_events", return_value=[]),
         patch("apc_lemmy_bot.cli.post.sched.scheduler") as sched_cls,
     ):
         sched_cls.return_value = MagicMock()
@@ -160,7 +161,9 @@ def test_post_schedules_events() -> None:
     """Each event is scheduled with the accumulated delay."""
     events = [MagicMock(), MagicMock(), MagicMock()]
     with (
-        patch("apc_lemmy_bot.cli.post.get_dated_events", return_value=events),
+        patch(
+            "apc_lemmy_bot.cli.common.get_dated_events", return_value=events
+        ),
         patch("apc_lemmy_bot.cli.post.sched.scheduler") as sched_cls,
     ):
         sched = MagicMock()
@@ -176,7 +179,7 @@ def test_post_langcode() -> None:
     """The langcode is passed as force_langcode."""
     with (
         patch(
-            "apc_lemmy_bot.cli.post.get_dated_events", return_value=[]
+            "apc_lemmy_bot.cli.common.get_dated_events", return_value=[]
         ) as get_events,
         patch("apc_lemmy_bot.cli.post.sched.scheduler") as sched_cls,
     ):
@@ -189,7 +192,7 @@ def test_post_langcode_empty_is_none() -> None:
     """An empty langcode is passed as None."""
     with (
         patch(
-            "apc_lemmy_bot.cli.post.get_dated_events", return_value=[]
+            "apc_lemmy_bot.cli.common.get_dated_events", return_value=[]
         ) as get_events,
         patch("apc_lemmy_bot.cli.post.sched.scheduler") as sched_cls,
     ):
@@ -201,11 +204,20 @@ def test_post_langcode_empty_is_none() -> None:
 def test_post_updates_conf() -> None:
     """apc_lb_conf is updated from the CLI options."""
     with (
-        patch("apc_lemmy_bot.cli.post.get_dated_events", return_value=[]),
+        patch(
+            "apc_lemmy_bot.cli.common.get_dated_events", return_value=[]
+        ) as get_events,
         patch("apc_lemmy_bot.cli.post.sched.scheduler") as sched_cls,
     ):
         sched_cls.return_value = MagicMock()
         post(**_post_kwargs(delay=42))
+
+    config = get_events.call_args.args[0]
+    assert isinstance(config, SupabaseConfig)
+    assert config.url == "http://su"
+    assert config.key == "sk"
+    assert config.base_event_url == "http://be"
+    assert config.base_event_img_url == "http://bei"
     assert apc_lb_conf.delay == 42
     assert apc_lb_conf.supabase.url == "http://su"
     assert apc_lb_conf.lemmy.instance == "http://li"
