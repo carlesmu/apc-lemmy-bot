@@ -26,7 +26,6 @@ import typer
 from apc_lemmy_bot import apc_lb_conf
 from apc_lemmy_bot.cli.formatting import format_event
 from apc_lemmy_bot.config import SupabaseConfig
-from apc_lemmy_bot.event import get_dated_events
 
 from . import app, callbacks, common
 
@@ -78,10 +77,10 @@ def show(
         base_event_url=base_event_url,
         base_event_img_url=base_event_img_url,
     )
-    events = get_dated_events(
+    events = common.fetch_dated_events(
         supabase_config,
-        date=datetime.datetime.strptime(date, "%Y-%m-%d").astimezone(None),
-        force_langcode=None if langcode == "" else langcode,
+        date,
+        langcode,
     )
 
     for event in events:

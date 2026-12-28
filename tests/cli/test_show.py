@@ -65,7 +65,7 @@ def test_show_fetches_and_formats_events(
 
     with (
         patch(
-            "apc_lemmy_bot.cli.show.get_dated_events",
+            "apc_lemmy_bot.cli.common.get_dated_events",
             return_value=[event],
         ) as get_events,
         patch("apc_lemmy_bot.cli.show.format_event") as format_event,
@@ -92,7 +92,7 @@ def test_show_empty_langcode_is_none() -> None:
     """Pass None when the CLI language code is empty."""
     with (
         patch(
-            "apc_lemmy_bot.cli.show.get_dated_events",
+            "apc_lemmy_bot.cli.common.get_dated_events",
             return_value=[],
         ) as get_events,
         patch("apc_lemmy_bot.cli.show.format_event") as format_event,

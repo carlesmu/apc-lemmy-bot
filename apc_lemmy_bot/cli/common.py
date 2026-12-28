@@ -23,6 +23,8 @@ from typing import Annotated
 import typer
 
 from apc_lemmy_bot import apc_lb_conf
+from apc_lemmy_bot.config import SupabaseConfig
+from apc_lemmy_bot.event import Event, get_dated_events
 
 from . import callbacks
 
@@ -44,6 +46,42 @@ def _env_or_conf(env_var: str, conf_value: str | None) -> str:
         The value, or an empty string if neither is set.
     """
     return os.environ.get(env_var) or conf_value or ""
+
+
+def fetch_dated_events(
+    supabase_config: SupabaseConfig,
+    date: str,
+    langcode: str,
+) -> list[Event]:
+    """
+    Fetch dated events using the command-line date and language options.
+
+    .. versionadded:: 0.11.0
+
+    Convert the date string to a local-time-aware datetime and normalize
+    an empty language code to ``None`` before retrieving the events.
+
+    Parameters
+    ----------
+    supabase_config : SupabaseConfig
+        The explicit Supabase connection and URL configuration.
+    date : str
+        The requested date in ``YYYY-MM-DD`` format.
+    langcode : str
+        The requested language code, or an empty string for no override.
+
+    Returns
+    -------
+    list[Event]
+        The events returned by Supabase for the requested date.
+
+    """
+    event_date = datetime.datetime.strptime(date, "%Y-%m-%d").astimezone(None)
+    return get_dated_events(
+        supabase_config,
+        date=event_date,
+        force_langcode=None if langcode == "" else langcode,
+    )
 
 
 val_date: str = (
