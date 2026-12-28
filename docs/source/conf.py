@@ -151,7 +151,10 @@ numpydoc_validation_exclude = {
 
 # sphinx.ext.intersphinx settings --------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/extensions/intersphinx.html
-intersphinx_mapping = {"python": ("https://docs.python.org/3", None)}
+intersphinx_mapping = {
+    "python": ("https://docs.python.org/3", None),
+    "sqlalchemy": ("https://docs.sqlalchemy.org/en/20/", None),
+}
 
 
 # ----------------------------------------------------------------------------
