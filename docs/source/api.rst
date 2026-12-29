@@ -18,6 +18,7 @@ members provided by the ``apc_lemmy_bot`` package.
    apc_lemmy_bot.cli.post
    apc_lemmy_bot.cli.show
    apc_lemmy_bot.config
+   apc_lemmy_bot.context
    apc_lemmy_bot.database
    apc_lemmy_bot.event
    apc_lemmy_bot.exceptions
