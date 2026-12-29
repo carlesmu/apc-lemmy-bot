@@ -15,7 +15,51 @@
 #    You should have received a copy of the GNU Affero General Public License
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 """
-apc_lemmy_bot event module.
+Event models and retrieval operations.
+
+This module provides the application model for individual events and the
+function used to retrieve dated events from a Supabase database.
+
+Public interface
+----------------
+The module exports two public objects:
+
+:class:`Event`
+    Represents an event returned by Supabase and provides its application
+    representation and related event operations.
+
+:func:`get_dated_events`
+    Retrieves events matching a calendar date and converts the returned
+    database rows into :class:`Event` instances. The function receives an
+    explicit :class:`~apc_lemmy_bot.config.SupabaseConfig`, keeping database
+    access independent of the global application configuration.
+
+Date resolution
+---------------
+The date used by :func:`get_dated_events` is resolved in the following
+order:
+
+1. An explicitly supplied ``date`` takes precedence over every other source.
+2. Otherwise, the ``utc_date`` of the supplied
+   :class:`~apc_lemmy_bot.context.ExecutionContext` is used.
+3. If neither is supplied, a new execution context is captured for that call.
+
+An execution context represents a stable reference instant. Its dates do
+not change when the system clock advances. Callers coordinating multiple
+operations within the same logical execution should therefore pass the
+same context to every related call.
+
+Independent calls without an explicit date or shared context capture their
+own reference instant and may consequently use different dates.
+
+The default date is UTC. Callers requiring local calendar-date semantics
+can supply an explicit date, such as ``context.local_date``.
+
+Database retrieval
+------------------
+The database query matches the event's ``month`` and ``day`` fields against
+the resolved date. Each returned row must be a dictionary; unexpected row
+types raise :class:`TypeError`.
 
 @author: Carles Muñoz Gorriz <carlesmu@internautas.org>
 """
@@ -32,18 +76,107 @@ from urllib.parse import quote, urlsplit
 from supabase import Client, create_client
 
 from apc_lemmy_bot.config import SupabaseConfig
+from apc_lemmy_bot.context import ExecutionContext
 
 __all__ = ["Event", "get_dated_events"]
 
 logger = logging.getLogger(__name__)
 
-TODAY: datetime.date = datetime.datetime.now(tz=datetime.UTC).date()
-
 
 class Event:
-    """A class to store events."""
+    """
+    Represent an event record and provide its Lemmy presentation.
 
-    def __init__(
+    An ``Event`` stores the fields supplied by the event source, together
+    with optional URL configuration and persisted URL snapshots. Its
+    methods expose the event as serialized data, resolve its event and
+    image URLs, and prepare formatted text for a Lemmy post.
+
+    Parameters
+    ----------
+    event : dict
+        Event data returned by the source database. Recognized fields
+        populate the corresponding event attributes.
+    base_event_url : str or None, optional
+        Base URL used to construct the event URL when no persisted URL
+        is available.
+    base_event_img_url : str or None, optional
+        Base URL used to construct the image URL when ``imgSrc`` is
+        relative and no persisted image URL is available.
+    force_langcode : str or None, optional
+        Language code to assign to the event, overriding the value
+        supplied in the event data.
+    event_url : str or None, optional
+        Persisted event URL. When provided, it takes precedence over
+        constructing the URL from ``base_event_url`` and ``slugTitle``.
+    img_url : str or None, optional
+        Persisted image URL. When provided, it takes precedence over
+        constructing the image URL from ``imgSrc`` and
+        ``base_event_img_url``.
+
+    Attributes
+    ----------
+    id : str or None
+        Identifier supplied by the event source.
+    title : str or None
+        Event title.
+    slugTitle : str or None
+        Event slug, appended to ``base_event_url`` when constructing the
+        event URL.
+    ``otd`` : str or None
+        Additional event text appended to ``title`` by
+        :meth:`nice_title`.
+    description : str or None
+        Original event description, processed by :meth:`nice_description`
+        before being included in a post.
+    imgAltText : str or None
+        Descriptive text associated with the event image.
+    NSFW : bool or None
+        Indicates whether the image should be presented inside a Lemmy
+        spoiler block.
+    imgSrc : str or None
+        Image source supplied by the event record. It may be an absolute
+        URL or a relative path.
+    date : datetime.date or None
+        Calendar date associated with the event.
+    links : list of str or None
+        Additional links associated with the event. Individual entries
+        may be ``None``.
+    tags : list of str or None
+        Tags associated with the event. Individual entries may be
+        ``None``.
+    day : int or None
+        Day of the month supplied by the event record.
+    month : int or None
+        Month supplied by the event record.
+    langcode : str
+        Language code associated with the event. It is initialized from
+        ``force_langcode``, or to an empty string when no override is
+        supplied.
+    base_event_url : str or None
+        Base URL used to construct an event URL when ``event_url`` is
+        unavailable.
+    base_event_img_url : str or None
+        Base URL used to resolve a relative image source when ``img_url``
+        is unavailable.
+    event_url : str or None
+        Persisted absolute event URL. It takes precedence over URL
+        construction from ``base_event_url`` and ``slugTitle``.
+    img_url : str or None
+        Persisted absolute image URL. It takes precedence over resolving
+        ``imgSrc`` against ``base_event_img_url``.
+
+    Notes
+    -----
+    Event and image URL resolution does not read global application
+    configuration. The relevant base URLs or persisted URL snapshots
+    must be provided explicitly.
+
+    Equality and hashing use the event's stored data but exclude the
+    persisted ``event_url`` and ``img_url`` snapshots.
+    """
+
+    def __init__(  # numpydoc ignore=PR01
         self,
         event: dict[Any, Any],
         base_event_url: str | None = None,
@@ -54,27 +187,21 @@ class Event:
         img_url: str | None = None,
     ) -> None:
         """
-        Initialize an Event object.
+        Initialize an event from its source record.
 
-        Parameters
-        ----------
-        event : dict
-            A dictionary with the event data.
-        base_event_url : str or None, optional
-            The base URL shared by all events. The default is ``None``.
-        base_event_img_url : str or None, optional
-            The base URL shared by all event images. The default is
-            ``None``.
-        force_langcode : str or None, optional
-            The ISO 639-2 language code of the event. The default is
-            ``None``.
-        event_url : str or None, optional
-            The persisted absolute URL of the event.
-        img_url : str or None, optional
-            The persisted absolute URL of the event image.
+        Optional arguments configure its language and event and image URLs.
 
         Notes
         -----
+        The constructor initializes the event attributes before copying the
+        source record. Date strings are converted to :class:`datetime.date`
+        instances, and the ``day`` and ``month`` fields are converted to
+        integers.
+
+        Missing expected fields and unexpected source fields are reported
+        through warnings when the source record does not match the initialized
+        attributes.
+
         .. versionchanged:: 0.11.0
            Accept persisted absolute event and image URLs and stop using
            global configuration as an implicit source for base URLs.
@@ -152,12 +279,17 @@ class Event:
 
     def json(self) -> str:
         """
-        Get a serialization of the event.
+        Serialize the event's attributes as an indented JSON string.
+
+        The serialized representation contains the complete instance
+        attribute dictionary, including URL configuration and persisted URL
+        snapshots. Values requiring conversion by the JSON encoder,
+        such as :class:`datetime.date`, are converted to strings.
 
         Returns
         -------
         str
-            The serialized str of the event.
+            The serialized event, formatted with four-space indentation.
 
         Notes
         -----
@@ -169,12 +301,17 @@ class Event:
 
     def get_event_url(self) -> str | None:
         """
-        Return the original URL of the event when available.
+        Return the absolute URL of the event when it can be resolved.
+
+        A persisted ``event_url`` takes precedence. Otherwise, when
+        ``base_event_url`` is available, the method concatenates it with
+        ``slugTitle``. No URL is returned when neither source is available.
 
         Returns
         -------
         str or None
-            The absolute event URL, or ``None`` when it is unavailable.
+            The persisted event URL, the URL constructed from the base URL
+            and event slug, or ``None`` when neither is available.
 
         Notes
         -----
@@ -190,17 +327,20 @@ class Event:
 
     def get_image_url(self) -> str | None:
         """
-        Return the absolute URL of the image when available.
+        Return the absolute URL of the event image when it can be resolved.
 
-        A persisted ``img_url`` takes precedence. An absolute URL in
-        ``imgSrc`` is returned unchanged, while a relative ``imgSrc`` is
-        resolved against ``base_event_img_url``. This method does not consult
-        global configuration.
+        A persisted ``img_url`` takes precedence. Otherwise, an absolute URL
+        in ``imgSrc`` is returned unchanged. A relative ``imgSrc`` is
+        concatenated with ``base_event_img_url`` when that base URL is
+        available.
+
+        This method does not consult global application configuration.
 
         Returns
         -------
         str or None
-            The absolute image URL, or ``None`` when it cannot be resolved.
+            The persisted image URL, the absolute image source, the resolved
+            relative image URL, or ``None`` when no image URL can be resolved.
 
         Notes
         -----
@@ -294,28 +434,34 @@ class Event:
 
     def nice_title(self, max_length: int | None = None) -> str:
         """
-        Return a title built from the event's title and short description.
+        Build a title from the event title and its additional ``otd`` text.
+
+        The two fields are joined with a space, leading and trailing
+        whitespace is removed, and consecutive whitespace is collapsed.
+        When truncation is requested, the result is shortened at a word
+        boundary and may be shortened further to the last suitable sentence
+        boundary. Common abbreviations and single-letter initials are not
+        treated as sentence endings.
 
         Parameters
         ----------
         max_length : int or None, optional
-            The maximum length of the returned string, including the
-            ``"..."`` placeholder. When ``None``, the full title and
-            description are returned without truncation. The default
-            is ``None``.
+            Maximum length of the returned text, including the ``"..."``
+            suffix. ``None`` or ``0`` disables truncation. The default is
+            ``None``.
 
         Returns
         -------
         str
-            A title with at most ``max_length`` characters, or the full
-            title and description when ``max_length`` is ``None``.
+            The combined title and additional text, optionally truncated
+            to the requested maximum length.
 
         Notes
         -----
         .. versionchanged:: 0.8.0
-           Truncate at a word boundary, then at a sentence boundary.
-           The ``max_length`` now includes the placeholder (``"..."``).
-           Common abbreviations are not treated as sentence ends.
+           Truncate at a word boundary, then at a sentence boundary. The
+           ``max_length`` now includes the placeholder (``"..."``). Common
+           abbreviations are not treated as sentence ends.
 
         .. versionchanged:: 0.7.0
            It returns the text before the latest dot+space.
@@ -355,12 +501,22 @@ class Event:
 
     def nice_description(self) -> str:
         """
-        Improved description to be added in a Lemmy post.
+        Prepare the event description for inclusion in a Lemmy post.
+
+        An empty or missing description produces an empty string. Otherwise,
+        line endings are normalized to line feeds, asterisks are replaced
+        with the heavy asterisk character, underscores with the full-width
+        low line, and grave accents with apostrophes.
+
+        When the description ends with a quoted paragraph followed by a line
+        starting with ``"- "``, those final lines are formatted as a
+        Markdown block quote.
 
         Returns
         -------
         str
-            The description to be posted.
+            The processed description, or an empty string when no
+            description is available.
         """
         if not self.description:
             return ""
@@ -368,7 +524,7 @@ class Event:
         nice_desc = self.description.replace("\r\n", "\n").replace("\r", "\n")
         # Replace asterisks * with heavy asterisk ✱
         nice_desc = nice_desc.replace("*", "✱")
-        # Replace underscore _ with full-with low line: U+FF3F
+        # Replace underscore _ with full-width low line: U+FF3F
         nice_desc = nice_desc.replace("_", chr(0xFF3F))
         # Replace grave accent ` with apostrophe '
         nice_desc = nice_desc.replace("`", "'")
@@ -389,14 +545,22 @@ class Event:
 
     def get_content(self) -> str:
         """
-        Return a formatted message content of the event.
+        Build the Markdown content of the event for a Lemmy post.
 
-        It contains markdown formatted text.
+        The content includes the event title and, when available, its date
+        and image. An image description is included when non-empty. For an
+        NSFW event, the image and its description are enclosed in a spoiler
+        block.
+
+        The processed event description follows the image section. Additional
+        sections include the event date, the supplied external links, tags
+        linked to Lemmy searches, and the source event URL when one can be
+        resolved. The external links are labeled with their host names.
 
         Returns
         -------
         str
-            The event content.
+            Markdown-formatted event content suitable for a Lemmy post.
 
         Notes
         -----
@@ -470,19 +634,23 @@ class Event:
 
     def __eq__(self, other: object) -> bool:
         """
-        Compare two Event objects.
+        Compare this event with another object.
+
+        The comparison uses the event's instance attributes, except for the
+        persisted absolute URL snapshots ``event_url`` and ``img_url``.
 
         Parameters
         ----------
         other : object
-            The other object to compare with.
+            Object to compare with.
 
         Returns
         -------
         bool
-            ``True`` if both events share the same content, ``False``
-            otherwise. Returns ``NotImplemented`` if ``other`` is not
-            an ``Event``.
+            ``True`` when ``other`` is an ``Event`` with matching comparison
+            data, or ``False`` when it is an ``Event`` with different data.
+            Returns ``NotImplemented`` when ``other`` is not an ``Event``,
+            allowing Python's comparison protocol to try the other operand.
 
         Notes
         -----
@@ -505,10 +673,13 @@ class Event:
         """
         Return a hash consistent with event equality.
 
+        The hash is calculated from the event's comparison data, excluding
+        the persisted absolute URL snapshots ``event_url`` and ``img_url``.
+
         Returns
         -------
         int
-            The hash of the event's comparison data.
+            Hash of the event's comparison data.
 
         Notes
         -----
@@ -520,34 +691,66 @@ class Event:
 
 def get_dated_events(
     supabase_config: SupabaseConfig,
-    date: datetime.date = TODAY,
+    date: datetime.date | None = None,
     force_langcode: str | None = None,
+    *,
+    execution_context: ExecutionContext | None = None,
 ) -> list[Event]:
     """
-    Get the dated events of a day from a Supabase database.
+    Retrieve events matching a calendar day from the Supabase database.
+
+    The query filters the ``events`` table by month and day. The year is
+    not part of the database filter, allowing records for recurring
+    calendar dates to be retrieved.
 
     Parameters
     ----------
     supabase_config : SupabaseConfig
-        The Supabase connection and event URL configuration.
-    date : datetime.date, optional
-        The date to look for events. The default is the current UTC
-        date.
-    force_langcode : str or None, optional
-        The ISO 639-2 language code of the event. The default is
+        Immutable configuration containing the Supabase connection
+        details and the base URLs used by the returned events.
+    date : datetime.date or None, optional
+        Calendar date used to select events. When supplied, it takes
+        precedence over ``execution_context``. When omitted, the UTC
+        date from the execution context is used. The default is
         ``None``.
+    force_langcode : str or None, optional
+        ISO 639-2 language code to associate with each returned event.
+        The default is ``None``.
+    execution_context : ExecutionContext or None, keyword-only, optional
+        Context providing the reference instant for date resolution.
+        Its ``utc_date`` is used only when ``date`` is omitted. When no
+        context is supplied either, a new context is captured at call
+        time.
 
     Returns
     -------
     list of Event
-        A list of events.
+        Events returned by Supabase for the requested month and day.
+        An empty list is returned when no records match.
+
+    Raises
+    ------
+    TypeError
+        If a returned Supabase row is not a dictionary.
 
     Notes
     -----
+    An explicit ``date`` always takes precedence over the execution
+    context. Otherwise, the context's captured UTC date is used,
+    ensuring that callers sharing the same context also share the same
+    reference date.
+
     .. versionchanged:: 0.11.0
-       Require an explicit immutable ``SupabaseConfig`` instead of reading
-       and modifying the global application configuration.
+       Require an explicit immutable ``SupabaseConfig`` instead of
+       reading and modifying the global application configuration.
+       Resolve omitted dates using an optional immutable execution
+       context.
     """
+    if date is None:
+        if execution_context is None:
+            execution_context = ExecutionContext.capture()
+        date = execution_context.utc_date
+
     supabase: Client = create_client(supabase_config.url, supabase_config.key)
     response = (
         supabase.table("events")

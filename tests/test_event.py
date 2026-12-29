@@ -25,12 +25,13 @@ apc_lemmy_bot event tests.
 import datetime
 import logging
 from types import SimpleNamespace
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, call
 
 import pytest
 
 from apc_lemmy_bot import apc_lb_conf
 from apc_lemmy_bot.config import SupabaseConfig
+from apc_lemmy_bot.context import ExecutionContext
 from apc_lemmy_bot.event import Event, get_dated_events
 
 
@@ -229,6 +230,142 @@ def _fake_create_client_with_data(data: list[object]) -> MagicMock:
         SimpleNamespace(data=data)
     )
     return client
+
+
+def test_get_dated_events_reuses_shared_execution_context(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Reuse the captured UTC date across calls sharing one context."""
+    client = _fake_create_client_with_data([])
+    monkeypatch.setattr(
+        "apc_lemmy_bot.event.create_client", lambda *_args: client
+    )
+
+    capture = MagicMock(
+        side_effect=AssertionError("Unexpected context capture")
+    )
+    monkeypatch.setattr(ExecutionContext, "capture", capture)
+
+    config = SupabaseConfig(url="https://example.com", key="test-key")
+    context = ExecutionContext(
+        started_at_utc=datetime.datetime(
+            2026, 12, 31, 23, 59, tzinfo=datetime.UTC
+        )
+    )
+
+    get_dated_events(config, execution_context=context)
+    get_dated_events(config, execution_context=context)
+
+    query = client.table.return_value.select.return_value
+    assert [call.args for call in query.eq.call_args_list] == [
+        ("month", "12"),
+        ("month", "12"),
+    ]
+    assert [call.args for call in query.eq.return_value.eq.call_args_list] == [
+        ("day", "31"),
+        ("day", "31"),
+    ]
+    capture.assert_not_called()
+
+
+def test_get_dated_events_explicit_date_overrides_execution_context(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Prefer an explicit date over the execution context date."""
+    client = _fake_create_client_with_data([])
+    monkeypatch.setattr(
+        "apc_lemmy_bot.event.create_client", lambda *_args: client
+    )
+
+    capture = MagicMock(
+        side_effect=AssertionError("Unexpected context capture")
+    )
+    monkeypatch.setattr(ExecutionContext, "capture", capture)
+
+    config = SupabaseConfig(url="https://example.com", key="test-key")
+    context = ExecutionContext(
+        started_at_utc=datetime.datetime(
+            2026, 12, 31, 23, 59, tzinfo=datetime.UTC
+        )
+    )
+
+    get_dated_events(
+        config,
+        date=datetime.date(2027, 1, 2),
+        execution_context=context,
+    )
+
+    query = client.table.return_value.select.return_value
+    query.eq.assert_called_once_with("month", "1")
+    query.eq.return_value.eq.assert_called_once_with("day", "2")
+    capture.assert_not_called()
+
+
+def test_get_dated_events_captures_context_when_date_is_omitted(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Capture a context when neither a date nor a context is supplied."""
+    client = _fake_create_client_with_data([])
+    monkeypatch.setattr(
+        "apc_lemmy_bot.event.create_client", lambda *_args: client
+    )
+
+    context = ExecutionContext(
+        started_at_utc=datetime.datetime(2026, 12, 4, tzinfo=datetime.UTC)
+    )
+    capture = MagicMock(return_value=context)
+    monkeypatch.setattr(ExecutionContext, "capture", capture)
+
+    config = SupabaseConfig(url="https://example.com", key="test-key")
+
+    get_dated_events(config)
+
+    query = client.table.return_value.select.return_value
+    query.eq.assert_called_once_with("month", "12")
+    query.eq.return_value.eq.assert_called_once_with("day", "4")
+    capture.assert_called_once_with()
+
+
+def test_get_dated_events_captures_new_context_for_independent_calls(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Capture a separate context for each independent call."""
+    client = _fake_create_client_with_data([])
+    monkeypatch.setattr(
+        "apc_lemmy_bot.event.create_client", lambda *_args: client
+    )
+
+    contexts = [
+        ExecutionContext(
+            started_at_utc=datetime.datetime(
+                2026, 12, 31, 23, 59, tzinfo=datetime.UTC
+            )
+        ),
+        ExecutionContext(
+            started_at_utc=datetime.datetime(
+                2027, 1, 1, 0, 1, tzinfo=datetime.UTC
+            )
+        ),
+    ]
+    capture = MagicMock(side_effect=contexts)
+    monkeypatch.setattr(ExecutionContext, "capture", capture)
+
+    config = SupabaseConfig(url="https://example.com", key="test-key")
+
+    get_dated_events(config)
+    get_dated_events(config)
+
+    query = client.table.return_value.select.return_value
+    assert [call.args for call in query.eq.call_args_list] == [
+        ("month", "12"),
+        ("month", "1"),
+    ]
+    assert [call.args for call in query.eq.return_value.eq.call_args_list] == [
+        ("day", "31"),
+        ("day", "1"),
+    ]
+    capture.assert_has_calls([call(), call()])
+    assert capture.call_count == 2
 
 
 def test_get_dated_events_returns_empty_list(
