@@ -27,6 +27,12 @@ The source code is available at
 
 .. toctree::
    :maxdepth: 1
+   :caption: Architecture:
+
+   configuration
+
+.. toctree::
+   :maxdepth: 1
    :caption: Contents:
 
    readme
