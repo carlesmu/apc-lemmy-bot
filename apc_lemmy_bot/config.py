@@ -16,11 +16,27 @@
 #
 #    You should have received a copy of the GNU Affero General Public License
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""Immutable application configuration models."""
+"""Immutable application and service configuration models.
+
+This module defines frozen, slotted data classes for representing application
+and service settings. The models are passive value objects: they do not read
+environment variables, load configuration files, or initialize service
+clients. Callers provide configuration explicitly.
+
+Notes
+-----
+.. versionadded:: 0.11.0
+"""
 
 from dataclasses import dataclass, field
 
-__all__ = ["LemmyConfig", "PostingConfig", "SupabaseConfig"]
+__all__ = [
+    "ApplicationConfig",
+    "DatabaseConfig",
+    "LemmyConfig",
+    "PostingConfig",
+    "SupabaseConfig",
+]
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,9 +120,64 @@ class SupabaseConfig:
     base_event_img_url : str or None, optional
         The base URL used to construct event image URLs. The default is
         ``None``.
+
+    Notes
+    -----
+    .. versionadded:: 0.11.0
     """
 
     url: str
     key: str = field(repr=False)
     base_event_url: str | None = None
     base_event_img_url: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class DatabaseConfig:
+    """Immutable configuration for the local application database.
+
+    Parameters
+    ----------
+    url : str, optional
+        The database connection URL. The default is
+        ``sqlite:///apc_database.db``.
+
+    Notes
+    -----
+    .. versionadded:: 0.11.0
+    """
+
+    url: str = "sqlite:///apc_database.db"
+
+
+@dataclass(frozen=True, slots=True)
+class ApplicationConfig:
+    """Immutable collection of application and service configurations.
+
+    Service configurations are optional because an operation only needs
+    the settings of the services it actually uses. Posting settings are
+    always available with their built-in defaults.
+
+    Parameters
+    ----------
+    posting : PostingConfig, optional
+        Publication behavior and timing settings. A new default instance
+        is created for each application configuration.
+    supabase : SupabaseConfig or None, optional
+        Supabase connection and event URL settings. The default is
+        ``None``.
+    lemmy : LemmyConfig or None, optional
+        Lemmy connection and authentication settings. The default is
+        ``None``.
+    database : DatabaseConfig or None, optional
+        Local database connection settings. The default is ``None``.
+
+    Notes
+    -----
+    .. versionadded:: 0.11.0
+    """
+
+    posting: PostingConfig = field(default_factory=PostingConfig)
+    supabase: SupabaseConfig | None = None
+    lemmy: LemmyConfig | None = None
+    database: DatabaseConfig | None = None

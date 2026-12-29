@@ -22,7 +22,13 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from apc_lemmy_bot.config import LemmyConfig, PostingConfig, SupabaseConfig
+from apc_lemmy_bot.config import (
+    ApplicationConfig,
+    DatabaseConfig,
+    LemmyConfig,
+    PostingConfig,
+    SupabaseConfig,
+)
 
 
 def test_supabase_config_stores_explicit_values() -> None:
@@ -189,3 +195,110 @@ def test_posting_config_uses_slots() -> None:
     config = PostingConfig()
 
     assert not hasattr(config, "__dict__")
+
+
+def test_database_config_defaults_url() -> None:
+    """Use the established local SQLite database URL by default."""
+    config = DatabaseConfig()
+    assert config.url == "sqlite:///apc_database.db"
+
+
+def test_database_config_stores_explicit_url() -> None:
+    """Store an explicitly supplied database URL."""
+    config = DatabaseConfig(url="sqlite:///custom.db")
+    assert config.url == "sqlite:///custom.db"
+
+
+def test_database_config_is_immutable() -> None:
+    """Prevent changes to database configuration after construction."""
+    config = DatabaseConfig()
+
+    with pytest.raises(FrozenInstanceError):
+        config.url = "sqlite:///other.db"  # type: ignore[misc]
+
+
+def test_database_config_uses_slots() -> None:
+    """Prevent dynamic database configuration attributes."""
+    config = DatabaseConfig()
+    assert not hasattr(config, "__dict__")
+
+
+def test_application_config_defaults_optional_services() -> None:
+    """Allow application configurations without optional integrations."""
+    config = ApplicationConfig()
+
+    assert isinstance(config.posting, PostingConfig)
+    assert config.supabase is None
+    assert config.lemmy is None
+    assert config.database is None
+
+
+def test_application_config_creates_independent_posting_defaults() -> None:
+    """Create independent posting settings for each application config."""
+    first = ApplicationConfig()
+    second = ApplicationConfig()
+
+    assert first.posting is not second.posting
+
+
+def test_application_config_stores_explicit_configurations() -> None:
+    """Keep the supplied service configuration instances."""
+    posting = PostingConfig(post_interval_seconds=120)
+    supabase = SupabaseConfig(
+        url="https://project.example",
+        key="supabase-secret",
+    )
+    lemmy = LemmyConfig(
+        instance="https://lemmy.example",
+        user="bot",
+        password="lemmy-secret",
+        community="events",
+    )
+    database = DatabaseConfig(url="sqlite:///custom.db")
+
+    config = ApplicationConfig(
+        posting=posting,
+        supabase=supabase,
+        lemmy=lemmy,
+        database=database,
+    )
+
+    assert config.posting is posting
+    assert config.supabase is supabase
+    assert config.lemmy is lemmy
+    assert config.database is database
+
+
+def test_application_config_is_immutable() -> None:
+    """Prevent changes to application configuration after construction."""
+    config = ApplicationConfig()
+
+    with pytest.raises(FrozenInstanceError):
+        config.posting = PostingConfig()  # type: ignore[misc]
+
+
+def test_application_config_uses_slots() -> None:
+    """Prevent dynamic application configuration attributes."""
+    config = ApplicationConfig()
+    assert not hasattr(config, "__dict__")
+
+
+def test_application_config_repr_hides_service_secrets() -> None:
+    """Do not expose nested service credentials in the representation."""
+    config = ApplicationConfig(
+        supabase=SupabaseConfig(
+            url="https://project.example",
+            key="supabase-secret",
+        ),
+        lemmy=LemmyConfig(
+            instance="https://lemmy.example",
+            user="bot",
+            password="lemmy-secret",
+            community="events",
+        ),
+    )
+
+    representation = repr(config)
+
+    assert "supabase-secret" not in representation
+    assert "lemmy-secret" not in representation
