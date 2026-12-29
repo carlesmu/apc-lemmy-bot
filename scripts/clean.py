@@ -26,6 +26,7 @@ _DIRECTORIES = (
     ".mypy_cache",
     ".pytest_cache",
     ".ruff_cache",
+    "apc_lemmy_bot.egg-info",
     "build",
     "dist",
     "docs/build",
