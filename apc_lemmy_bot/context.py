@@ -81,7 +81,12 @@ class ExecutionContext:
     started_at_utc: datetime.datetime
 
     def __post_init__(self) -> None:
-        """Normalize the execution start instant to UTC."""
+        """Normalize the execution start instant to UTC.
+
+        Aware datetime instances are converted directly to UTC. Naive datetime
+        instances are interpreted in the system's local time zone
+        before conversion.
+        """
         object.__setattr__(
             self,
             "started_at_utc",
