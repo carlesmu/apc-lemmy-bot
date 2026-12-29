@@ -528,12 +528,7 @@ def test_resolve_without_overrides_publishes_the_source_snapshot() -> None:
     assert config.database == DatabaseConfig(url="sqlite:///resolved.db")
 
 
-def test_configuration_file_source_base_load_is_not_implemented() -> None:
-    """The abstract source method rejects incomplete implementations."""
-
-    class IncompleteConfigurationFileSource(ConfigurationFileSource):
-        def load(self) -> Mapping[str, str]:
-            return ConfigurationFileSource.load(self)
-
-    with pytest.raises(NotImplementedError):
-        IncompleteConfigurationFileSource().load()
+def test_configuration_file_source_requires_load_implementation() -> None:
+    """Prevent instantiation of file sources without a load implementation."""
+    with pytest.raises(TypeError, match="abstract"):
+        ConfigurationFileSource()  # type: ignore[abstract]
