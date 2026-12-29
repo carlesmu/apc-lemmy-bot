@@ -60,8 +60,6 @@ Database retrieval
 The database query matches the event's ``month`` and ``day`` fields against
 the resolved date. Each returned row must be a dictionary; unexpected row
 types raise :class:`TypeError`.
-
-@author: Carles Muñoz Gorriz <carlesmu@internautas.org>
 """
 
 import datetime
