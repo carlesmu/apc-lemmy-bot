@@ -107,7 +107,7 @@ autodoc_member_order = "bysource"
 # https://numpydoc.readthedocs.io/en/latest/install.html
 numpydoc_use_plots = False
 numpydoc_show_inherited_class_members = True
-numpydoc_class_members_toctree = True
+numpydoc_class_members_toctree = False
 numpydoc_attributes_as_param_list = True
 numpydoc_xref_param_typebool = True
 # Validate only the checks that catch real documentation errors.
