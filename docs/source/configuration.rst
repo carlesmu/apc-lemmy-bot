@@ -107,19 +107,25 @@ Examples:
    * - Operation
      - Required configuration
    * - ``show``
-     - Supabase
+     - Supabase and language
    * - ``post``
-     - Supabase, Lemmy and posting settings
+     - Supabase, Lemmy, posting interval and language
    * - ``db SUPABASE SHOW``
-     - Supabase and local Database
+     - Supabase, local Database and language
+   * - ``db SUPABASE DATABASE``
+     - Supabase, local Database and language
    * - ``db DATABASE SHOW``
      - Local Database
    * - ``db DATABASE LEMMY``
      - Local Database and Lemmy
    * - ``db SUPABASE LEMMY``
-     - Supabase, local Database and Lemmy
+     - Supabase, local Database, Lemmy and language
 
 The exact requirements are determined from the selected execution path.
+The provider resolves ``post_interval`` (``APC_DELAY``) and ``language``
+(``APC_LANGCODE``) independently. A setting that is not required by an
+operation is neither parsed nor validated and retains its built-in default.
+
 Core service APIs receive concrete, non-optional configuration objects and
 do not resolve missing values through global state.
 

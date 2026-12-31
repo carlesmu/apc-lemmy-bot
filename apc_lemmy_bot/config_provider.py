@@ -21,7 +21,10 @@
 The provider reads external configuration only at explicit refresh or
 resolution boundaries. Each provider instance owns its own snapshot and
 synchronization locks. It does not depend on the command-line interface or
-on global application configuration.
+on global application configuration. Callers declare the required
+services and individual posting settings explicitly. Only selected
+settings are parsed and validated; posting fields that are not required retain
+their built-in defaults.
 
 The source precedence is configuration file, environment variables, then
 built-in defaults. Invocation-specific values have the highest priority and
@@ -41,6 +44,8 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
+
+from pythorhead.types import LanguageType
 
 from apc_lemmy_bot.config import (
     ApplicationConfig,
@@ -92,10 +97,14 @@ class ApplicationConfigRequirements:
 
     Parameters
     ----------
-    posting : bool, optional
-        Whether to resolve publication settings from external sources.
-        ``ApplicationConfig.posting`` is present regardless; when this is
-        false, it contains the built-in defaults. The default is ``False``.
+    post_interval : bool, optional
+        Whether to resolve ``APC_DELAY`` into
+        ``PostingConfig.post_interval_seconds``. When false, the built-in
+        interval is retained. The default is ``False``.
+    language : bool, optional
+        Whether to resolve and validate ``APC_LANGCODE`` into
+        ``PostingConfig.default_language_code``. When false, the built-in
+        ``None`` value is retained. The default is ``False``.
     supabase : bool, optional
         Whether Supabase connection settings are required. The default is
         ``False``.
@@ -108,14 +117,16 @@ class ApplicationConfigRequirements:
 
     Notes
     -----
-    Only selected requirements are resolved and validated. Configuration
-    for unused services is neither required nor included in the resulting
+    Only selected requirements are resolved and validated. Posting settings
+    that are not required retain their built-in defaults. Configuration for
+    unused services is neither required nor included in the resulting
     application configuration.
 
     .. versionadded:: 0.11.0
     """
 
-    posting: bool = False
+    post_interval: bool = False
+    language: bool = False
     supabase: bool = False
     lemmy: bool = False
     database: bool = False
@@ -248,9 +259,9 @@ class ConfigurationProvider:
         Parameters
         ----------
         requirements : ApplicationConfigRequirements or None, optional
-            The service and publication settings required by the logical
-            operation. When omitted, no optional service is resolved and
-            publication settings retain their built-in defaults.
+            The services and individual posting settings required by the
+            logical operation. When omitted, no optional service or
+            posting setting is resolved.
 
         Returns
         -------
@@ -291,7 +302,8 @@ class ConfigurationProvider:
         Parameters
         ----------
         requirements : ApplicationConfigRequirements
-            The services and publication settings required by this invocation.
+            The services and individual posting settings required by this
+            invocation.
         overrides : Mapping[str, str or int] or None, optional
             Explicit values supplied for this invocation, keyed by the same
             setting names as the environment variables. Include only options
@@ -369,10 +381,10 @@ class ConfigurationProvider:
         requirements: ApplicationConfigRequirements,
     ) -> ApplicationConfig:
         """Build the requested service settings without resolving unused ones."""
-        posting = (
-            _build_posting_config(values)
-            if requirements.posting
-            else PostingConfig()
+        posting = _build_posting_config(
+            values,
+            post_interval=requirements.post_interval,
+            language=requirements.language,
         )
         supabase = (
             _build_supabase_config(values) if requirements.supabase else None
@@ -454,29 +466,110 @@ def _validate_http_url(value: str, name: str) -> str:
     return normalized
 
 
-def _build_posting_config(values: Mapping[str, str]) -> PostingConfig:
-    """Build publication settings from the selected external values."""
-    delay_setting_name = "APC_DELAY"
-    delay_value = _optional_setting(values, delay_setting_name)
-    delay = PostingConfig().post_interval_seconds
-    if delay_value is not None:
-        try:
-            delay = int(delay_value)
-        except ValueError as error:
-            raise ConfigurationError.invalid_setting(
-                delay_setting_name,
-                "must be an integer",
-            ) from error
-        if delay < 0:
-            raise ConfigurationError.invalid_setting(
-                delay_setting_name,
-                "must not be negative",
-            )
+def _build_posting_config(
+    values: Mapping[str, str],
+    *,
+    post_interval: bool,
+    language: bool,
+) -> PostingConfig:
+    """Build posting settings, resolving only the selected setting groups.
+
+    Parameters
+    ----------
+    values : Mapping[str, str]
+        The merged external and invocation-specific configuration values.
+    post_interval : bool
+        Whether to resolve and validate ``APC_DELAY``.
+    language : bool
+        Whether to resolve and validate ``APC_LANGCODE``.
+
+    Returns
+    -------
+    PostingConfig
+        Posting settings with built-in defaults for fields not requested.
+    """
+    defaults = PostingConfig()
 
     return PostingConfig(
-        post_interval_seconds=delay,
-        default_language_code=_optional_setting(values, "APC_LANGCODE"),
+        post_interval_seconds=(
+            _build_post_interval(values)
+            if post_interval
+            else defaults.post_interval_seconds
+        ),
+        default_language_code=(
+            _build_language_code(values) if language else None
+        ),
     )
+
+
+def _build_post_interval(values: Mapping[str, str]) -> int:
+    """Resolve and validate the publication interval.
+
+    Parameters
+    ----------
+    values : Mapping[str, str]
+        The configuration values to inspect.
+
+    Returns
+    -------
+    int
+        The configured interval in seconds, or the built-in default.
+
+    Raises
+    ------
+    ConfigurationError
+        If ``APC_DELAY`` is not a non-negative integer.
+    """
+    setting_name = "APC_DELAY"
+    if (value := _optional_setting(values, setting_name)) is None:
+        return PostingConfig().post_interval_seconds
+
+    try:
+        delay = int(value)
+    except ValueError as error:
+        raise ConfigurationError.invalid_setting(
+            setting_name,
+            "must be an integer",
+        ) from error
+
+    if delay < 0:
+        raise ConfigurationError.invalid_setting(
+            setting_name,
+            "must not be negative",
+        )
+
+    return delay
+
+
+def _build_language_code(values: Mapping[str, str]) -> str | None:
+    """Resolve, normalize and validate the configured language code.
+
+    Parameters
+    ----------
+    values : Mapping[str, str]
+        The configuration values to inspect.
+
+    Returns
+    -------
+    str or None
+        The normalized ``Pythorhead`` language name, or ``None`` when unset.
+
+    Raises
+    ------
+    ConfigurationError
+        If ``APC_LANGCODE`` is not supported by ``Pythorhead``.
+    """
+    setting_name = "APC_LANGCODE"
+    if (value := _optional_setting(values, setting_name)) is None:
+        return None
+
+    try:
+        return str(LanguageType[value.upper()].name)
+    except KeyError as error:
+        raise ConfigurationError.invalid_setting(
+            setting_name,
+            "must be a language code supported by Pythorhead",
+        ) from error
 
 
 def _build_supabase_config(values: Mapping[str, str]) -> SupabaseConfig:

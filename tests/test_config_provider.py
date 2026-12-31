@@ -204,17 +204,19 @@ def test_requested_database_uses_environment_url() -> None:
     assert config.database == DatabaseConfig(url="sqlite:///custom.db")
 
 
-def test_requested_posting_loads_delay_and_language() -> None:
-    """Map publication environment values to PostingConfig fields."""
+def test_requested_posting_settings_resolve_independently() -> None:
+    """Resolve the requested interval and language into PostingConfig."""
     provider = ConfigurationProvider(
-        environment={"APC_DELAY": "120", "APC_LANGCODE": "ca"}
+        environment={"APC_DELAY": "120", "APC_LANGCODE": "en"}
     )
 
-    config = provider.refresh(ApplicationConfigRequirements(posting=True))
+    config = provider.refresh(
+        ApplicationConfigRequirements(post_interval=True, language=True)
+    )
 
     assert config.posting == PostingConfig(
         post_interval_seconds=120,
-        default_language_code="ca",
+        default_language_code="EN",
     )
 
 
@@ -227,20 +229,20 @@ def test_unrequested_invalid_posting_settings_are_ignored() -> None:
     assert config.posting == PostingConfig()
 
 
-def test_requested_posting_rejects_non_integer_delay() -> None:
-    """Reject malformed delay values when posting settings are required."""
+def test_requested_post_interval_rejects_non_integer_value() -> None:
+    """Reject malformed delay values when the posting interval is required."""
     provider = ConfigurationProvider(environment={"APC_DELAY": "1.5"})
 
     with pytest.raises(ConfigurationError, match="APC_DELAY"):
-        provider.refresh(ApplicationConfigRequirements(posting=True))
+        provider.refresh(ApplicationConfigRequirements(post_interval=True))
 
 
-def test_requested_posting_rejects_negative_delay() -> None:
-    """Reject negative publication intervals."""
+def test_requested_post_interval_rejects_negative_value() -> None:
+    """Reject negative intervals when the posting interval is required."""
     provider = ConfigurationProvider(environment={"APC_DELAY": "-1"})
 
     with pytest.raises(ConfigurationError, match="APC_DELAY"):
-        provider.refresh(ApplicationConfigRequirements(posting=True))
+        provider.refresh(ApplicationConfigRequirements(post_interval=True))
 
 
 def test_file_values_take_precedence_over_environment_values() -> None:
@@ -348,7 +350,7 @@ def test_failed_refresh_preserves_last_valid_snapshot() -> None:
     environ["APC_DELAY"] = "invalid"
     with pytest.raises(ConfigurationError, match="APC_DELAY"):
         provider.refresh(
-            ApplicationConfigRequirements(database=True, posting=True)
+            ApplicationConfigRequirements(database=True, post_interval=True)
         )
 
     assert provider.snapshot is first
@@ -398,13 +400,13 @@ def test_requested_supabase_rejects_malformed_ipv6_url() -> None:
         provider.refresh(ApplicationConfigRequirements(supabase=True))
 
 
-def test_requested_posting_uses_default_interval_when_unset() -> None:
-    """Keep the built-in posting interval when only language is configured."""
+def test_requested_language_keeps_default_post_interval() -> None:
+    """Keep the built-in interval when only the language setting is required."""
     provider = ConfigurationProvider(environment={"APC_LANGCODE": "ca"})
 
-    config = provider.refresh(ApplicationConfigRequirements(posting=True))
+    config = provider.refresh(ApplicationConfigRequirements(language=True))
 
-    assert config.posting == PostingConfig(default_language_code="ca")
+    assert config.posting == PostingConfig(default_language_code="CA")
 
 
 def test_provider_reads_process_environment_during_each_refresh(
@@ -509,7 +511,7 @@ def test_failed_resolve_preserves_last_valid_source_snapshot() -> None:
 
     with pytest.raises(ConfigurationError, match="APC_DELAY"):
         provider.resolve(
-            ApplicationConfigRequirements(database=True, posting=True),
+            ApplicationConfigRequirements(database=True, post_interval=True),
             overrides={"APC_DELAY": "invalid"},
         )
 
@@ -532,3 +534,44 @@ def test_configuration_file_source_requires_load_implementation() -> None:
     """Prevent instantiation of file sources without a load implementation."""
     with pytest.raises(TypeError, match="abstract"):
         ConfigurationFileSource()  # type: ignore[abstract]
+
+
+def test_requested_language_rejects_unsupported_code() -> None:
+    """Reject language codes not supported by Pythorhead."""
+    provider = ConfigurationProvider(environment={"APC_LANGCODE": "xxx"})
+
+    with pytest.raises(ConfigurationError, match="APC_LANGCODE"):
+        provider.refresh(ApplicationConfigRequirements(language=True))
+
+
+def test_unrequested_invalid_language_is_ignored() -> None:
+    """Ignore an invalid language when the operation does not require it."""
+    provider = ConfigurationProvider(environment={"APC_LANGCODE": "xxx"})
+
+    config = provider.refresh()
+
+    assert config.posting == PostingConfig()
+
+
+def test_language_requirement_ignores_invalid_post_interval() -> None:
+    """Do not validate the interval when only the language is required."""
+    provider = ConfigurationProvider(
+        environment={"APC_DELAY": "invalid", "APC_LANGCODE": "en"}
+    )
+
+    config = provider.refresh(ApplicationConfigRequirements(language=True))
+
+    assert config.posting == PostingConfig(default_language_code="EN")
+
+
+def test_post_interval_requirement_ignores_invalid_language() -> None:
+    """Do not validate the language when only the interval is required."""
+    provider = ConfigurationProvider(
+        environment={"APC_DELAY": "120", "APC_LANGCODE": "xxx"}
+    )
+
+    config = provider.refresh(
+        ApplicationConfigRequirements(post_interval=True)
+    )
+
+    assert config.posting == PostingConfig(post_interval_seconds=120)
