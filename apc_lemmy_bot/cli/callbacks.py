@@ -1,4 +1,4 @@
-#    Copyright (C) 2023-2026 Carles Muñoz Gorriz <carlesmu@internautas.org>
+#    Copyright (C) 2023-2027 Carles Muñoz Gorriz <carlesmu@internautas.org>
 #
 #    SPDX-License-Identifier: AGPL-3.0-or-later
 #
@@ -38,42 +38,41 @@ __all__ = [
 ]
 
 
-def date(input_date: str) -> str:
+def date(input_date: str | None) -> str | None:
     """
-    Validate a date argument.
+    Validate a date argument when one is provided.
 
     Parameters
     ----------
-    input_date : str
-        The date to validate, in ``YYYY-MM-DD`` format.
+    input_date : str | None
+        The date to validate, in ``YYYY-MM-DD`` format, or None when omitted.
 
     Returns
     -------
-    str
-        The date in ``YYYY-MM-DD`` format.
+    str | None
+        The validated date, or None when no date was provided.
 
     Raises
     ------
-    ``typer.BadParameter``
+    typer.BadParameter
         If the date is not in the expected format.
+
+    Notes
+    -----
+    .. versionchanged:: 0.11.0
+       Return ``None`` when the date is omitted. The CLI execution context
+       now supplies the default date.
     """
-    if not input_date:
-        return (
-            datetime.datetime.now(tz=datetime.UTC)
-            .astimezone(None)
-            .strftime("%Y-%m-%d")
-        )
+    if input_date is None or not input_date:
+        return None
     try:
         return (
             datetime.datetime.strptime(input_date, "%Y-%m-%d")
             .astimezone(None)
-            .strftime(
-                "%Y-%m-%d",
-            )
+            .strftime("%Y-%m-%d")
         )
     except ValueError as err:
-        msg = f"{err}"
-        raise typer.BadParameter(msg) from err
+        raise typer.BadParameter(str(err)) from err
 
 
 def from_(value: str) -> str:
@@ -106,24 +105,29 @@ def langcode(value: str | None) -> str | None:
     """
     Validate the ``--langcode`` option.
 
-    It should have format ``XX`` or ``None``.
+    It should have format ``XX`` or be absent.
 
     Parameters
     ----------
     value : str | None
-        The language code in ISO 639 format or None for no language code.
+        The language code in ISO 639 format, or None for no language code.
 
     Returns
     -------
     str | None
-        The validated language code or None if that was the input.
+        The validated language code, or None if no code was provided.
 
     Raises
     ------
-    ``typer.BadParameter``
-        When we cannot validate the language code.
+    typer.BadParameter
+        When the language code cannot be validated.
+
+    Notes
+    -----
+    .. versionchanged:: 0.11.0
+       Treat an empty language code as absent and return ``None``.
     """
-    if value is None:
+    if value is None or not value.strip():
         return None
     try:
         return str(LanguageType[value.upper()].name)
@@ -159,40 +163,31 @@ def output_format(value: str) -> str:
     return value.lower()
 
 
-def supabase_key(context: typer.Context, value: str) -> str:
+def supabase_key(value: str | None) -> str | None:
     """
-    Validate the ``--sb-key`` option.
+    Accept an optional Supabase key.
+
+    Requiredness is checked by the configuration provider according to the
+    requirements of the selected CLI operation.
 
     Parameters
     ----------
-    context : ``typer.Context``
-        The context of the command.
-    value : str
-        The SUPABASE key.
+    value : str | None
+        The Supabase key, or None when omitted.
 
     Returns
     -------
-    str
-        The SUPABASE key.
+    str | None
+        The key, or None when no key was provided.
 
-    Raises
-    ------
-    ``typer.BadParameter``
-        When we cannot validate the option.
+    Notes
+    -----
+    .. versionchanged:: 0.11.0
+       Accept an optional value without a Typer context. Requiredness is
+       determined by the configuration provider.
     """
-    # In the db option not originated from SUPABASE the SUPABASE parameters are
-    # optional:
-    if (
-        context.info_name == "db"  # pylint: disable=R2004  # magic-value-comparison
-        # pylint: disable=R2004  # magic-value-comparison
-        and context.params["from_"] != "SUPABASE"
-        and not value
-    ):
-        return value
-
-    if not value.strip():
-        msg = f"Cannot process supabase empty key '{value}'"
-        raise typer.BadParameter(msg)
+    if value is None or not value.strip():
+        return None
     return value
 
 
@@ -204,7 +199,7 @@ def to_(value: str) -> str:
     ----------
     value : str
         the destination of the events. Right values are: **DATABASE**,
-        **LEMMY** or **SHOW**
+        **LEMMY** or **SHOW**.
 
     Returns
     -------
@@ -241,38 +236,37 @@ def version(value: bool) -> None:
         raise typer.Exit()
 
 
-def url(context: typer.Context, input_url: str) -> str:
+def url(input_url: str | None) -> str | None:
     """
-    Validate a valid URL.
+    Validate a URL when one is provided.
 
-    It should have protocols 'file', 'http' or 'https'.
+    Supported protocols are ``file``, ``http`` and ``https``. Whether a URL
+    is required depends on the selected CLI operation and is handled by the
+    configuration provider.
 
     Parameters
     ----------
-    context : ``typer.Context``
-        The option value.
-    input_url: str
-        The input url.
+    input_url : str | None
+        The URL to validate, or None when omitted.
 
     Returns
     -------
-    value : str
-        The url.
+    str | None
+        The validated URL, or None when no URL was provided.
 
     Raises
     ------
-    ``typer.BadParameter``
-        When we cannot validate the option.
+    typer.BadParameter
+        When a provided URL is invalid.
+
+    Notes
+    -----
+    .. versionchanged:: 0.11.0
+       Accept an optional value without a Typer context. Requiredness is
+       determined by the configuration provider.
     """
-    # In the db option not originated from SUPABASE the SUPABASE parameters are
-    # optional:
-    if (
-        context.info_name == "db"  # pylint: disable=R2004  # magic-value-comparison
-        # pylint: disable=R2004  # magic-value-comparison
-        and context.params["from_"] != "SUPABASE"
-        and not input_url
-    ):
-        return input_url
+    if input_url is None or not input_url.strip():
+        return None
 
     result = urlparse(input_url)
     is_valid = (result.scheme == "file" and result.path) or (
@@ -280,6 +274,7 @@ def url(context: typer.Context, input_url: str) -> str:
     )
     if is_valid:
         return input_url
+
     msg = f"Not recognized URL '{input_url}'"
     raise typer.BadParameter(msg)
 

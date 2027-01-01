@@ -1,4 +1,4 @@
-#    Copyright (C) 2023-2026 Carles Muñoz Gorriz <carlesmu@internautas.org>
+#    Copyright (C) 2023-2027 Carles Muñoz Gorriz <carlesmu@internautas.org>
 #
 #    SPDX-License-Identifier: AGPL-3.0-or-later
 #
@@ -112,11 +112,11 @@ val_date: str = (
     .strftime("%Y-%m-%d")
 )
 ArgDate = Annotated[
-    str,
+    str | None,
     typer.Argument(
         help="The date to look for ephemerides [Format: YYYY-MM-DD].",
         callback=callbacks.date,
-        show_default=True,
+        show_default=False,
     ),
 ]
 
@@ -124,15 +124,14 @@ val_supabase_url: str = _env_or_conf(
     "APC_SUPABASE_URL", apc_lb_conf.supabase.url
 )
 OptSupabaseUrl = Annotated[
-    str,
+    str | None,
     typer.Option(
         "--sb-url",
         "-u",
         rich_help_panel="Supabase options",
         help="Url of the supabase database.",
         callback=callbacks.url,
-        show_default=True,
-        envvar="APC_SUPABASE_URL",
+        show_default=False,
     ),
 ]
 
@@ -140,7 +139,7 @@ val_supabase_key: str = _env_or_conf(
     "APC_SUPABASE_KEY", apc_lb_conf.supabase.key
 )
 OptSupabaseKey = Annotated[
-    str,
+    str | None,
     typer.Option(
         "--sb-key",
         "-k",
@@ -148,7 +147,6 @@ OptSupabaseKey = Annotated[
         help="Key used to access to the database.",
         callback=callbacks.supabase_key,
         show_default=False,
-        envvar="APC_SUPABASE_KEY",
     ),
 ]
 
@@ -156,14 +154,13 @@ val_base_event_url: str = _env_or_conf(
     "APC_BASE_EVENT_URL", apc_lb_conf.supabase.base_event_url
 )
 OptBaseEventUrl = Annotated[
-    str,
+    str | None,
     typer.Option(
         "--ev-url",
         rich_help_panel="Supabase options",
         help="Base URL where where the events are shown.",
         callback=callbacks.url,
-        show_default=True,
-        envvar="APC_BASE_EVENT_URL",
+        show_default=False,
     ),
 ]
 
@@ -171,14 +168,13 @@ val_base_event_img_url: str = _env_or_conf(
     "APC_BASE_EVENT_IMG_URL", apc_lb_conf.supabase.base_event_img_url
 )
 OptBaseEventImgUrl = Annotated[
-    str,
+    str | None,
     typer.Option(
         "--ev-img-url",
         rich_help_panel="Supabase options",
         help="Base URL where the images of the events are shown.",
         callback=callbacks.url,
-        show_default=True,
-        envvar="APC_BASE_EVENT_IMG_URL",
+        show_default=False,
     ),
 ]
 
@@ -202,13 +198,12 @@ val_lemmy_instance: str = _env_or_conf(
 
 val_langcode: str = _env_or_conf("APC_LANGCODE", None)
 OptLangcode = Annotated[
-    str,
+    str | None,
     typer.Option(
         "--langcode",
         help="The language code of the event in ISO 639 format",
         callback=callbacks.langcode,
-        show_default=True,
-        envvar="APC_LANGCODE",
+        show_default=False,
     ),
 ]
 

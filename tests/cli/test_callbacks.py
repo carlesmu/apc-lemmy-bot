@@ -1,4 +1,4 @@
-#    Copyright (C) 2026 Carles Muñoz Gorriz <carlesmu@internautas.org>
+#    Copyright (C) 2026-2027 Carles Muñoz Gorriz <carlesmu@internautas.org>
 #
 #    Assisted-by: DeepSeek (2026-12) (https://deepseek.com)
 #
@@ -16,28 +16,32 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Tests for the apc_lemmy_bot.cli.callbacks module."""
 
-from types import SimpleNamespace
-
 import pytest
 import typer
 
 from apc_lemmy_bot.cli import callbacks
 
 
-def _make_ctx(
-    info_name: str = "post",
-    from_value: str = "SUPABASE",
-) -> SimpleNamespace:
-    """Build a minimal Typer context for the url callback."""
-    return SimpleNamespace(
-        info_name=info_name,
-        params={"from_": from_value},
-    )
+def test_date_accepts_valid_date() -> None:
+    """A valid date must be returned in YYYY-MM-DD format."""
+    assert callbacks.date("2026-12-04") == "2026-12-04"
+
+
+def test_date_returns_none_when_omitted() -> None:
+    """An omitted date must remain absent for the execution context."""
+    assert callbacks.date(None) is None
+    assert callbacks.date("") is None
+
+
+def test_date_rejects_invalid_date() -> None:
+    """An invalid date must raise ``typer.BadParameter``."""
+    with pytest.raises(typer.BadParameter):
+        callbacks.date("2026-13-04")
 
 
 def test_langcode_accepts_valid_code() -> None:
     """A valid ISO 639-2 code must be accepted."""
-    assert callbacks.langcode("en") == "EN"  # English
+    assert callbacks.langcode("en") == "EN"
 
 
 def test_langcode_rejects_invalid_code() -> None:
@@ -46,32 +50,42 @@ def test_langcode_rejects_invalid_code() -> None:
         callbacks.langcode("xxx")
 
 
-def test_langcode_returns_none_for_none() -> None:
-    """``None`` must be returned as ``None``."""
+def test_langcode_returns_none_when_absent() -> None:
+    """None and empty strings must represent an absent language code."""
     assert callbacks.langcode(None) is None
+    assert callbacks.langcode("") is None
+
+
+def test_supabase_key_accepts_nonempty_value() -> None:
+    """A nonempty Supabase key must be returned unchanged."""
+    assert callbacks.supabase_key("test-key") == "test-key"
+
+
+def test_supabase_key_returns_none_when_absent() -> None:
+    """Missing or blank Supabase keys must remain absent."""
+    assert callbacks.supabase_key(None) is None
+    assert callbacks.supabase_key("") is None
+    assert callbacks.supabase_key("   ") is None
 
 
 def test_url_accepts_valid_https() -> None:
     """A valid HTTPS URL must be accepted."""
-    ctx = _make_ctx()
-    assert callbacks.url(ctx, "https://example.com") == "https://example.com"  # type: ignore[arg-type]
+    assert callbacks.url("https://example.com") == "https://example.com"
 
 
 def test_url_accepts_valid_file() -> None:
     """A valid ``file`` URL must be accepted."""
-    ctx = _make_ctx()
-    assert callbacks.url(ctx, "file:///tmp/foo") == "file:///tmp/foo"  # type: ignore[arg-type]
+    assert callbacks.url("file:///tmp/foo") == "file:///tmp/foo"
+
+
+def test_url_returns_none_when_absent() -> None:
+    """Missing or blank URLs must remain absent."""
+    assert callbacks.url(None) is None
+    assert callbacks.url("") is None
+    assert callbacks.url("   ") is None
 
 
 def test_url_rejects_unsupported_scheme() -> None:
     """An unsupported scheme must raise ``typer.BadParameter``."""
-    ctx = _make_ctx()
     with pytest.raises(typer.BadParameter, match="Not recognized URL"):
-        callbacks.url(ctx, "ftp://example.com")  # type: ignore[arg-type]
-
-
-def test_url_rejects_empty_string() -> None:
-    """An empty string must raise ``typer.BadParameter``."""
-    ctx = _make_ctx()
-    with pytest.raises(typer.BadParameter, match="Not recognized URL"):
-        callbacks.url(ctx, "")  # type: ignore[arg-type]
+        callbacks.url("ftp://example.com")
