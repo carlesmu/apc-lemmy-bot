@@ -13,6 +13,7 @@ members provided by the ``apc_lemmy_bot`` package.
    apc_lemmy_bot.cli.__main__
    apc_lemmy_bot.cli.callbacks
    apc_lemmy_bot.cli.common
+   apc_lemmy_bot.cli.composition
    apc_lemmy_bot.cli.db
    apc_lemmy_bot.cli.formatting
    apc_lemmy_bot.cli.post
