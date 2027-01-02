@@ -1,4 +1,4 @@
-#    Copyright (C) 2026 Carles Muñoz Gorriz <carlesmu@internautas.org>
+#    Copyright (C) 2026-2027 Carles Muñoz Gorriz <carlesmu@internautas.org>
 #
 #    SPDX-License-Identifier: AGPL-3.0-or-later
 #
@@ -26,10 +26,13 @@ import sys
 from pathlib import Path
 
 import pytest
+from typer.testing import CliRunner
 
 from apc_lemmy_bot import __version__
+from apc_lemmy_bot.cli.__main__ import app
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+CLI_RUNNER = CliRunner()
 
 HELP_COMMANDS = (
     pytest.param(("--help",), id="root"),
@@ -59,13 +62,26 @@ def _run_cli(*arguments: str) -> subprocess.CompletedProcess[str]:
 @pytest.mark.parametrize("arguments", HELP_COMMANDS)
 def test_cli_help_commands(arguments: tuple[str, ...]) -> None:
     """Every documented CLI help path must render successfully."""
-    result = _run_cli(*arguments)
-    output = result.stdout + result.stderr
+    result = CLI_RUNNER.invoke(app, arguments)
+    output = result.output
 
-    assert result.returncode == 0, output
+    assert result.exit_code == 0, output
     assert "Usage:" in output
     assert "Traceback" not in output
     assert "DeprecationWarning" not in output
+
+    if arguments == ("show", "--help"):
+        assert "show [OPTIONS] [date]" in output
+        assert "[required]" not in output
+
+        for option in (
+            "--sb-url",
+            "--sb-key",
+            "--ev-url",
+            "--ev-img-url",
+            "--langcode",
+        ):
+            assert option in output
 
 
 def test_cli_version() -> None:
@@ -79,12 +95,10 @@ def test_cli_version() -> None:
 
 def test_cli_unknown_option_suggests_valid_option() -> None:
     """Unknown options must fail normally and suggest valid options."""
-    result = _run_cli("--bersion")
-    output = re.sub(
-        r"\x1b\[[0-?]*[ -/]*[@-~]", "", result.stdout + result.stderr
-    )
+    result = CLI_RUNNER.invoke(app, ["--bersion"])
+    output = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", result.output)
 
-    assert result.returncode == 2, output
+    assert result.exit_code == 2, output
     assert "No such option: --bersion" in output
     assert "--version" in output
     assert "Traceback" not in output

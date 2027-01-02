@@ -14,7 +14,25 @@
 #
 #    You should have received a copy of the GNU Affero General Public License
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""apc_lemmy_bot.cli common module."""
+"""Shared command-line option aliases and event retrieval helpers.
+
+This module defines reusable Typer argument and option aliases for commands.
+It also provides helpers for parsing command-line dates and
+retrieving dated events with explicit Supabase configuration.
+
+The option aliases describe command-line inputs only. They preserve omitted
+values and leave configuration resolution, command-specific requirements,
+and default selection to the command-line composition layer. Configuration sources
+and explicit command-line overrides are resolved when composing each
+command execution.
+
+Notes
+-----
+.. versionchanged:: 0.11.0
+   Make shared date and service-option aliases optional and remove their
+   Typer-managed environment-variable bindings. Delegate command
+   configuration resolution to the command-line composition layer.
+"""
 
 import datetime
 import os
@@ -50,7 +68,7 @@ def _env_or_conf(env_var: str, conf_value: str | None) -> str:
 
 def parse_cli_date(date: str) -> datetime.datetime:
     """
-    Parse a ``CLI`` date into a local-time-aware datetime.
+    Parse a ``command-line`` date into a local-time-aware datetime.
 
     Parameters
     ----------

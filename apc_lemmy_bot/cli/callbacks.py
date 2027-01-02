@@ -15,7 +15,27 @@
 #    You should have received a copy of the GNU Affero General Public License
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-"""apc_lemmy_bot ``cli.callbacks`` module."""
+"""Validation callbacks for command-line arguments and options.
+
+This module defines the Typer callbacks used to validate and normalize
+command-line values, including dates, URLs, language codes, and command
+selection arguments. URL validation also accepts local file URLs in
+addition to HTTP(S) URLs.
+
+Callbacks validate values when supplied, but do not determine whether a
+configuration setting is required. That responsibility belongs to the
+configuration requirements resolved for each command. Missing optional
+values are preserved so the command composition layer can apply the
+appropriate defaults.
+
+Notes
+-----
+.. versionchanged:: 0.11.0
+   Preserve omitted date and service-option values. Delegate default
+   selection and configuration requirements to the command composition
+   layer. Remove command-context dependencies from URL and Supabase-key
+   validation.
+"""
 
 import datetime
 from urllib.parse import urlparse
@@ -36,6 +56,8 @@ __all__ = [
     "url",
     "version",
 ]
+
+_FILE_URL_SCHEME = "file"
 
 
 def date(input_date: str | None) -> str | None:
@@ -60,8 +82,8 @@ def date(input_date: str | None) -> str | None:
     Notes
     -----
     .. versionchanged:: 0.11.0
-       Return ``None`` when the date is omitted. The CLI execution context
-       now supplies the default date.
+       Return ``None`` when the date is omitted. The command execution
+       context now supplies the default date.
     """
     if input_date is None or not input_date:
         return None
@@ -167,8 +189,8 @@ def supabase_key(value: str | None) -> str | None:
     """
     Accept an optional Supabase key.
 
-    Requiredness is checked by the configuration provider according to the
-    requirements of the selected CLI operation.
+    The configuration provider checks whether a key is required according to
+    the requirements of the selected command-line operation.
 
     Parameters
     ----------
@@ -183,8 +205,8 @@ def supabase_key(value: str | None) -> str | None:
     Notes
     -----
     .. versionchanged:: 0.11.0
-       Accept an optional value without a Typer context. Requiredness is
-       determined by the configuration provider.
+       Accept an optional value without a Typer context. The configuration
+       provider determines whether the value is required.
     """
     if value is None or not value.strip():
         return None
@@ -241,8 +263,8 @@ def url(input_url: str | None) -> str | None:
     Validate a URL when one is provided.
 
     Supported protocols are ``file``, ``http`` and ``https``. Whether a URL
-    is required depends on the selected CLI operation and is handled by the
-    configuration provider.
+    is required depends on the selected command-line operation and is handled
+    by the configuration provider.
 
     Parameters
     ----------
@@ -262,14 +284,14 @@ def url(input_url: str | None) -> str | None:
     Notes
     -----
     .. versionchanged:: 0.11.0
-       Accept an optional value without a Typer context. Requiredness is
-       determined by the configuration provider.
+       Accept an optional value without a Typer context. The configuration
+       provider determines whether the value is required.
     """
     if input_url is None or not input_url.strip():
         return None
 
     result = urlparse(input_url)
-    is_valid = (result.scheme == "file" and result.path) or (
+    is_valid = (result.scheme == _FILE_URL_SCHEME and result.path) or (
         result.scheme in {"http", "https"} and result.netloc
     )
     if is_valid:
